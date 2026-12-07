@@ -781,9 +781,9 @@ $("sbSlots").onclick=e=>{const b=e.target.closest("button");if(!b||b.disabled)re
 $("sbUndo").onclick=()=>{if(SB.free)SB.items.pop();else{const x=[...SB.items].reverse().find(x=>x.s&&x.b);if(x)x.b=null}sbRender()};
 $("sbClr").onclick=()=>sbTpl(SB.t);
 function sbVi(bs){const g=k=>bs.filter(b=>b.k===k),O=bs.filter(b=>b.k==="O"&&!b.l),t=[...g("S"),...g("V"),...bs.filter(b=>b.k==="A"&&b.q),...O,...bs.filter(b=>b.k==="A"&&!b.q),...bs.filter(b=>b.l)].map(b=>b.vi).join(" ");return t.charAt(0).toUpperCase()+t.slice(1)+"."}
-function sbSpeak(en,vi){const sp=[...$("sbOut").children],ws=en.split(" "),hl=n=>sp.forEach((x,j)=>x.classList.toggle("lit",j===n));let fired=false;
+function sbSpeak(en,vi){const sid=++SPK;const sp=[...$("sbOut").children],ws=en.split(" "),hl=n=>sp.forEach((x,j)=>x.classList.toggle("lit",j===n));let fired=false;
  try{if(SND){speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(en.replace(/\./g,""));u.lang="en-US";u.rate=.7;u.pitch=1.2;
-  u.onboundary=e=>{fired=true;let c=0,n=0;ws.forEach((w,j)=>{if(c<=e.charIndex)n=j;c+=w.length+1});hl(n)};u.onend=()=>hl(-1);speechSynthesis.speak(u);viSay(vi)}}catch(e){}
+  u.onboundary=e=>{fired=true;let c=0,n=0;ws.forEach((w,j)=>{if(c<=e.charIndex)n=j;c+=w.length+1});hl(n)};u.onend=u.onerror=()=>{hl(-1);if(sid===SPK)viSay(vi)};speechSynthesis.speak(u)}}catch(e){}
  const step=i=>{if(fired&&i>0)return;hl(i);if(i<ws.length-1)setTimeout(()=>step(i+1),380+55*ws[i].length);else setTimeout(()=>{if(!fired)hl(-1)},700)};step(0)}
 $("sbCheck").onclick=()=>{const I=SB.items,m=$("sbMsg");["sbOut","sbVi","sbShare"].forEach(x=>{$(x).textContent=""});
  if(I.some(x=>!x.b)){SFX.bad();m.textContent="Còn ô trống, bé điền nốt nhé! 🧩";return}
@@ -822,6 +822,21 @@ function speak(t,vi){if(!SND)return;const id=++SPK;
  try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang="en-US";u.rate=.8;u.pitch=1.2;speechSynthesis.speak(u)}catch(e){return}
  if(vi===false)return;const v=vi||viOf(t);if(v)viSay(v);else if(String(t).length<60)toVi(t).then(x=>{if(id===SPK)viSay(x)}).catch(()=>{})}
 function playWord(w){const d=DC[w.toLowerCase()];if(SND&&d&&/^https:/.test(d.audio||"")){const a=new Audio(d.audio);a.onerror=()=>speak(w);a.onended=()=>{const v=viOf(w);if(v)viSay(v);else toVi(w).then(viSay).catch(()=>{})};a.play().catch(()=>speak(w))}else speak(w)}
+
+/* ===== Đọc xong tiếng Anh thì đọc tiếp tiếng Việt (chọn giọng rõ ràng + phụ đề dự phòng) ===== */
+try{speechSynthesis.getVoices();speechSynthesis.onvoiceschanged=()=>speechSynthesis.getVoices()}catch(e){}
+function pickV(l){try{const v=speechSynthesis.getVoices(),n=x=>x.lang.replace("_","-").toLowerCase();return v.find(x=>n(x)===l.toLowerCase())||v.find(x=>n(x).slice(0,2)===l.slice(0,2).toLowerCase())}catch(e){}}
+function cap(t){let c=$("viCap");if(!c){c=document.createElement("div");c.id="viCap";c.style.cssText="position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom,0px) + 14px);max-width:90%;background:var(--card);color:var(--text);border:3px solid var(--line);border-radius:18px;padding:8px 14px;z-index:40;font-weight:700;text-align:center;pointer-events:none";document.body.appendChild(c)}
+ c.textContent=t;c.style.display="block";clearTimeout(cap.t);cap.t=setTimeout(()=>{c.style.display="none"},4500)}
+function viSay(v){if(!v||!SND)return;cap("🇻🇳 "+v);
+ try{const w=new SpeechSynthesisUtterance(v),vo=pickV("vi-VN");w.lang="vi-VN";if(vo)w.voice=vo;w.rate=.9;speechSynthesis.speak(w);
+  if(!vo&&!viSay.w&&speechSynthesis.getVoices().length){viSay.w=1;setTimeout(()=>cap("🔇 Máy chưa có giọng tiếng Việt. Hãy cài giọng vi-VN trong Cài đặt của máy để nghe nhé!"),2500)}}catch(e){}}
+function speak(t,vi){if(!SND)return;const id=++SPK;let u;
+ try{speechSynthesis.cancel();u=new SpeechSynthesisUtterance(t);u.lang="en-US";const e=pickV("en-US");if(e)u.voice=e;u.rate=.8;u.pitch=1.2}catch(e){return}
+ if(vi===false){speechSynthesis.speak(u);return}
+ const v=vi||viOf(t),go=x=>{if(id===SPK&&x)viSay(x)};let done=0;
+ const next=()=>{if(done++)return;if(v)go(v);else if(String(t).length<60)toVi(t).then(go).catch(()=>{})};
+ u.onend=u.onerror=next;speechSynthesis.speak(u);setTimeout(next,Math.max(2500,String(t).length*140))}
 const s=store.get("ela_cur");if(s&&users()[s]){cur=s;menu()}else show("auth");
 </script>
 </body>
