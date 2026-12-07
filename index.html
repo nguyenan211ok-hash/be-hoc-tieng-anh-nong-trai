@@ -87,6 +87,9 @@ button.bS{background:#4a90e2}button.bV{background:#2eb872}button.bA{background:#
 button:disabled.bS,button:disabled.bV,button:disabled.bA,button:disabled.bO,button:disabled.bP{opacity:1;cursor:default;box-shadow:none}
 .blks{display:flex;flex-wrap:wrap;gap:8px}.slot{display:inline-block;min-width:80px;padding:10px 12px;border:3px dashed;border-radius:16px;opacity:.8;font-size:1rem}
 .hw{display:inline-block;padding:2px 5px;border-radius:10px;transition:all .2s}.hw.lit{background:#ffd23f;color:#2b2b44;transform:scale(1.18)}
+.pc{text-align:center;color:#2b2b44}.pg{width:100%;height:8px}.st{font-size:.8rem;font-weight:700}.cdn{font-size:1.05rem;font-weight:700;font-variant-numeric:tabular-nums}
+#plots button.wb,#plots button.hv{font-size:.8rem;padding:6px 2px;width:100%;margin-top:3px;border:0;border-radius:12px;background:#4a90e2;color:#fff}
+#plots button.hv{background:var(--ok);box-shadow:0 0 10px #ffd23f}#plots button.rdy{box-shadow:0 0 14px 4px #ffd23f;animation:pulse 1.1s ease-in-out infinite}@keyframes pulse{50%{transform:scale(1.07)}}
 </style>
 </head>
 <body>
@@ -170,10 +173,11 @@ button:disabled.bS,button:disabled.bV,button:disabled.bA,button:disabled.bO,butt
 <div id="barn"></div></div>
   <div class="pets"><button id="truck">🚚 Giao thức ăn cho tất cả</button><button class="sec" id="brain">🧠 Thử thách tư duy</button></div><div id="quiz"></div>
   <div style="margin:6px 0">Chọn hạt giống:</div><div class="pets" id="crops"></div>
+  <div id="fcd" style="font-weight:700;margin:6px 0"></div><button class="ghost" id="fft" style="font-size:.9rem;margin-bottom:6px">⏩ Thử nhanh: cây chín ngay</button>
   <div>🌳 Thu hoạch <progress id="p1" max="1" value="0"></progress> <span id="t1"></span></div>
   <div>🐾 Cho ăn <progress id="p2" max="1" value="0"></progress> <span id="t2"></span></div>
   <div class="msg" id="fmsg"></div>
-  <div style="font-size:.9rem;opacity:.8">Vòng tuần hoàn: 🍎 → 🐔 → 🟤 → 🌳 → 🍎<br>Chạm ô đất để gieo, bón phân, thu hoạch. Chạm con vật để cho ăn.</div>
+  <div style="font-size:.9rem;opacity:.8">Vòng tuần hoàn: 🍎 → 🐔 → 🟤 → 🌳 → 🍎<br>Chạm ô đất để gieo, bón phân, thu hoạch. Bón đủ 2 lần, cây sẽ chín sau 45 giây. Chạm con vật để cho ăn.</div>
  </div>
 </div>
 <div id="modeBox" class="hide">
@@ -382,13 +386,13 @@ function farmRender(m){
  $("flv").textContent=`🧑‍🌾 Cấp ${f.lvl} · ${RANK[Math.min(4,f.lvl-1)]} · ✨${f.xp||0} XP`;
  const si=f.sel>=0?f.sel:(f.se-1)%4;$("fsel").value=f.sel>=0?f.sel:-1;$("fse").textContent=`Mùa ${f.se}: ${FS[si]}`;
  $("fsc").style.background=FBG[si];
- $("plots").innerHTML=f.pl.slice(0,n).map((p,i)=>`<button data-i="${i}"><span class="wv" style="animation-delay:${i*.3}s">${p.s===0?"🟫":p.s===1?"🌱":p.s===2?"🌿":"🌳"+p.t}</span></button>`).join("");
+ $("plots").innerHTML=f.pl.slice(0,n).map((p,i)=>`<div class="pc"><button data-i="${i}" class="${p.s===3&&!(p.rt>Date.now())?"rdy":""}"><span class="wv" style="animation-delay:${i*.3}s">${p.s===0?"🟫":p.s===1?"🌱":p.s===2?"🌿":"🌳"+p.t}</span></button>${wbar(p,i)}</div>`).join("");
  $("barn").innerHTML=AN.map((a,i)=>f.un[i]?`<button data-i="${i}" aria-label="${a[1]}"><span class="bn" style="animation-delay:${i*.4}s">${a[0]}</span><small style="display:block;font-size:.8rem">−${a[5]}🍎 +${a[6]}🟤</small></button>`:`<button class="dim" data-i="${i}" aria-label="Mở khóa ${a[2]}">🔒<small style="display:block;font-size:.9rem">${a[4]} 🍎</small></button>`).join("");
  $("crops").querySelectorAll("button").forEach(b=>b.classList.toggle("on",+b.dataset.i===f.cr));
  [["rf",f.fr],["rm",f.mn]].forEach(([i,v])=>{if($(i).textContent!=v){$(i).textContent=v;bump(i)}});
  $("p1").max=g;$("p1").value=Math.min(g,f.hv);$("t1").textContent=`${Math.min(g,f.hv)}/${g}`;
  $("p2").max=g;$("p2").value=Math.min(g,f.fd);$("t2").textContent=`${Math.min(g,f.fd)}/${g}`;
- if(m)$("fmsg").textContent=m}
+ if(m)$("fmsg").textContent=m;fcdRender()}
 function farmDone(us,f,m){SFX.pop();
  const n=Math.min(8,3+f.lvl),g=3+f.lvl,v=f.pl.slice(0,n);
  const alive=v.some(p=>p.s===3)||(f.mn>0&&v.some(p=>p.s===1||p.s===2));
@@ -396,11 +400,12 @@ function farmDone(us,f,m){SFX.pop();
  if(f.hv>=g&&f.fd>=g){f.lvl++;f.se++;f.hv=0;f.fd=0;f.fr+=2;m=`🎉 Hoàn thành mùa vụ! (Season complete! Congratulations!) Bé lên cấp ${f.lvl} – ${RANK[Math.min(4,f.lvl-1)]}!`;setTimeout(()=>speak("Season complete! Level up!"),900);confetti()}
  save(us);farmRender(m)}
 $("crops").onclick=e=>{const b=e.target.closest("button");if(!b)return;const[us,f]=FG();f.cr=+b.dataset.i;save(us);speak(FR[f.cr][1]);farmRender("Hạt giống: "+FR[f.cr][0]+" "+FR[f.cr][1])};
-$("plots").onclick=e=>{const b=e.target.closest("button");if(!b)return;
+$("plots").onclick=e=>{const b=e.target.closest("button");if(!b)return;if(b.dataset.w!==undefined)return water(+b.dataset.w,b);
  const[us,f]=FG(),p=f.pl[+b.dataset.i];let m="";
- if(p.s===0){if(f.fr<1)m="Cần 1 trái cây làm hạt giống nhé!";else{fly(FR[f.cr][0],$("wh"),b);f.fr--;p.s=1;p.t=FR[f.cr][0];m="Gieo hạt "+FR[f.cr][1]+" 🌱";speak(FR[f.cr][1])}}
- else if(p.s<3){if(f.mn<1)m="Cần phân bón 🟤! Cho con vật ăn trái cây để có phân bón nhé.";else{fly("🟤",$("wh"),b);f.mn--;p.s++;m=p.s===3?"Cây đã ra quả! 🎉 Chạm để thu hoạch.":"Cây lớn lên 🌿 Cần bón thêm 1 lần nữa.";speak("Grow")}}
- else{const t=p.t;fly(t,b,$("wh"));setTimeout(()=>fly(t,b,$("wh")),200);f.fr+=4;p.s=0;p.t="";f.hv++;m="Thu hoạch 4 trái cây! 🧺";speak("Harvest")}
+ if(p.s===0){if(f.fr<1)m="Cần 1 trái cây làm hạt giống nhé!";else{fly(FR[f.cr][0],$("wh"),b);f.fr--;p.s=1;p.rg=1;p.t=FR[f.cr][0];m="Gieo hạt "+FR[f.cr][1]+" 🌱";speak(FR[f.cr][1])}}
+ else if(p.s<3){if(f.mn<1)m="Cần phân bón 🟤! Cho con vật ăn trái cây để có phân bón nhé.";else{fly("🟤",$("wh"),b);f.mn--;p.s++;if(p.s===3)p.rt=Date.now()+RIPE;m=p.s===3?"Cây đang chín 🍎 Chờ đếm ngược xong rồi thu hoạch nhé!":"Cây lớn lên 🌿 Cần bón thêm 1 lần nữa.";speak("Grow")}}
+ else if(p.rt&&Date.now()<p.rt){m="⏳ Cây chưa chín, còn "+cd(p.rt)+" nữa. Bé đợi chút nhé!";SFX.bad()}
+ else{const t=p.t;p.rt=0;fly(t,b,$("wh"));setTimeout(()=>fly(t,b,$("wh")),200);f.fr+=4;f.hv++;if(p.rg>0){p.rg--;p.rt=Date.now()+RIPE;m="Thu hoạch 4 trái cây! 🧺 Cây tự mọc lại, đếm ngược mới bắt đầu ⏳"}else{p.s=0;p.t="";p.rt=0;m="Thu hoạch 4 trái cây! 🧺"}speak("Harvest")}
  farmDone(us,f,m)};
 $("barn").onclick=e=>{const b=e.target.closest("button");if(!b||b.disabled)return;
  const[us,f]=FG(),a=AN[+b.dataset.i];let m="";
@@ -565,13 +570,14 @@ function parseCode(c){try{const o=JSON.parse(decodeURIComponent(escape(atob(Stri
 let ftab="list",pend=null,vf=null;
 function friendInit(){ftab="list";show("friendBox");frender()}
 function frender(m){const[us,u,f]=UF(),L=FL(u);
- $("ftabs").innerHTML=[["list","👫 Bạn bè"],["mail","📬 Thư & nhật ký"],["book","📒 Sổ từ"]].map(([t,n])=>`<button class="${t===ftab?"":"ghost"}" data-t="${t}" style="padding:8px 14px;font-size:1rem">${n}</button>`).join("");
+ $("ftabs").innerHTML=[["list","👫 Bạn bè"],["swap","🎁 Trao đổi"],["mail","📬 Thư & nhật ký"],["book","📒 Sổ từ"]].map(([t,n])=>`<button class="${t===ftab?"":"ghost"}" data-t="${t}" style="padding:8px 14px;font-size:1rem">${n}</button>`).join("");
  let h=`<div class="msg" id="fmsg2">${esc(m||"")}</div>`;
  if(ftab==="list"){
   const op=(a,s)=>a.map((v,i)=>`<option value="${i}"${i===s?" selected":""}>${esc(v)}</option>`).join(""),sw=u.sw||"Apple";
   h+=`<div class="fcard" style="display:block"><b>🏡 Nông trại của bé</b><br><select data-s="n0">${op(FN1,u.fn[0])}</select><select data-s="n1">${op(FN2,u.fn[1])}</select><select data-s="av">${FAV.map(a=>`<option${a===u.fa?" selected":""}>${a}</option>`).join("")}</select><br>🪧 Biển đố của bé: <select data-s="sw">${ALLW().map(x=>`<option value="${x[1]}"${x[1]===sw?" selected":""}>${x[0]} ${x[1]}</option>`).join("")}</select><br>🔑 Mã trang trại: <input readonly value="${myCode(u,f)}" onfocus="this.select()"></div>`;
-  h+=L.map(x=>`<div class="fcard"><div class="fav">${esc(x.a)}</div><div style="flex:1"><b>${esc(x.n)}</b>${x.o?" của "+esc(x.o):""}${x.m?" 🧸":""}<br>⭐ Cấp ${+x.l} · ${esc(x.st)}</div><button data-a="v" data-id="${esc(x.id)}">👀 Thăm</button></div>`).join("");
+  h+=L.map(x=>`<div class="fcard"><div class="fav">${esc(x.a)}</div><div style="flex:1"><b>${esc(x.n)}</b>${x.o?" của "+esc(x.o):""}${x.m?" 🧸":""}<br>⭐ Cấp ${+x.l} · ${esc(x.st)}</div><button data-a="v" data-id="${esc(x.id)}">👀 Thăm</button><button class="sec" data-a="sw" data-id="${esc(x.id)}" aria-label="Trao đổi">🎁</button></div>`).join("");
   h+=`<div class="fcard" style="display:block">➕ Thêm bạn bằng mã trang trại<br><input id="fcode" placeholder="Dán mã của bạn vào đây"><button data-a="add">Thêm bạn</button><div id="fgate" style="margin-top:8px"></div></div><p style="font-size:.85rem;opacity:.7">🧸 = bạn mẫu để bé trải nghiệm. Chỉ trao đổi mã trang trại (không có thông tin cá nhân), phụ huynh duyệt mỗi lần kết bạn. Bạn thêm bằng mã là bản chụp tại lúc bạn gửi mã, không cập nhật trực tiếp.</p>`}
+ else if(ftab==="swap"){h+=swapHtml(u,f,L)}
  else if(ftab==="mail"){
   h+=`<b>💌 Hộp thư</b>`+(u.pc.length?u.pc.map((c,i)=>`<div class="fcard"><div style="flex:1">${esc(c.from)}<br><i>“${esc(TP[c.t].replace("{w}",c.w))}”</i><br><small>${esc(TPV[c.t].replace("{w}",c.w))}</small></div><button data-a="hear" data-i="${i}" aria-label="Nghe">🔊</button><button class="sec" data-a="save" data-i="${i}" aria-label="Lưu vào sổ">📒</button></div>`).join(""):"<p>Chưa có thư nào.</p>");
   h+=`${(u.ps||[]).slice(0,5).map(c=>`<div class="fcard"><div style="flex:1">📤 ${esc(c.to)}<br><i>“${esc(c.s)}”</i><br><small>${esc(c.v)}</small></div><button data-a="hear2" data-s="${esc(c.s)}" data-v="${esc(c.v)}" aria-label="Nghe">🔊</button></div>`).join("")}<br><b>✉️ Gửi bưu thiếp</b><div class="fcard" style="display:block"><select id="sf">${L.map(x=>`<option value="${esc(x.id)}">${esc(frLabel(x))}</option>`).join("")}</select><select id="st">${TP.map((t,i)=>`<option value="${i}">${esc(t.replace("{w}","…"))}</option>`).join("")}</select><select id="sw2">${ALLW().map(x=>`<option value="${x[1]}">${x[0]} ${x[1]}</option>`).join("")}</select><br><button data-a="send">🕊️ Gửi</button></div>`;
@@ -579,10 +585,12 @@ function frender(m){const[us,u,f]=UF(),L=FL(u);
  else{h+=`<b>🏅 Huy hiệu:</b> ${(u.bd||[]).map(esc).join(" · ")||"chưa có"}<br><b>📒 Từ học qua bạn bè (${u.fw.length})</b>`+u.fw.map(x=>{const e=wd(x.w);return `<div class="fcard"><div class="fav">${e?e[0]:"📘"}</div><div style="flex:1"><b>${esc(x.w)}</b> ${esc(PH[x.w.toLowerCase()]||"")}<br><small>${esc(e?e[2]:"")} · từ ${esc(x.from)}</small></div><button data-a="say" data-w="${esc(x.w)}" aria-label="Nghe">🔊</button></div>`}).join("")}
  $("fcont").innerHTML=h}
 $("ftabs").onclick=e=>{const b=e.target.closest("button");if(!b)return;ftab=b.dataset.t;SFX.pop();frender()};
-$("fcont").onchange=e=>{const s=e.target.dataset.s;if(!s)return;const[us,u]=UF(),v=e.target.value;
+$("fcont").onchange=e=>{const s=e.target.dataset.s;if(!s)return;if(s==="swf"){fsw=e.target.value;return frender()}const[us,u]=UF(),v=e.target.value;
  if(s==="n0")u.fn[0]=+v;else if(s==="n1")u.fn[1]=+v;else if(s==="av")u.fa=v;else if(s==="sw")u.sw=v;save(us);frender()};
 $("fcont").onclick=async e=>{const b=e.target.closest("button");if(!b||!b.dataset.a)return;const a=b.dataset.a;
  if(a==="v")return visit(b.dataset.id);
+ if(a==="sw"){fsw=b.dataset.id;ftab="swap";return frender()}
+ if(a==="gift2"||a==="swp"||a==="acc")return swapAct(a,b);
  if(a==="say")return playWord(b.dataset.w);
  if(a==="hear2")return speak(b.dataset.s,b.dataset.v);
  const[us,u,f]=UF(),L=FL(u),say=t=>{$("fmsg2").textContent=t};let m="";
@@ -837,6 +845,53 @@ function speak(t,vi){if(!SND)return;const id=++SPK;let u;
  const v=vi||viOf(t),go=x=>{if(id===SPK&&x)viSay(x)};let done=0;
  const next=()=>{if(done++)return;if(v)go(v);else if(String(t).length<60)toVi(t).then(go).catch(()=>{})};
  u.onend=u.onerror=next;speechSynthesis.speak(u);setTimeout(next,Math.max(2500,String(t).length*140))}
+
+/* ===== Đếm ngược thời gian thu hoạch ===== */
+const RIPE=45000;
+const cd=t=>{const q=Math.max(0,Math.ceil((t-Date.now())/1000));return String(Math.floor(q/60)).padStart(2,"0")+":"+String(q%60).padStart(2,"0")};
+function ripe(p){return p.rt>Date.now()?`<small class="cdn" data-rt="${p.rt}" style="display:block;font-size:.8rem">⏳ ${cd(p.rt)}</small>`:'<small style="display:block;font-size:.8rem">✅ Chín</small>'}
+function fcdRender(){const f=FG()[1],v=f.pl.slice(0,Math.min(8,3+f.lvl)).filter(p=>p.s===3),w=v.filter(p=>p.rt>Date.now()).map(p=>p.rt),r=v.length-w.length;
+ $("fcd").textContent=w.length?`⏳ Cây tiếp theo chín sau ${cd(Math.min(...w))}`+(r?` · 🍎 ${r} cây đã chín`:""):r?`🍎 ${r} cây đã chín, chạm để thu hoạch!`:"🌱 Chưa có cây nào đang chín. Gieo hạt và bón phân nhé!"}
+$("fft").onclick=()=>{const[us,f]=FG();f.pl.forEach(p=>{if(p.s===3)p.rt=Date.now()});save(us);farmRender("⏩ Cây đã chín, chạm để thu hoạch!")};
+setInterval(()=>{if($("farmBox").classList.contains("hide"))return;let ready=0;
+ document.querySelectorAll(".cdn").forEach(e=>{const t=+e.dataset.rt;if(t<=Date.now())ready=1;else{e.textContent="⏳ "+cd(t);const g=e.previousElementSibling;if(g)g.value=RIPE-(t-Date.now())}});
+ if(ready){SFX.ok();farmRender("🍎 Có cây chín rồi! Chạm vào cây để thu hoạch.")}else fcdRender()},1000);
+
+/* ===== Tưới nhanh + tự mọc lại ===== */
+function wbar(p,i){if(p.s===1||p.s===2)return'<div class="st">🌱 Đang lớn</div>';if(p.s!==3)return"";
+ if(p.rt>Date.now())return`<progress class="pg" max="${RIPE}" value="${Math.max(0,RIPE-(p.rt-Date.now()))}"></progress><div class="cdn" data-rt="${p.rt}">⏳ ${cd(p.rt)}</div><div class="st">🌳 Đang chín</div><button class="wb" data-w="${i}">💧 Tưới nhanh -3s</button>`;
+ return`<div class="st">✨ Sẵn sàng!</div><button class="hv" data-i="${i}">🧺 Thu hoạch</button>`}
+function water(i,b){const[us,f]=FG(),p=f.pl[i];if(!p||p.s!==3||!(p.rt>Date.now()))return;p.rt=Math.max(Date.now(),p.rt-3000);save(us);
+ tone(740,.07,0,.03);tone(990,.07,.07,.03);tone(660,.12,.14,.03);const t=$("plots").children[i].firstElementChild;fly("💧",b,t);setTimeout(()=>fly("💧",b,t),180);
+ if(p.rt<=Date.now()){SFX.ok();farmRender("✨ Cây chín rồi! Bấm Thu hoạch nhé!")}else farmRender("💧 Tưới nước! Còn "+cd(p.rt))}
+/* ===== Trao đổi hàng hóa với bạn bè ===== */
+let fsw=null;const KN={fr:"🍎 trái cây",mn:"🟤 phân bón"},KE={fr:"🍎",mn:"🟤"};
+const WS=["Here is fresh fruit for your farm!","Happy farming, my friend!","This will help your plants grow!"],WSV=["Đây là trái cây tươi cho nông trại của bạn!","Chúc bạn làm nông vui vẻ nhé!","Cái này giúp cây của bạn lớn nhanh!"];
+function GB(u){u.gb=u.gb||[];u.xl=u.xl||[];u.fw=u.fw||[];if(!u.gbInit){u.gbInit=1;u.gb.push({id:"g1",from:"Sunny Farm của Bé Minh",ty:"gift",give:{k:"fr",n:2},msg:"Here is fresh fruit for your farm!"},
+ {id:"g2",from:"Rainbow Barn của Bé An",ty:"swap",give:{k:"mn",n:1},want:{k:"fr",n:2},msg:"Let's swap! Fruit for fertilizer?"},{id:"g3",from:"Lucky Garden",ty:"gift",give:{k:"mn",n:1},w:"Banana",msg:"Happy farming! Let's learn 'Banana'!"})}}
+function swapHtml(u,f,L){GB(u);const fid=L.some(x=>x.id===fsw)?fsw:L[0].id,fr=L.find(x=>x.id===fid);fsw=fid;
+ return`<b>🎁 Trao đổi hàng hóa</b><div class="fcard" style="display:block">🏬 Kho: 🍎 <b id="swfr">${f.fr}</b> · 🟤 <b id="swmn">${f.mn}</b></div>
+ Chọn bạn: <select data-s="swf" id="swf">${L.map(x=>`<option value="${esc(x.id)}"${x.id===fid?" selected":""}>${esc(x.a+" "+frLabel(x))}</option>`).join("")}</select>
+ <div class="fcard" style="display:block"><b>📤 Gửi quà cho ${esc(fr.n)}</b><br><select id="swk"><option value="fr">🍎 Trái cây</option><option value="mn">🟤 Phân bón</option></select> <select id="swq">${[1,2,3].map(n=>`<option>${n}</option>`).join("")}</select><br>
+ <select id="swm">${WS.map((t,i)=>`<option value="${i}">${esc(t)}</option>`).join("")}</select><br><select id="sww"><option value="">Không đính kèm từ vựng</option>${ALLW().map(x=>`<option value="${x[1]}">${x[0]} ${x[1]}</option>`).join("")}</select><br><button data-a="gift2">🎁 Gửi quà</button></div>
+ <div class="fcard" style="display:block"><b>🔁 Đổi ngang (2 trái cây ⇄ 1 phân bón)</b><br><button class="sec" data-a="swp" data-d="fr">2 🍎 → 1 🟤</button> <button class="sec" data-a="swp" data-d="mn">1 🟤 → 2 🍎</button></div>
+ <b>📥 Hộp quà &amp; lời mời</b>${u.gb.length?u.gb.map(g=>`<div class="fcard"><div style="flex:1">${esc(g.from)}<br>${g.ty==="gift"?"🎁 tặng":"🔁 muốn đổi"} ${g.give.n} ${KN[g.give.k]}${g.ty==="swap"?" lấy "+g.want.n+" "+KN[g.want.k]:""}${g.w?" + từ “"+esc(g.w)+"”":""}<br><i>“${esc(g.msg)}”</i></div><button data-a="acc" data-id="${esc(g.id)}">${g.ty==="gift"?"Nhận":"Đổi"}</button></div>`).join(""):"<p>Hộp quà đang trống.</p>"}
+ <br><b>📒 Nhật ký trao đổi</b>${u.xl.length?u.xl.slice(0,10).map(x=>`<div style="padding:3px 0">• ${esc(x.t)} – ${esc(x.s)}</div>`).join(""):"<p>Chưa có giao dịch nào.</p>"}`}
+function swapAct(a,b){const[us,u,f]=UF(),L=FL(u);GB(u);const fr=L.find(x=>x.id===fsw)||L[0];let m="",em="🎁",win=0;
+ const lg2=t=>{u.xl.unshift({t:new Date().toLocaleString("vi-VN"),s:t});u.xl=u.xl.slice(0,30);lg(u,t)};
+ if(a==="gift2"){const k=$("swk").value,n=+$("swq").value,wi=+$("swm").value,w=$("sww").value;
+  if(f[k]<n)return frender(`Kho chưa đủ ${n} ${KE[k]} để gửi nhé!`);
+  f[k]-=n;em=KE[k];lg2(`Bé gửi ${n} ${KE[k]}${w?" + từ "+w:""} cho ${frLabel(fr)} — “${WS[wi]}”`);
+  if(u.vd["g"+fr.id]!==today()){u.vd["g"+fr.id]=today();u.gb.push({id:"r"+Date.now(),from:frLabel(fr),ty:"gift",give:{k:"fr",n:1},msg:"Thank you! Here is a little gift for you!"})}
+  u.gc=(u.gc||0)+1;m=`🕊️ Đã gửi ${n} ${KE[k]} cho ${frLabel(fr)}! Bạn ấy nhắn lại trong Hộp quà.`+(u.gc>=3?bd(u,"💝 Người chia sẻ"):"");speak(WS[wi],WSV[wi])}
+ else if(a==="swp"){const g=b.dataset.d==="fr"?["fr",2,"mn",1]:["mn",1,"fr",2];if(f[g[0]]<g[1])return frender(`Kho chưa đủ ${g[1]} ${KE[g[0]]} để đổi nhé!`);
+  f[g[0]]-=g[1];f[g[2]]+=g[3];em=KE[g[2]];win=1;lg2(`Bé đổi ${g[1]} ${KE[g[0]]} lấy ${g[3]} ${KE[g[2]]} với ${frLabel(fr)}`);m=`🔁 Đổi xong! +${g[3]} ${KE[g[2]]}`}
+ else{const i=u.gb.findIndex(x=>x.id===b.dataset.id);if(i<0)return;const g=u.gb[i];
+  if(g.ty==="swap"){if(f[g.want.k]<g.want.n)return frender(`Cần ${g.want.n} ${KE[g.want.k]} để đổi. Kho chưa đủ nhé!`);f[g.want.k]-=g.want.n}
+  f[g.give.k]+=g.give.n;if(g.w&&!u.fw.some(x=>x.w===g.w))u.fw.push({w:g.w,from:g.from});u.gb.splice(i,1);em=KE[g.give.k];win=1;
+  lg2(`${g.from} ${g.ty==="gift"?"tặng":"đổi"} bé ${g.give.n} ${KE[g.give.k]}${g.ty==="swap"?" lấy "+g.want.n+" "+KE[g.want.k]:""}${g.w?" + từ "+g.w:""}`);
+  m=`🎉 Đã nhận ${g.give.n} ${KE[g.give.k]}!`+(g.w?` Từ “${g.w}” đã vào Sổ từ.`:"");speak("Thank you!")}
+ save(us);(win?SFX.win:SFX.ok)();flyG(em,b,a==="gift2"?$("swf"):$("swfr"));frender(m);setTimeout(()=>bump("swfr"),800)}
 const s=store.get("ela_cur");if(s&&users()[s]){cur=s;menu()}else show("auth");
 </script>
 </body>
