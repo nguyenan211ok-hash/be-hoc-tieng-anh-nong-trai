@@ -82,6 +82,11 @@ select{font:inherit;padding:6px 10px;border-radius:10px;background:var(--bg);col
 button{transition:transform .15s}button:hover{transform:translateY(-2px)}
 h1{background:linear-gradient(90deg,#ff7a3d,#ffb703,#2eb872,#4a90e2,#9b5de5);-webkit-background-clip:text;background-clip:text;color:transparent}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+button.bS,button.bV,button.bA,button.bO,button.bP{font-size:1.3rem;padding:10px 14px;border-radius:16px;box-shadow:0 3px 0 #0003}
+button.bS{background:#4a90e2}button.bV{background:#2eb872}button.bA{background:#ff9a3d}button.bO{background:#ffd23f;color:#2b2b44}button.bP{background:#8a8aa0}
+button:disabled.bS,button:disabled.bV,button:disabled.bA,button:disabled.bO,button:disabled.bP{opacity:1;cursor:default;box-shadow:none}
+.blks{display:flex;flex-wrap:wrap;gap:8px}.slot{display:inline-block;min-width:80px;padding:10px 12px;border:3px dashed;border-radius:16px;opacity:.8;font-size:1rem}
+.hw{display:inline-block;padding:2px 5px;border-radius:10px;transition:all .2s}.hw.lit{background:#ffd23f;color:#2b2b44;transform:scale(1.18)}
 </style>
 </head>
 <body>
@@ -184,14 +189,23 @@ h1{background:linear-gradient(90deg,#ff7a3d,#ffb703,#2eb872,#4a90e2,#9b5de5);-we
 </div>
 <div id="dictBox" class="hide">
  <div class="top"><button class="ghost" id="dbk">⬅ Quay lại</button><b>🔍 Khám phá kho từ</b><span>🏬 <b id="dwh">0</b></span></div>
- <div class="card">
+ <div class="pets" id="dtabs" style="margin:10px 0"><button data-t="1">🔍 Tra từ</button><button class="ghost" data-t="2">🧩 Xưởng ghép câu</button></div>
+ <div class="card" id="dictCard">
   <input id="dw" placeholder="Nhập một từ tiếng Anh (ví dụ: apple)" autocapitalize="none" autocomplete="off">
   <button id="dgo">Tra từ</button>
-  <div class="msg" id="dmsg"></div>
+  <div class="msg" id="dmsg"></div><div class="pets" id="dsug" style="margin:6px 0"></div>
   <div id="dres"></div>
   <div style="margin-top:10px" id="drelt"></div><div class="pets" id="drel"></div>
   <button class="sec" id="dmine">📘 Học bộ từ của bé (<span id="dn">0</span>)</button>
-  <p style="font-size:.85rem;opacity:.7">Dữ liệu từ Free Dictionary API và Datamuse. Từ đã tra sẽ được lưu để học khi mất mạng. Phụ huynh nên ngồi cùng bé khi tra từ mới.</p>
+  <p style="font-size:.85rem;opacity:.7">Dữ liệu từ Free Dictionary API và Datamuse. Từ đã tra sẽ được lưu để học khi mất mạng. Phụ huynh nên ngồi cùng bé khi tra từ mới. Nghĩa tiếng Việt của từ lạ được dịch tự động (MyMemory) nên chỉ để tham khảo.</p>
+ </div>
+ <div class="card hide" id="sbCard">
+  <div class="pets" id="sbTpl"></div>
+  <div id="sbSlots" style="min-height:70px;display:flex;flex-wrap:wrap;gap:6px;justify-content:center;align-items:center;padding:8px;border:3px dashed var(--line);border-radius:18px"></div>
+  <div id="sbOut" style="font-size:1.6rem;font-weight:700;margin:10px 0"></div>
+  <div id="sbVi" style="opacity:.85"></div><div class="msg" id="sbMsg" style="text-align:left"></div>
+  <div class="pets"><button id="sbCheck">✅ Kiểm tra &amp; Đọc câu</button><button class="ghost" id="sbUndo" aria-label="Xóa khối cuối">↩</button><button class="ghost" id="sbClr" aria-label="Làm lại">🗑</button></div>
+  <div id="sbShare" style="margin:8px 0"></div><div id="sbTray" style="text-align:left"></div>
  </div>
 </div>
 <div id="friendBox" class="hide">
@@ -365,7 +379,7 @@ function farmInit(){
  show("farmBox");farmRender("Chào mừng bé đến nông trại! 🌾")}
 function farmRender(m){
  const[us,f]=FG(),g=3+f.lvl,n=Math.min(8,3+f.lvl),na=Math.min(3,f.lvl);
- $("flv").textContent=`🧑‍🌾 Cấp ${f.lvl} · ${RANK[Math.min(4,f.lvl-1)]}`;
+ $("flv").textContent=`🧑‍🌾 Cấp ${f.lvl} · ${RANK[Math.min(4,f.lvl-1)]} · ✨${f.xp||0} XP`;
  const si=f.sel>=0?f.sel:(f.se-1)%4;$("fsel").value=f.sel>=0?f.sel:-1;$("fse").textContent=`Mùa ${f.se}: ${FS[si]}`;
  $("fsc").style.background=FBG[si];
  $("plots").innerHTML=f.pl.slice(0,n).map((p,i)=>`<button data-i="${i}"><span class="wv" style="animation-delay:${i*.3}s">${p.s===0?"🟫":p.s===1?"🌱":p.s===2?"🌿":"🌳"+p.t}</span></button>`).join("");
@@ -560,7 +574,7 @@ function frender(m){const[us,u,f]=UF(),L=FL(u);
   h+=`<div class="fcard" style="display:block">➕ Thêm bạn bằng mã trang trại<br><input id="fcode" placeholder="Dán mã của bạn vào đây"><button data-a="add">Thêm bạn</button><div id="fgate" style="margin-top:8px"></div></div><p style="font-size:.85rem;opacity:.7">🧸 = bạn mẫu để bé trải nghiệm. Chỉ trao đổi mã trang trại (không có thông tin cá nhân), phụ huynh duyệt mỗi lần kết bạn. Bạn thêm bằng mã là bản chụp tại lúc bạn gửi mã, không cập nhật trực tiếp.</p>`}
  else if(ftab==="mail"){
   h+=`<b>💌 Hộp thư</b>`+(u.pc.length?u.pc.map((c,i)=>`<div class="fcard"><div style="flex:1">${esc(c.from)}<br><i>“${esc(TP[c.t].replace("{w}",c.w))}”</i><br><small>${esc(TPV[c.t].replace("{w}",c.w))}</small></div><button data-a="hear" data-i="${i}" aria-label="Nghe">🔊</button><button class="sec" data-a="save" data-i="${i}" aria-label="Lưu vào sổ">📒</button></div>`).join(""):"<p>Chưa có thư nào.</p>");
-  h+=`<br><b>✉️ Gửi bưu thiếp</b><div class="fcard" style="display:block"><select id="sf">${L.map(x=>`<option value="${esc(x.id)}">${esc(frLabel(x))}</option>`).join("")}</select><select id="st">${TP.map((t,i)=>`<option value="${i}">${esc(t.replace("{w}","…"))}</option>`).join("")}</select><select id="sw2">${ALLW().map(x=>`<option value="${x[1]}">${x[0]} ${x[1]}</option>`).join("")}</select><br><button data-a="send">🕊️ Gửi</button></div>`;
+  h+=`${(u.ps||[]).slice(0,5).map(c=>`<div class="fcard"><div style="flex:1">📤 ${esc(c.to)}<br><i>“${esc(c.s)}”</i><br><small>${esc(c.v)}</small></div><button data-a="hear2" data-s="${esc(c.s)}" aria-label="Nghe">🔊</button></div>`).join("")}<br><b>✉️ Gửi bưu thiếp</b><div class="fcard" style="display:block"><select id="sf">${L.map(x=>`<option value="${esc(x.id)}">${esc(frLabel(x))}</option>`).join("")}</select><select id="st">${TP.map((t,i)=>`<option value="${i}">${esc(t.replace("{w}","…"))}</option>`).join("")}</select><select id="sw2">${ALLW().map(x=>`<option value="${x[1]}">${x[0]} ${x[1]}</option>`).join("")}</select><br><button data-a="send">🕊️ Gửi</button></div>`;
   h+=`<br><b>📖 Nhật ký giao lưu</b>`+(u.lg.length?u.lg.map(x=>`<div style="padding:4px 0">• ${esc(x.t)}: ${esc(x.s)}</div>`).join(""):"<p>Chưa có hoạt động.</p>")}
  else{h+=`<b>🏅 Huy hiệu:</b> ${(u.bd||[]).map(esc).join(" · ")||"chưa có"}<br><b>📒 Từ học qua bạn bè (${u.fw.length})</b>`+u.fw.map(x=>{const e=wd(x.w);return `<div class="fcard"><div class="fav">${e?e[0]:"📘"}</div><div style="flex:1"><b>${esc(x.w)}</b> ${esc(PH[x.w.toLowerCase()]||"")}<br><small>${esc(e?e[2]:"")} · từ ${esc(x.from)}</small></div><button data-a="say" data-w="${esc(x.w)}" aria-label="Nghe">🔊</button></div>`}).join("")}
  $("fcont").innerHTML=h}
@@ -570,6 +584,7 @@ $("fcont").onchange=e=>{const s=e.target.dataset.s;if(!s)return;const[us,u]=UF()
 $("fcont").onclick=async e=>{const b=e.target.closest("button");if(!b||!b.dataset.a)return;const a=b.dataset.a;
  if(a==="v")return visit(b.dataset.id);
  if(a==="say")return playWord(b.dataset.w);
+ if(a==="hear2")return speak(b.dataset.s);
  const[us,u,f]=UF(),L=FL(u),say=t=>{$("fmsg2").textContent=t};let m="";
  if(a==="add"){const fr=parseCode($("fcode").value);
   if(!fr)return say("Mã trang trại chưa đúng. Nhờ bạn gửi lại mã nhé!");
@@ -697,6 +712,98 @@ $("famc").onclick=async e=>{const b=e.target.closest("button");if(!b||!b.dataset
   if(f==="off"){delete u.tf;save(us);return famRender("🔓 Đã tắt xác thực 2 bước.")}
   const[c,h]=await newCodes();u.tf.rc=h;save(us);fs={codes:c};return famRender("🔄 Đã tạo mã khôi phục mới, các mã cũ hết hiệu lực.")}};
 $("famBk").onclick=menu;
+
+/* ===== Khám phá từ nâng cấp + Xưởng Ghép Câu ===== */
+const VC=(()=>{try{return JSON.parse(store.get("ela_vi")||"{}")}catch(e){return{}}})(),LV={};
+const BLK=[];
+[["I","Tôi"],["We","Chúng ta"]].forEach(([t,vi])=>BLK.push({t,vi,k:"S"}));
+[["The rabbit","Con thỏ"],["My cow","Con bò của tôi"],["A little bird","Một chú chim nhỏ"],["The farmer","Người nông dân"]].forEach(([t,vi])=>BLK.push({t,vi,k:"S",p:1}));
+[["eat","ăn"],["like","thích"],["water","tưới"],["harvest","thu hoạch"],["see","nhìn thấy"],["feed","cho ăn"]].forEach(([t,vi])=>BLK.push({t,vi,k:"V"}));
+[["sweet","ngọt"],["big","to"],["happy","vui"],["red","đỏ"],["fresh","tươi"],["two","hai",1],["three","ba",1]].forEach(([t,vi,q])=>BLK.push({t,vi,k:"A",q}));
+[["apples","quả táo",1],["carrots","củ cà rốt",1],["strawberries","dâu tây",1],["bananas","quả chuối",1],["milk","sữa"],["sunny day","ngày nắng"],["the farm","nông trại"]].forEach(([t,vi,pl])=>BLK.push({t,vi,k:"O",pl}));
+BLK.push({t:"on the farm",vi:"trên nông trại",k:"O",l:1},{t:".",vi:"",k:"P"});
+VOC.forEach(c=>DATA[c].forEach(x=>{const q=x.split(",");LV[q[1].toLowerCase()]=q[2]}));BLK.forEach(b=>{if(b.k!=="P")LV[b.t.toLowerCase()]=b.vi});
+async function toVi(t){t=t.trim();const k=t.toLowerCase();if(LV[k])return LV[k];if(VC[k])return VC[k];
+ const j=await getJ("https://api.mymemory.translated.net/get?q="+encodeURIComponent(t)+"&langpair=en|vi"),r=(j.responseData||{}).translatedText;
+ if(!r||/MYMEMORY|INVALID|QUERY LENGTH/i.test(r))throw new Error("vi");VC[k]=r;store.set("ela_vi",JSON.stringify(VC));return r}
+async function lookup(w){w=w.toLowerCase().trim();if(DC[w]&&DC[w].v2)return DC[w];if(!/^[a-z]{2,20}$/.test(w))throw new Error("bad");
+ const j=await getJ("https://api.dictionaryapi.dev/api/v2/entries/en/"+encodeURIComponent(w)),e=j[0],ps=e.phonetics||[],ms=e.meanings||[],m=ms[0]||{},d=(m.definitions||[])[0]||{},exs=[];
+ ms.forEach(x=>(x.definitions||[]).forEach(y=>{if(y.example&&exs.length<2&&!exs.includes(y.example)&&!y.example.toLowerCase().split(/\W+/).some(t=>BAD.test(t)))exs.push(y.example)}));
+ const o={v2:1,ipa:e.phonetic||(ps.find(p=>p.text)||{}).text||"",audio:(ps.find(p=>p.audio)||{}).audio||"",pos:m.partOfSpeech||"",def:d.definition||"",exs,ex:exs[0]||""};
+ DC[w]=o;store.set("ela_dict",JSON.stringify(DC));return o}
+const POS={noun:"Danh từ (Noun)",verb:"Động từ (Verb)",adjective:"Tính từ (Adj)",adverb:"Trạng từ (Adv)"};
+function showWord(w,d){const r=$("dres");r.textContent="";
+ r.append(el("div",w,"font-size:2.2rem;font-weight:700"),el("div",[POS[d.pos]||d.pos,d.ipa].filter(Boolean).join(" · "),"opacity:.8"));
+ if(d.def)r.append(el("div","📖 "+d.def,"margin:6px 0"));
+ const vw=el("div","🇻🇳 …","font-size:1.3rem;margin:6px 0"),vd=el("div","","opacity:.85");r.append(vw,vd);
+ (d.exs||(d.ex?[d.ex]:[])).forEach(x=>{const row=el("div","","margin:8px 0;font-style:italic"),sp=el("button","🔊","padding:2px 10px;font-size:.9rem;margin-right:6px"),vv=el("div","","font-style:normal;opacity:.8;font-size:.95rem");
+  sp.className="sec";sp.onclick=()=>speak(x);row.append(sp,"“"+x+"”");r.append(row,vv);toVi(x).then(t=>{vv.textContent="🇻🇳 "+t}).catch(()=>{})});
+ toVi(w).then(t=>{vw.textContent="🇻🇳 Nghĩa: "+t+(LV[w.toLowerCase()]?"":" (dịch tự động)")}).catch(()=>{vw.textContent="🇻🇳 Chưa có nghĩa tiếng Việt (cần kết nối mạng)"});
+ if(d.def)toVi(d.def).then(t=>{vd.textContent="💬 "+t}).catch(()=>{});
+ const b1=el("button","🔊 Nghe","margin:6px"),b2=el("button","💾 Lưu vào Xưởng Ghép Câu","margin:6px");b2.className="sec";
+ b1.onclick=()=>playWord(w);b2.onclick=()=>addWord(w,d,b2);r.append(b1,b2);speak(w)}
+function addWord(w,d,b){const[us,f]=FG(),u=us[cur];u.words=u.words||[];const k=w.toLowerCase();
+ if(u.words.some(x=>x.w===w)){$("dmsg").textContent="Từ này đã có trong Xưởng rồi 👍";return}
+ u.words.push({w,def:d.def||"",pos:d.pos||"",vi:LV[k]||VC[k]||""});save(us);SFX.ok();speak("Great! "+w);
+ $("dmsg").textContent=`🧩 Đã lưu “${w}”! Sang tab Xưởng ghép câu để dùng nhé.`;$("dn").textContent=u.words.length}
+function dtab(n){$("dictCard").classList.toggle("hide",n!==1);$("sbCard").classList.toggle("hide",n!==2);[...$("dtabs").children].forEach((x,i)=>x.classList.toggle("ghost",i+1!==n));if(n===2)sbInit()}
+function dictInit(w){const[us,f]=FG();$("dn").textContent=(us[cur].words||[]).length;$("dwh").textContent=f.fr;["dres","drel","drelt","dmsg"].forEach(i=>{$(i).textContent=""});
+ $("dsug").innerHTML=["apple","run","happy","carrot","jump","big"].map(x=>`<button class="sec" style="padding:6px 12px;font-size:1rem" data-w="${x}">${x}</button>`).join("");dtab(1);show("dictBox");if(w){$("dw").value=w;dictGo(w)}}
+$("dtabs").onclick=e=>{const b=e.target.closest("button");if(b)dtab(+b.dataset.t)};
+$("dsug").onclick=e=>{const b=e.target.closest("button");if(b)dictGo(b.dataset.w)};
+/* --- Xưởng Ghép Câu --- */
+const TPL=[{n:"✏️ Tự do",free:1,h:"Bấm các khối để tự ghép câu, nhớ kết thúc bằng dấu chấm nhé!"},
+ {n:"I like … …",it:["I","like",{k:"A",q:0},{k:"O",pl:1,l:0},"."],h:"💡 I like sweet apples. = Tôi thích những quả táo ngọt."},
+ {n:"The … eats …",it:[{k:"S",p:1},"eat",{k:"A",q:1},{k:"O",pl:1,l:0},"."],h:"💡 The rabbit eats two carrots. = Chú thỏ ăn hai củ cà rốt."},
+ {n:"We harvest …",it:["We","harvest",{k:"O",pl:1,l:0},"on the farm","."],h:"💡 We harvest apples on the farm. = Chúng ta thu hoạch trái cây trên nông trại."}];
+const CL={S:"#4a90e2",V:"#2eb872",A:"#ff9a3d",O:"#ffd23f"},CN={S:"xanh dương",V:"xanh lá",A:"cam",O:"vàng"};
+const mt=(s,b)=>b.k===s.k&&(!s.p||b.p)&&(!s.pl||b.pl)&&(s.q==null||!!b.q===!!s.q)&&(s.l==null||!!b.l===!!s.l);
+const sn=s=>s.k==="S"?"con vật / chủ ngữ":s.k==="A"?(s.q?"số lượng":"tính từ"):"nông sản";
+let SB={items:[]},BK=[];
+function blip(k){tone({S:392,V:440,A:494,O:523,P:330}[k],.22,0,.04)}
+function sbInit(){const u=users()[cur];BK=[...BLK];
+ (u.words||[]).forEach(x=>{const k={noun:"O",verb:"V",adjective:"A"}[x.pos];if(!k||BK.some(b=>b.t===x.w))return;const vi=x.vi||LV[x.w.toLowerCase()]||VC[x.w.toLowerCase()]||x.w;
+  BK.push({t:x.w,vi,k});if(k==="O")BK.push({t:"The "+x.w,vi,k:"S",p:1})});
+ const G=[["S","🔵 Chủ ngữ / Danh từ"],["V","🟢 Động từ"],["A","🟠 Tính từ / Số lượng"],["O","🟡 Tân ngữ / Nông sản"],["P","⚪ Dấu câu"]];
+ $("sbTray").innerHTML=G.map(([k,n])=>`<div style="margin:10px 0 4px;font-weight:700;font-size:.95rem">${n}</div><div class="blks">${BK.map((b,i)=>b.k===k?`<button class="b${k}" data-i="${i}">${esc(b.t)}</button>`:"").join("")}</div>`).join("");
+ sbTpl(SB.t||0)}
+function sbTpl(i){const T=TPL[i];SB={t:i,free:!!T.free,items:T.free?[]:T.it.map(x=>typeof x==="string"?{b:BK.find(b=>b.t===x),fixed:1}:{s:x,b:null})};
+ $("sbTpl").innerHTML=TPL.map((x,j)=>`<button class="${j===i?"":"ghost"}" data-i="${j}" style="padding:8px 12px;font-size:.95rem">${esc(x.n)}</button>`).join("");
+ $("sbMsg").textContent=T.h;["sbOut","sbVi","sbShare"].forEach(x=>{$(x).textContent=""});sbRender()}
+function sbRender(){const f0=SB.items[0],p3=f0&&f0.b&&f0.b.p;
+ $("sbSlots").innerHTML=SB.items.map((x,i)=>x.b?`<button class="b${x.b.k}" data-i="${i}"${x.fixed?" disabled":""}>${esc(x.b.k==="V"&&p3?x.b.t+"s":x.b.t)}</button>`:`<span class="slot" style="border-color:${CL[x.s.k]}">${sn(x.s)}</span>`).join("")||'<span style="opacity:.6">Bấm các khối bên dưới để ghép câu nhé!</span>'}
+$("sbTpl").onclick=e=>{const b=e.target.closest("button");if(b){SFX.pop();sbTpl(+b.dataset.i)}};
+$("sbTray").onclick=e=>{const b=e.target.closest("button");if(!b)return;const k=BK[+b.dataset.i],m=$("sbMsg"),I=SB.items;["sbOut","sbVi","sbShare"].forEach(x=>{$(x).textContent=""});
+ if(SB.free){if(I.length&&I[I.length-1].b.k==="P"){m.textContent="Câu đã có dấu chấm. Bấm ↩ nếu muốn sửa nhé!";return}I.push({b:k})}
+ else{const x=I.find(x=>x.s&&!x.b&&mt(x.s,k));if(!x){SFX.bad();m.textContent="Khối này chưa vừa ô nào. Chọn khối đúng màu nhé! 🎨";return}x.b=k}
+ blip(k.k);m.textContent="";sbRender()};
+$("sbSlots").onclick=e=>{const b=e.target.closest("button");if(!b||b.disabled)return;const i=+b.dataset.i;if(SB.free)SB.items.splice(i,1);else SB.items[i].b=null;SFX.pop();["sbOut","sbVi","sbShare"].forEach(x=>{$(x).textContent=""});sbRender()};
+$("sbUndo").onclick=()=>{if(SB.free)SB.items.pop();else{const x=[...SB.items].reverse().find(x=>x.s&&x.b);if(x)x.b=null}sbRender()};
+$("sbClr").onclick=()=>sbTpl(SB.t);
+function sbVi(bs){const g=k=>bs.filter(b=>b.k===k),O=bs.filter(b=>b.k==="O"&&!b.l),t=[...g("S"),...g("V"),...bs.filter(b=>b.k==="A"&&b.q),...O,...bs.filter(b=>b.k==="A"&&!b.q),...bs.filter(b=>b.l)].map(b=>b.vi).join(" ");return t.charAt(0).toUpperCase()+t.slice(1)+"."}
+function sbSpeak(en){const sp=[...$("sbOut").children],ws=en.split(" "),hl=n=>sp.forEach((x,j)=>x.classList.toggle("lit",j===n));let fired=false;
+ try{if(SND){speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(en.replace(/\./g,""));u.lang="en-US";u.rate=.7;u.pitch=1.2;
+  u.onboundary=e=>{fired=true;let c=0,n=0;ws.forEach((w,j)=>{if(c<=e.charIndex)n=j;c+=w.length+1});hl(n)};u.onend=()=>hl(-1);speechSynthesis.speak(u)}}catch(e){}
+ const step=i=>{if(fired&&i>0)return;hl(i);if(i<ws.length-1)setTimeout(()=>step(i+1),380+55*ws[i].length);else setTimeout(()=>{if(!fired)hl(-1)},700)};step(0)}
+$("sbCheck").onclick=()=>{const I=SB.items,m=$("sbMsg");["sbOut","sbVi","sbShare"].forEach(x=>{$(x).textContent=""});
+ if(I.some(x=>!x.b)){SFX.bad();m.textContent="Còn ô trống, bé điền nốt nhé! 🧩";return}
+ const bs=I.map(x=>x.b),p3=bs[0]&&bs[0].p,okS=bs[0]&&bs[0].k==="S"&&/^[A-Z]/.test(bs[0].t),okV=bs.some((b,i)=>i>0&&b.k==="V"),okP=bs.length>0&&bs[bs.length-1].k==="P";
+ const en=bs.map(b=>b.k==="P"?".":b.k==="V"&&p3?b.t+"s":b.t).join(" ").replace(" .",".");
+ m.innerHTML=[[okS,"Viết hoa đầu câu, có chủ ngữ (khối xanh dương)"],[okV,"Có động từ (khối xanh lá)"],[okP,"Có dấu chấm . ở cuối câu"]].map(([o,t])=>(o?"✅ ":"❌ ")+t).join("<br>")+(p3&&okV?"<br>💡 Chủ ngữ số ít (The/My/A…) thì động từ thêm s: "+bs.filter(b=>b.k==="V").map(b=>b.t+"s").join(", "):"");
+ if(!(okS&&okV&&okP)){SFX.bad();return}
+ const vi=sbVi(bs),[us,u,f]=UF(),td=today();$("sbOut").innerHTML=en.split(" ").map(w=>`<span class="hw">${esc(w)}</span>`).join(" ");$("sbVi").textContent="🇻🇳 "+vi;
+ u.sbd=u.sbd&&u.sbd.d===td?u.sbd:{d:td,n:0,s:[],};let r;
+ if(u.sbd.s.includes(en))r="Câu này đã nhận thưởng hôm nay rồi, thử sáng tác câu mới nhé!";
+ else if(u.sbd.n>=10)r="Hôm nay bé đã nhận đủ thưởng câu rồi, mai quay lại nhé!";
+ else{u.sbd.s.push(en);u.sbd.n++;f.fr+=2;f.xp=(f.xp||0)+10;r="🎉 Giỏi quá! +2 🍎 +10 XP";lg(u,`Bé ghép câu: “${en}”`);flyG("🍎",$("sbCheck"),$("dwh"));setTimeout(()=>{$("dwh").textContent=f.fr},800);confetti()}
+ SB.last={en,vi};save(us);m.innerHTML+="<br>"+r;sbSpeak(en);
+ $("sbShare").innerHTML=`<select id="sbFr">${FL(u).map(x=>`<option value="${esc(x.id)}">${esc(frLabel(x))}</option>`).join("")}</select> <button class="sec" id="sbSend">📮 Gửi câu này sang Nông trại Bạn bè</button>`};
+$("sbShare").onclick=e=>{if(!e.target.closest("#sbSend")||!SB.last)return;const[us,u,f]=UF(),fr=FL(u).find(x=>x.id===$("sbFr").value);if(!fr)return;
+ u.ps=u.ps||[];u.ps.unshift({to:frLabel(fr),s:SB.last.en,v:SB.last.vi});u.ps=u.ps.slice(0,10);
+ const k="m"+fr.id;let bonus="";if(u.vd[k]!==today()){u.vd[k]=today();f.fr+=1;bonus=" +1 🍎"}
+ u.pc.unshift({from:frLabel(fr),t:Math.floor(Math.random()*3),w:fr.w});u.pc=u.pc.slice(0,20);u.sc=(u.sc||0)+1;
+ lg(u,`Bé gửi câu “${SB.last.en}” cho ${frLabel(fr)}`);const bg=u.sc>=3?bd(u,"📬 Bạn qua thư"):"";save(us);SFX.ok();
+ $("sbMsg").textContent=`🕊️ Đã gửi bưu thiếp cho ${frLabel(fr)}! Bạn ấy đã gửi thư lại, xem trong tab Bạn bè → Thư.${bonus}${bg}`;$("dwh").textContent=f.fr;SB.last=null;$("sbShare").textContent=""};
 const s=store.get("ela_cur");if(s&&users()[s]){cur=s;menu()}else show("auth");
 </script>
 </body>
