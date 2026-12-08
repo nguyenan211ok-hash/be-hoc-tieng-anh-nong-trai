@@ -310,19 +310,38 @@ async function hash(s){try{const b=await crypto.subtle.digest("SHA-256",new Text
 
 /* ===== LƯU TRỮ BỀN VỮNG: localStorage + IndexedDB + (tuỳ chọn) cơ sở dữ liệu đám mây Firebase ===== */
 /* Điền 2 giá trị dưới đây (xem hướng dẫn) để tài khoản & tiến trình lưu trên máy chủ, đăng nhập được từ mọi thiết bị */
+/* Điền OAuth Client ID (loại Web) của Google Cloud để bật "Đăng nhập Google" trong Liên kết tài khoản */
+const GCID="1054066804543-i12l0o4vkenittmpt9mvheqm2aj5hhri.apps.googleusercontent.com";
 const CLOUD={apiKey:"",projectId:""};let CLOCAL=0;
 try{const c=JSON.parse(localStorage.getItem("ela_cloud")||"{}");if(!CLOUD.apiKey&&/^AIza[\w-]{30,}$/.test(c.apiKey||"")&&/^[a-z0-9-]{4,30}$/.test(c.projectId||"")){CLOUD.apiKey=c.apiKey;CLOUD.projectId=c.projectId;CLOCAL=1}}catch(e){}
 CLOUD.on=!!(CLOUD.apiKey&&CLOUD.projectId);
 if(CLOUD.on)$("cState").textContent="Kho dữ liệu đám mây đã bật"+(CLOCAL?" (chỉ trên trình duyệt này, xem hướng dẫn để bật cho mọi trình duyệt).":".");
-if(CLOUD.on)$("cState").textContent="☁️ Dữ liệu được đồng bộ với kho đám mây.";else $("cState").textContent="☁️ Dữ liệu đang chỉ lưu trên trình duyệt này.";
+if(CLOUD.on){$("cState").textContent="☁️ Dữ liệu được đồng bộ với kho đám mây."}else $("cState").textContent="☁️ Dữ liệu đang chỉ lưu trên trình duyệt này.";
+if(GCID&&store.get("ela_g")==="1")$("cState").textContent="☁️ Dữ liệu đồng bộ với tài khoản Google (bấm 💾 Lưu dữ liệu ở menu để đồng bộ).";
 async function saveNow(mid){const m=$(mid),say=t=>{m.textContent=t};
  if(cur&&users()[cur])save(users());
+ if(GCID&&store.get("ela_g")==="1"){say("⏳ Đang đồng bộ với Google…");try{await gSync();say("✅ Đã đồng bộ với tài khoản Google.")}catch(e){say("⚠️ Chưa đồng bộ được với Google. Dữ liệu vẫn lưu trên máy này.")}return}
  if(CLOUD.on){if(!CS)return say("☁️ Chưa đăng nhập kho đám mây. Hãy thoát rồi đăng nhập lại khi có mạng.");say("⏳ Đang lưu lên kho đám mây…");const ok=await cloudPush();return say(ok?"✅ Đã lưu dữ liệu lên kho đám mây.":"⚠️ Chưa lưu được lên kho đám mây (kiểm tra mạng). Dữ liệu vẫn được lưu trên máy này.")}
  $("bk").click();say((cur?"💾 Đã lưu trên máy này và tải file sao lưu. ":"💾 Đã tải file sao lưu. ")+"Kho đám mây chưa bật: phụ huynh chạy setup-firebase.sh một lần.")}
 $("cSaveNow2").onclick=()=>saveNow("cMsg2");
+/* ===== Đồng bộ qua tài khoản Google (Google Drive, thư mục ẩn appDataFolder của app) ===== */
+let GTOK="",GEXP=0,GTC=null,GP={};
+const gLoad=()=>new Promise((res,rej)=>{if(window.google&&google.accounts&&google.accounts.oauth2)return res();const t=document.createElement("script");t.src="https://accounts.google.com/gsi/client";t.onload=res;t.onerror=()=>rej(new Error("load"));document.head.appendChild(t)});
+async function gAuth(){if(!GCID)throw new Error("nocfg");if(GTOK&&Date.now()<GEXP)return;await gLoad();
+ return new Promise((res,rej)=>{GP={res,rej};GTC=GTC||google.accounts.oauth2.initTokenClient({client_id:GCID,scope:"https://www.googleapis.com/auth/drive.appdata",callback:r=>{if(r.error)GP.rej(new Error(r.error));else{GTOK=r.access_token;GEXP=Date.now()+(+r.expires_in-60)*1000;GP.res()}},error_callback:()=>GP.rej(new Error("popup"))});GTC.requestAccessToken({prompt:GTOK?"":"select_account"})})}
+async function gApi(u,o){const r=await fetch(u,Object.assign({},o,{headers:Object.assign({Authorization:"Bearer "+GTOK},(o&&o.headers)||{})}));if(!r.ok)throw new Error("api"+r.status);return r}
+async function gSync(){await gAuth();const l=await(await gApi("https://www.googleapis.com/drive/v3/files?spaces=appDataFolder&fields=files(id)&q="+encodeURIComponent("name='be-hoc-data.json'"))).json(),id=l.files&&l.files[0]&&l.files[0].id;let ru={};
+ if(id){try{ru=((await(await gApi("https://www.googleapis.com/drive/v3/files/"+id+"?alt=media")).json())||{}).users||{}}catch(e){ru={}}}
+ const us=users();for(const k of Object.keys(ru)){if(k==="__proto__"||k==="constructor"||!ru[k]||typeof ru[k]!=="object")continue;if(!us[k]||(ru[k]._ts||0)>(us[k]._ts||0))us[k]=ru[k]}
+ store.set("ela_users",JSON.stringify(us));const data=JSON.stringify({v:1,t:Date.now(),users:us});
+ if(id)await gApi("https://www.googleapis.com/upload/drive/v3/files/"+id+"?uploadType=media",{method:"PATCH",headers:{"Content-Type":"application/json"},body:data});
+ else{const bd="b"+Date.now();await gApi("https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart",{method:"POST",headers:{"Content-Type":"multipart/related; boundary="+bd},body:`--${bd}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n${JSON.stringify({name:"be-hoc-data.json",parents:["appDataFolder"]})}\r\n--${bd}\r\nContent-Type: application/json\r\n\r\n${data}\r\n--${bd}--`})}}
+async function lkGoogle(){if(LKB)return;LKB=1;try{await gSync();store.set("ela_g","1");LK.s=9;LK.m=""}catch(e){const c=String(e.message);LK.m=c==="nocfg"?"Chưa cấu hình Google: cần điền GCID (OAuth Client ID) trong index.html.":c==="popup"||c==="access_denied"?"Chưa đăng nhập được Google. Hãy cho phép cửa sổ đăng nhập rồi thử lại.":"Không lưu được vào Google Drive (kiểm tra mạng và đã bật Google Drive API)."}finally{LKB=0;lkR()}}
 /* ===== Liên kết tài khoản: form từng bước ===== */
 let LK={s:1,u:"",p:"",c:"",m:""},LKB=0;
 function lkR(){const b=$("linkBox"),on=CLOUD.on,N=on?4:3,s=LK.s,u=users()[LK.u],nav=(a,t)=>`<div style="display:flex;gap:8px;margin-top:8px"><button class="ghost" data-a="back">⬅ Quay lại</button><button data-a="${a}">${t}</button></div>`;
+ if(s===0){b.innerHTML=`<b>🔗 Liên kết tài khoản</b><p style="margin:6px 0">Đăng nhập Google để lưu và đồng bộ tài khoản của bé trên mọi thiết bị (phụ huynh dùng tài khoản Google của mình).</p><button data-a="google" style="width:100%;margin:4px 0">🔵 Đăng nhập Google</button><button class="ghost" data-a="other" style="width:100%;margin:4px 0">🔑 Dùng tên và mật khẩu của bé</button><button class="ghost" data-a="done" style="width:100%;margin:4px 0">Đóng</button><div class="msg err">${esc(LK.m)}</div>`;return}
+ if(s===9){b.innerHTML=`<div class="big" style="text-align:center">🎉</div><p><b>Đã liên kết với Google!</b> Tài khoản trên máy này đã được lưu vào Google Drive của bạn (thư mục riêng của app).</p><p>Trên thiết bị mới: mở trang này → <b>Liên kết tài khoản</b> → <b>Đăng nhập Google</b> → rồi đăng nhập bằng tên và mật khẩu của bé. Muốn đồng bộ lại sau khi chơi, bấm <b>💾 Lưu dữ liệu</b> ở menu.</p><button data-a="done">Đóng</button>`;return}
  let h=`<b>🔗 Liên kết tài khoản · Bước ${s}/${N}</b><br><progress value="${s}" max="${N}" style="width:100%"></progress>`;
  if(on){
   if(s===1)h+=`<p>Bé nhập <b>tên đăng nhập</b> của mình nhé:</p><input id="lkU" value="${esc(LK.u)}" autocomplete="username">`+nav("next","Tiếp ➡");
@@ -343,11 +362,13 @@ async function lkRun(){if(LKB)return;LKB=1;try{const n=LK.u,h=await hash(LK.p);l
  const d=await cloudPull();us=users();
  if(d&&(!us[n]||(d._ts||0)>(us[n]._ts||0))){us[n]=Object.assign({},d,{h});save(us)}else if(us[n]&&!await cloudPush()){LK.m="⚠️ Chưa lưu được dữ liệu lên kho, bé thử lại nhé!";return}
  LK.s=4}catch(e){LK.m="Có lỗi, bé thử lại nhé!"}finally{LKB=0;lkR()}}
-$("cLink").onclick=()=>{const b=$("linkBox");if(b.classList.contains("hide")){LK={s:1,u:"",p:"",c:"",m:""};lkR();b.classList.remove("hide")}else b.classList.add("hide")};
+$("cLink").onclick=()=>{const b=$("linkBox");if(b.classList.contains("hide")){LK={s:0,u:"",p:"",c:"",m:""};lkR();b.classList.remove("hide")}else b.classList.add("hide")};
 $("linkBox").addEventListener("input",e=>{const i=e.target.id;if(i==="lkU")LK.u=e.target.value.trim().toLowerCase();else if(i==="lkP")LK.p=e.target.value;else if(i==="lkC")LK.c=e.target.value});
 $("linkBox").addEventListener("click",e=>{const a=e.target.closest("button");if(!a)return;const k=a.dataset.a;LK.m="";
  if(k==="bk")return $("bk").click();if(k==="done")return $("linkBox").classList.add("hide");
- if(k==="back"){if(LK.s===1)return $("linkBox").classList.add("hide");LK.s--;return lkR()}
+ if(k==="back"){LK.s=LK.s===1?0:LK.s-1;return lkR()}
+ if(k==="google"){LK.m="⏳ Đang kết nối Google…";lkR();return lkGoogle()}
+ if(k==="other"){LK.s=1;return lkR()}
  if(k==="next"){if(CLOUD.on&&LK.s===1&&!LK.u)LK.m="Bé nhập tên đăng nhập nhé!";else if(CLOUD.on&&LK.s===2&&!LK.p)LK.m="Bé nhập mật khẩu nhé!";else LK.s++;return lkR()}
  if(k==="go"){LK.m="⏳ Đang liên kết…";lkR();lkRun()}});
 const IDB={open(){return new Promise((res,rej)=>{try{const r=indexedDB.open("ela",1);r.onupgradeneeded=()=>r.result.createObjectStore("kv");r.onsuccess=()=>res(r.result);r.onerror=()=>rej()}catch(e){rej()}})},
