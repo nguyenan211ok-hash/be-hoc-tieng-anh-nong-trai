@@ -102,9 +102,10 @@ button:disabled.bS,button:disabled.bV,button:disabled.bA,button:disabled.bO,butt
   <h2 id="authTitle">Đăng nhập</h2>
   <input id="u" placeholder="Tên đăng nhập" autocomplete="username">
   <input id="p" type="password" placeholder="Mật khẩu (từ 4 ký tự)" autocomplete="current-password">
-  <div class="msg err" id="authMsg"></div>
+  <div class="msg err" id="authMsg"></div><div class="msg" id="stw" style="font-size:.9rem"></div>
   <button id="authBtn">Đăng nhập</button>
   <p><a id="switch">Chưa có tài khoản? Đăng ký</a></p>
+  <p style="font-size:.85rem;opacity:.85"><a id="bk">💾 Sao lưu dữ liệu</a> · <a id="rs">📂 Khôi phục</a><input type="file" id="rsf" accept=".json,application/json" class="hide"></p>
 </div>
 
 <!-- Menu -->
@@ -172,7 +173,7 @@ button:disabled.bS,button:disabled.bV,button:disabled.bA,button:disabled.bO,butt
 <div class="belt">⬇️ ⬇️ ⬇️</div>
 <div id="barn"></div></div>
   <div class="pets"><button id="truck">🚚 Giao thức ăn cho tất cả</button><button class="sec" id="brain">🧠 Thử thách tư duy</button></div><div id="quiz"></div>
-  <div style="margin:6px 0">Chọn hạt giống:</div><div class="pets" id="crops"></div>
+  <div style="margin:6px 0">Chọn hạt giống <small>(🥭🥥🍑🍐 = cây sống trên 10 năm, mở ở cấp 10, 20, 30, 40)</small>:</div><div class="pets" id="crops"></div>
   <div id="fcd" style="font-weight:700;margin:6px 0"></div><button class="ghost" id="fft" style="font-size:.9rem;margin-bottom:6px">⏩ Thử nhanh: cây chín ngay</button>
   <div>🌳 Thu hoạch <progress id="p1" max="1" value="0"></progress> <span id="t1"></span></div>
   <div>🐾 Cho ăn <progress id="p2" max="1" value="0"></progress> <span id="t2"></span></div>
@@ -258,22 +259,62 @@ Object.assign(DATA,{
 const PROMPT={"Tuổi con vật":"Con vật này sống khoảng mấy tuổi? Chọn số bằng tiếng Anh nhé!","Thú ăn gì":"Con vật này thích ăn trái cây nào?"};
 const $=id=>document.getElementById(id);
 let mem={};
-const store={get(k){try{return localStorage.getItem(k)}catch(e){return mem[k]||null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){mem[k]=v}}};
+const store={get(k){try{return localStorage.getItem(k)}catch(e){return mem[k]||null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){mem[k]=v}if(k==="ela_users"||k==="ela_cur"){try{IDB.set(k,v)}catch(e){}}}};
 const users=()=>{try{return JSON.parse(store.get("ela_users")||"{}")}catch(e){return {}}};
-const save=u=>store.set("ela_users",JSON.stringify(u));
+const save=u=>{if(cur&&u[cur])u[cur]._ts=Date.now();store.set("ela_users",JSON.stringify(u));try{cloudSched()}catch(e){}};
 async function hash(s){try{const b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode("ela:"+s));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("")}catch(e){return btoa(s)}}
+
+/* ===== LƯU TRỮ BỀN VỮNG: localStorage + IndexedDB + (tuỳ chọn) cơ sở dữ liệu đám mây Firebase ===== */
+/* Điền 2 giá trị dưới đây (xem hướng dẫn) để tài khoản & tiến trình lưu trên máy chủ, đăng nhập được từ mọi thiết bị */
+const CLOUD={apiKey:"",projectId:""};CLOUD.on=!!(CLOUD.apiKey&&CLOUD.projectId);
+const IDB={open(){return new Promise((res,rej)=>{try{const r=indexedDB.open("ela",1);r.onupgradeneeded=()=>r.result.createObjectStore("kv");r.onsuccess=()=>res(r.result);r.onerror=()=>rej()}catch(e){rej()}})},
+ async set(k,v){try{const d=await this.open();d.transaction("kv","readwrite").objectStore("kv").put(v,k)}catch(e){}},
+ async get(k){try{const d=await this.open();return await new Promise(res=>{const q=d.transaction("kv").objectStore("kv").get(k);q.onsuccess=()=>res(q.result);q.onerror=()=>res(null)})}catch(e){return null}}};
+async function idbRestore(){if(store.get("ela_users"))return;const v=await IDB.get("ela_users");if(v)store.set("ela_users",v);const c=await IDB.get("ela_cur");if(c&&!store.get("ela_cur"))store.set("ela_cur",c)}
+let CS=null,cTm=0;
+const cEm=n=>[...new TextEncoder().encode(n)].map(x=>x.toString(16).padStart(2,"0")).join("")+"@ela-farm.app";
+async function cj(u,o){const c=new AbortController(),t=setTimeout(()=>c.abort(),10000);try{const r=await fetch(u,Object.assign({signal:c.signal},o));return{s:r.status,j:await r.json().catch(()=>({}))}}finally{clearTimeout(t)}}
+function cSave(){store.set("ela_ct",JSON.stringify({n:CS.n,uid:CS.uid,rt:CS.rt}))}
+async function cloudAuth(n,h,create){try{const r=await cj("https://identitytoolkit.googleapis.com/v1/accounts:"+(create?"signUp":"signInWithPassword")+"?key="+CLOUD.apiKey,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({email:cEm(n),password:h,returnSecureToken:true})});
+ if(r.s===200){CS={n,uid:r.j.localId,tok:r.j.idToken,rt:r.j.refreshToken,exp:Date.now()+(+r.j.expiresIn-60)*1000};cSave();return"ok"}
+ const e=(r.j.error&&r.j.error.message)||"";return e.includes("EMAIL_EXISTS")?"exists":"bad"}catch(e){return"offline"}}
+async function cTok(){if(!CS)return null;if(!CS.tok||Date.now()>CS.exp){const r=await cj("https://securetoken.googleapis.com/v1/token?key="+CLOUD.apiKey,{method:"POST",headers:{"Content-Type":"application/x-www-form-urlencoded"},body:"grant_type=refresh_token&refresh_token="+encodeURIComponent(CS.rt)});
+  if(r.s!==200)return null;CS.tok=r.j.id_token;CS.rt=r.j.refresh_token||CS.rt;CS.uid=r.j.user_id||CS.uid;CS.exp=Date.now()+(+r.j.expires_in-60)*1000;cSave()}return CS.tok}
+const FU=()=>"https://firestore.googleapis.com/v1/projects/"+CLOUD.projectId+"/databases/(default)/documents/users/"+CS.uid;
+async function cloudPull(){try{const t=await cTok();if(!t)return null;const r=await cj(FU(),{headers:{Authorization:"Bearer "+t}});if(r.s!==200)return null;return JSON.parse(r.j.fields.data.stringValue)}catch(e){return null}}
+async function cloudPush(){try{const t=await cTok(),u=CS&&users()[CS.n];if(!t||!u)return;const d=Object.assign({},u);delete d.h;
+ const r=await cj(FU()+"?updateMask.fieldPaths=data",{method:"PATCH",headers:{Authorization:"Bearer "+t,"Content-Type":"application/json"},body:JSON.stringify({fields:{data:{stringValue:JSON.stringify(d)}}})});
+ const s=$("stw");if(s&&r.s===200)s.textContent=""}catch(e){}}
+function cloudSched(){if(!CLOUD.on||!CS)return;clearTimeout(cTm);cTm=setTimeout(cloudPush,2500)}
+$("bk").onclick=()=>{const b=new Blob([JSON.stringify({v:1,users:users()})],{type:"application/json"}),a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="be-hoc-tieng-anh-sao-luu.json";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)};
+$("rs").onclick=()=>$("rsf").click();
+$("rsf").onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const j=JSON.parse(await f.text()),inc=j.users||{},us=users();let k=0;
+ for(const n in inc){if(n==="__proto__"||n==="constructor"||!/^.{2,40}$/.test(n)||typeof inc[n]!=="object"||!inc[n]||!inc[n].h)continue;if(!us[n]||(inc[n]._ts||0)>(us[n]._ts||0)){us[n]=inc[n];k++}}
+ save(us);$("authMsg").textContent="";$("stw").textContent="✅ Đã khôi phục "+k+" tài khoản. Hãy đăng nhập nhé!"}catch(x){$("stw").textContent="File sao lưu không đọc được."}e.target.value=""};
 let cur=null,reg=false;
 function show(id){["auth","menu","game","end","colorBox","mixBox","petBox","farmBox","cardBox","modeBox","dictBox","friendBox","visitBox","tfBox","famBox","aiBox"].forEach(x=>$(x).classList.toggle("hide",x!==id))}
 $("switch").onclick=()=>{reg=!reg;$("authTitle").textContent=$("authBtn").textContent=reg?"Đăng ký":"Đăng nhập";$("switch").textContent=reg?"Đã có tài khoản? Đăng nhập":"Chưa có tài khoản? Đăng ký";$("authMsg").textContent=""};
 $("authBtn").onclick=async()=>{
- const n=$("u").value.trim().toLowerCase(),p=$("p").value,m=$("authMsg"),us=users();
+ const n=$("u").value.trim().toLowerCase(),p=$("p").value,m=$("authMsg");let us=users();
  if(n.length<2||p.length<4){m.textContent="Tên từ 2 ký tự, mật khẩu từ 4 ký tự nhé!";return}
- const h=await hash(p);
- if(reg){if(us[n]){m.textContent="Tên này đã có người dùng.";return}us[n]={h,stars:0};save(us)}
- else if(!us[n]||us[n].h!==h){m.textContent="Sai tên hoặc mật khẩu.";return}
+ if(n==="__proto__"||n==="constructor"){m.textContent="Tên này không dùng được.";return}
+ const h=await hash(p);m.textContent="⏳ Đang kiểm tra...";
+ if(reg){
+  if(us[n]){m.textContent="Tên này đã có người dùng.";return}
+  if(CLOUD.on){const r=await cloudAuth(n,h,true);if(r==="exists"){m.textContent="Tên này đã có người dùng.";return}if(r==="offline"){m.textContent="📴 Chưa kết nối được máy chủ. Bé thử lại khi có mạng nhé!";return}}
+  us=users();us[n]={h,stars:0};save(us);if(CLOUD.on&&CS)cloudSched()}
+ else{
+  let ok=!!(us[n]&&us[n].h===h),cl="off";
+  if(CLOUD.on){cl=await cloudAuth(n,h,false);
+   if(cl==="bad"&&ok){cl=await cloudAuth(n,h,true);if(cl==="exists")cl="bad"}
+   if(cl==="ok"){const d=await cloudPull();us=users();
+    if(d&&(!us[n]||(d._ts||0)>(us[n]._ts||0))){us[n]=Object.assign({},d,{h});save(us);ok=true}
+    else if(us[n]){ok=ok||us[n].h===h;cloudSched()}}}
+  if(!ok){m.textContent=cl==="offline"?"📴 Chưa kết nối được máy chủ. Bé thử lại khi có mạng nhé!":"Sai tên hoặc mật khẩu.";return}
+  us=users()}
  $("p").value="";m.textContent="";if(us[n].tf&&us[n].tf.on)return tfStart(n);cur=n;store.set("ela_cur",n);menu();
 };
-$("out").onclick=()=>{cur=null;store.set("ela_cur","");show("auth")};
+$("out").onclick=async()=>{if(CLOUD.on&&CS){clearTimeout(cTm);await cloudPush()}CS=null;store.set("ela_ct","");cur=null;store.set("ela_cur","");show("auth")};
 function menu(){$("who").textContent=cur;$("stars").textContent=users()[cur].stars;
  $("cats").innerHTML=[...Object.keys(DATA),"Tô màu","Pha màu","Nuôi thú","Nông trại","Khám phá từ","Bạn bè","Trợ lý AI","Bảo mật tài khoản"].map(k=>`<button class="cat" data-k="${k}"><span>${ICON[k]}</span>${k}</button>`).join("");
  $("cats").querySelectorAll("button").forEach(b=>b.onclick=()=>go(b.dataset.k));show("menu")}
@@ -381,17 +422,22 @@ setInterval(()=>{if(!$("petBox").classList.contains("hide"))petRender()},30000);
 const FS=["🌸 Xuân (Spring)","☀️ Hạ (Summer)","🍂 Thu (Autumn)","❄️ Đông (Winter)"],FBG=["#cdeccb","#bfe9a0","#f1d9a0","#e3eef7"];
 const AN=[["🐥","Chick","Gà con","chíp chíp 🐣",0,1,1],["🐷","Piglet","Heo con","ụt ịt 🐽",6,2,2],["🐮","Cow","Bò sữa","cho sữa 🥛",12,3,4],["🐑","Lamb","Cừu non","be be 🧥",18,2,3]];
 const RANK=["Nông dân tập sự","Nông dân chăm chỉ","Chủ vườn","Chủ nông trại","Đại điền chủ"];
-function FG(){const us=users(),u=us[cur];if(!u.farm)u.farm={lvl:1,se:1,fr:3,mn:1,hv:0,fd:0,cr:0,pl:Array.from({length:8},()=>({t:"",s:0}))};if(!u.farm.un)u.farm.un=[true,false,false,false];return[us,u.farm]}
-function farmInit(){
+/* Cấp 1–9: tập sự; cấp 10–19: hạng 2; ... Đạt cấp bội 10 thì thăng hạng và mở khóa vật nuôi / cây sống > 10 năm */
+AN.push(["🐴","Horse","Ngựa","hí vang 🎶",20,3,4,10,"sống khoảng 30 năm"],["🐢","Turtle","Rùa","bò chậm rãi 🐾",30,2,3,20,"sống tới 100 năm"],["🦜","Parrot","Vẹt","nói chuyện 💬",40,3,4,30,"sống khoảng 50 năm"],["🐘","Elephant","Voi","phun nước 💦",60,4,6,40,"sống khoảng 70 năm"]);
+const LT=[["🥭","Mango"],["🥥","Coconut"],["🍑","Peach"],["🍐","Pear"]],LTE=LT.map(x=>x[0]);
+function syncFR(f){FR.length=6;LT.forEach((x,i)=>{if(f.lvl>=(i+1)*10)FR.push(x)});if(!FR[f.cr])f.cr=0}
+function buildCrops(){$("crops").innerHTML=FR.map((f,i)=>`<button class="fr" data-i="${i}" aria-label="${f[1]}"${LTE.includes(f[0])?' title="Cây sống trên 10 năm"':""}>${f[0]}${LTE.includes(f[0])?"<small style='font-size:.7rem'>🌳</small>":""}</button>`).join("")}
+function FG(){const us=users(),u=us[cur];if(!u.farm)u.farm={lvl:1,se:1,fr:3,mn:1,hv:0,fd:0,cr:0,pl:Array.from({length:8},()=>({t:"",s:0}))};if(!u.farm.un)u.farm.un=[true,false,false,false];while(u.farm.un.length<AN.length)u.farm.un.push(false);return[us,u.farm]}
+function farmInit(){syncFR(FG()[1]);
  $("crops").innerHTML=FR.map((f,i)=>`<button class="fr" data-i="${i}" aria-label="${f[1]}">${f[0]}</button>`).join("");
  show("farmBox");farmRender("Chào mừng bé đến nông trại! 🌾")}
 function farmRender(m){
  const[us,f]=FG(),g=3+f.lvl,n=Math.min(8,3+f.lvl),na=Math.min(3,f.lvl);
- $("flv").textContent=`🧑‍🌾 Cấp ${f.lvl} · ${RANK[Math.min(4,f.lvl-1)]} · ✨${f.xp||0} XP`;
+ syncFR(f);if($("crops").children.length!==FR.length)buildCrops();$("flv").textContent=`🧑‍🌾 Cấp ${f.lvl} · ${RANK[Math.min(4,Math.floor(f.lvl/10))]} · ✨${f.xp||0} XP`;
  const si=f.sel>=0?f.sel:(f.se-1)%4;$("fsel").value=f.sel>=0?f.sel:-1;$("fse").textContent=`Mùa ${f.se}: ${FS[si]}`;
  $("fsc").style.background=FBG[si];
  $("plots").innerHTML=f.pl.slice(0,n).map((p,i)=>`<div class="pc"><button data-i="${i}" class="${p.s===3&&!(p.rt>Date.now())?"rdy":""}"><span class="wv" style="animation-delay:${i*.3}s">${p.s===0?"🟫":p.s===1?"🌱":p.s===2?"🌿":"🌳"+p.t}</span></button>${wbar(p,i)}</div>`).join("");
- $("barn").innerHTML=AN.map((a,i)=>f.un[i]?`<button data-i="${i}" aria-label="${a[1]}"><span class="bn" style="animation-delay:${i*.4}s">${a[0]}</span><small style="display:block;font-size:.8rem">−${a[5]}🍎 +${a[6]}🟤</small></button>`:`<button class="dim" data-i="${i}" aria-label="Mở khóa ${a[2]}">🔒<small style="display:block;font-size:.9rem">${a[4]} 🍎</small></button>`).join("");
+ $("barn").innerHTML=AN.map((a,i)=>f.un[i]?`<button data-i="${i}" aria-label="${a[1]}"><span class="bn" style="animation-delay:${i*.4}s">${a[0]}</span><small style="display:block;font-size:.8rem">−${a[5]}🍎 +${a[6]}🟤</small></button>`:`<button class="dim" data-i="${i}" aria-label="Mở khóa ${a[2]}">🔒<small style="display:block;font-size:.9rem">${a[7]?"Cấp "+a[7]:a[4]+" 🍎"}</small></button>`).join("");
  $("crops").querySelectorAll("button").forEach(b=>b.classList.toggle("on",+b.dataset.i===f.cr));
  [["rf",f.fr],["rm",f.mn]].forEach(([i,v])=>{if($(i).textContent!=v){$(i).textContent=v;bump(i)}});
  $("p1").max=g;$("p1").value=Math.min(g,f.hv);$("t1").textContent=`${Math.min(g,f.hv)}/${g}`;
@@ -401,7 +447,7 @@ function farmDone(us,f,m){SFX.pop();
  const n=Math.min(8,3+f.lvl),g=3+f.lvl,v=f.pl.slice(0,n);
  const alive=v.some(p=>p.s===3)||(f.mn>0&&v.some(p=>p.s===1||p.s===2));
  if(f.fr===0&&!alive){f.fr+=2;m+=" 🎁 Bác hàng xóm tặng 2 quả."}
- if(f.hv>=g&&f.fd>=g){f.lvl++;f.se++;f.hv=0;f.fd=0;f.fr+=2;m=`🎉 Hoàn thành mùa vụ! (Season complete! Congratulations!) Bé lên cấp ${f.lvl} – ${RANK[Math.min(4,f.lvl-1)]}!`;setTimeout(()=>speak("Season complete! Level up!"),900);confetti()}
+ if(f.hv>=g&&f.fd>=g){f.lvl++;f.se++;f.hv=0;f.fd=0;f.fr+=2;m=`🎉 Hoàn thành mùa vụ! (Season complete! Congratulations!) Bé lên cấp ${f.lvl} – ${RANK[Math.min(4,Math.floor(f.lvl/10))]}!`;setTimeout(()=>speak("Season complete! Level up!"),900);confetti();if(f.lvl%10===0){m+=" 🌟 Thăng hạng lên "+RANK[Math.min(4,f.lvl/10)]+"! Bé mở khóa vật nuôi và cây sống trên 10 năm!";setTimeout(()=>speak("Rank up! New long life friends!"),2200)}}
  save(us);farmRender(m)}
 $("crops").onclick=e=>{const b=e.target.closest("button");if(!b)return;const[us,f]=FG();f.cr=+b.dataset.i;save(us);speak(FR[f.cr][1]);farmRender("Hạt giống: "+FR[f.cr][0]+" "+FR[f.cr][1])};
 $("plots").onclick=e=>{const b=e.target.closest("button");if(!b)return;if(b.dataset.w!==undefined)return water(+b.dataset.w,b);
@@ -409,7 +455,7 @@ $("plots").onclick=e=>{const b=e.target.closest("button");if(!b)return;if(b.data
  if(p.s===0){if(f.fr<1)m="Cần 1 trái cây làm hạt giống nhé!";else{fly(FR[f.cr][0],$("wh"),b);f.fr--;p.s=1;p.rg=1;p.t=FR[f.cr][0];m="Gieo hạt "+FR[f.cr][1]+" 🌱";speak(FR[f.cr][1])}}
  else if(p.s<3){if(f.mn<1)m="Cần phân bón 🟤! Cho con vật ăn trái cây để có phân bón nhé.";else{fly("🟤",$("wh"),b);f.mn--;p.s++;if(p.s===3)p.rt=Date.now()+RIPE;m=p.s===3?"Cây đang chín 🍎 Chờ đếm ngược xong rồi thu hoạch nhé!":"Cây lớn lên 🌿 Cần bón thêm 1 lần nữa.";speak("Grow")}}
  else if(p.rt&&Date.now()<p.rt){m="⏳ Cây chưa chín, còn "+cd(p.rt)+" nữa. Bé đợi chút nhé!";SFX.bad()}
- else{const t=p.t;p.rt=0;fly(t,b,$("wh"));setTimeout(()=>fly(t,b,$("wh")),200);f.fr+=4;f.hv++;if(p.rg>0){p.rg--;p.rt=Date.now()+RIPE;m="Thu hoạch 4 trái cây! 🧺 Cây tự mọc lại, đếm ngược mới bắt đầu ⏳"}else{p.s=0;p.t="";p.rt=0;m="Thu hoạch 4 trái cây! 🧺"}speak("Harvest")}
+ else{const t=p.t;p.rt=0;fly(t,b,$("wh"));setTimeout(()=>fly(t,b,$("wh")),200);f.fr+=4;f.hv++;if(p.rg>0||LTE.includes(t)){if(p.rg>0)p.rg--;const L=LTE.includes(t);if(L)f.fr+=2;p.rt=Date.now()+RIPE;m=L?"Thu hoạch 6 trái cây! 🧺 Cây lâu năm (sống trên 10 năm) luôn mọc lại ⏳":"Thu hoạch 4 trái cây! 🧺 Cây tự mọc lại, đếm ngược mới bắt đầu ⏳"}else{p.s=0;p.t="";p.rt=0;m="Thu hoạch 4 trái cây! 🧺"}speak("Harvest")}
  farmDone(us,f,m)};
 $("barn").onclick=e=>{const b=e.target.closest("button");if(!b||b.disabled)return;
  const[us,f]=FG(),a=AN[+b.dataset.i];let m="";
@@ -491,7 +537,7 @@ function done(b){
  $("sc").textContent=score;qi++;setTimeout(ask,2000)}
 /* ===== Chuồng 4 con vật (mở khóa bằng trái cây), xe giao hàng, thử thách chia đều ===== */
 $("barn").onclick=e=>{const b=e.target.closest("button");if(!b)return;const[us,f]=FG(),i=+b.dataset.i,a=AN[i];let m="";
- if(!f.un[i]){if(f.fr<a[4])m=`Cần ${a[4]} trái cây để mở khóa ${a[2]}. Bé cố lên nhé!`;else{f.fr-=a[4];f.un[i]=true;m=`🎉 Chào mừng ${a[2]} (${a[1]}) đến nông trại!`;speak("Welcome, "+a[1]);SFX.ok()}}
+ if(!f.un[i]){if(f.lvl<(a[7]||0))m=`Cần lên cấp ${a[7]} (thăng hạng) để mở khóa ${a[2]} – ${a[8]}!`;else if(f.fr<a[4])m=`Cần ${a[4]} trái cây để mở khóa ${a[2]}. Bé cố lên nhé!`;else{f.fr-=a[4];f.un[i]=true;m=`🎉 Chào mừng ${a[2]} (${a[1]}) đến nông trại!${a[8]?" "+a[2]+" "+a[8]+"!":""}`;speak("Welcome, "+a[1]);SFX.ok()}}
  else if(f.fr<a[5])m=`${a[2]} cần ${a[5]} trái cây. Kho chưa đủ, hãy thu hoạch thêm nhé!`;
  else{fly("🍎",$("wh"),b);setTimeout(()=>fly("🟤",b,$("wh")),650);f.fr-=a[5];f.mn+=a[6];f.fd++;
   m=`${a[2]} ăn ${a[5]} quả, ${a[3]} và thải ${a[6]} phân bón 🟤`;speak(a[1]);SFX.ok();
@@ -938,7 +984,10 @@ function aiKeyHtml(){if(AI_PROXY)return'<hr><b>🤖 Trợ lý AI Buddy</b><p>✅
  const k=store.get("ela_gk")||"",u=store.get("ela_gp")||"";
  return`<hr><b>🤖 Trợ lý AI Buddy (Gemini)</b><p style="font-size:.85rem;opacity:.8;margin:6px 0">Cách an toàn (khuyên dùng): dán địa chỉ máy chủ trung gian (Cloudflare Worker). Khóa Gemini được giữ trên máy chủ.</p><input id="aiUrl" placeholder="https://ten-worker.ten-ban.workers.dev" value="${esc(u)}">
  <p style="font-size:.85rem;opacity:.8;margin:6px 0">Hoặc chỉ để thử trên máy riêng: dán khóa Gemini trực tiếp (lưu trong trình duyệt này, không nên dùng khi phát hành).</p>${k?"<p>✅ Đã lưu khóa (…"+esc(k.slice(-4))+")</p>":""}<input id="aiKey" type="password" autocomplete="off" placeholder="${k?"Dán khóa mới để thay":"Khóa API Gemini (tùy chọn)"}"><input id="aiModel" placeholder="Tên model" value="${esc(store.get("ela_gm")||"gemini-2.5-flash")}"><button data-f="aikey">💾 Lưu</button> ${k?'<button class="ghost" data-f="aidel">🗑 Xóa khóa</button>':""}`}
-const s=store.get("ela_cur");if(s&&users()[s]){cur=s;menu()}else show("auth");
+(async()=>{await idbRestore();try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
+ try{localStorage.setItem("ela_t","1");localStorage.removeItem("ela_t")}catch(e){$("stw").textContent="⚠️ Trình duyệt đang chặn lưu dữ liệu (chế độ ẩn danh hoặc khung xem trước). Hãy mở trang bằng địa chỉ web riêng và dùng nút 💾 Sao lưu."}
+ const s=store.get("ela_cur");
+ if(s&&users()[s]){cur=s;try{const c=JSON.parse(store.get("ela_ct")||"null");if(CLOUD.on&&c&&c.n===s)CS={n:s,uid:c.uid,rt:c.rt,tok:"",exp:0}}catch(e){}menu()}else show("auth")})();
 </script>
 </body>
 </html>
