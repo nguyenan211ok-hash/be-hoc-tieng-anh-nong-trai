@@ -905,7 +905,7 @@ let AIH=[],AIB=0;
 function aiKeyHtml(){const k=store.get("ela_gk")||"";return`<hr><b>🤖 Trợ lý AI Buddy (Gemini)</b><p style="font-size:.85rem;opacity:.8;margin:6px 0">Phụ huynh dán khóa API từ Google AI Studio. Khóa chỉ lưu trong trình duyệt này, không nằm trong file. Nên giới hạn khóa theo tên miền và hạn mức trong Google AI Studio.</p>${k?"<p>✅ Đã lưu khóa (…"+esc(k.slice(-4))+")</p>":""}<input id="aiKey" type="password" autocomplete="off" placeholder="${k?"Dán khóa mới để thay":"Dán khóa API Gemini"}"><input id="aiModel" placeholder="Tên model" value="${esc(store.get("ela_gm")||"gemini-2.5-flash")}"><button data-f="aikey">💾 Lưu</button> ${k?'<button class="ghost" data-f="aidel">🗑 Xóa khóa</button>':""}`}
 async function aiAsk(){const px=aiUrl();
  if(px){const r=await fetch(px,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({messages:AIH.slice(-8).map(m=>({role:m.role,text:m.parts[0].text}))})});
-  if(!r.ok)throw new Error(r.status+":");const o=await r.json();if(!o.en)throw new Error("blocked");return o}
+  if(!r.ok){const e=await r.json().catch(()=>({}));throw new Error(r.status+":"+(e.code||e.error||""))}const o=await r.json();if(!o.en)throw new Error("blocked");return o}
  const k=store.get("ela_gk"),md=store.get("ela_gm")||"gemini-2.5-flash";
  const body={systemInstruction:{parts:[{text:AISYS}]},contents:AIH.slice(-8),
   generationConfig:{responseMimeType:"application/json",responseSchema:{type:"OBJECT",properties:{en:{type:"STRING"},vi:{type:"STRING"}},required:["en","vi"]},maxOutputTokens:1024,temperature:.7},
