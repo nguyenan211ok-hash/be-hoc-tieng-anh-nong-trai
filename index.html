@@ -289,16 +289,11 @@ h1{overflow-wrap:anywhere;word-break:keep-all}
   <p style="font-size:.85rem;opacity:.85;margin:4px 0">YouTube không cho nhúng cả trang chủ, nhưng nhúng được từng video hoặc danh sách phát. Dán liên kết vào ô dưới để xem ngay trong app.</p>
   <div style="display:flex;gap:6px"><input id="ytQ" placeholder="Dán link YouTube (video hoặc playlist)" inputmode="url" autocapitalize="off" autocomplete="off"><button class="sec" id="ytGo">▶️ Mở</button></div>
   <div style="display:flex;gap:6px;margin-top:6px"><input id="ytS" placeholder="Hoặc gõ tên bài, ví dụ: nursery rhymes" enterkeyhint="search"><button class="sec" id="ytFind">🔎 Tìm</button></div>
-  <details id="ytCfg" style="margin-top:4px"><summary style="cursor:pointer;font-weight:700;padding:6px 0">⚙️ Khóa YouTube API (phụ huynh)</summary>
-   <input id="ytKey" placeholder="Dán khóa API YouTube Data v3" autocapitalize="off" autocomplete="off">
-   <div class="pets" style="margin-top:6px"><button id="ytSave">💾 Lưu</button></div>
-   <p style="font-size:.78rem;opacity:.75;margin:6px 0">Tạo miễn phí trong Google Cloud Console: bật “YouTube Data API v3”, tạo API key và giới hạn theo địa chỉ trang web của bạn. Mỗi lượt tìm tốn 100 trong hạn mức 10.000 đơn vị mỗi ngày.</p>
-  </details>
   <div class="msg" id="spMsg"></div>
   <div id="ytList"></div>
   <div id="ytFrame"></div>
   <div class="pets" style="margin-top:6px"><button class="sec" id="spNew">↗ Mở YouTube ở tab mới</button></div>
-  <p style="font-size:.8rem;opacity:.75;margin:6px 0">Kết quả tìm đã bật lọc an toàn của YouTube, nhưng phụ huynh vẫn nên chọn trước nội dung phù hợp với bé.</p></div>
+  <p style="font-size:.8rem;opacity:.75;margin:6px 0">Kết quả tìm lấy từ máy chủ trung gian công cộng (Piped), không có lọc an toàn của YouTube. App chỉ lọc thêm theo từ khóa, nên phụ huynh nên chọn trước nội dung phù hợp với bé.</p></div>
  <div class="card hide" id="mgate">🔒 Nhập mã Authenticator 6 số của phụ huynh: <input id="mgc" maxlength="9" inputmode="numeric"><button id="mgo">Xác nhận</button><div class="msg err" id="mgm"></div></div>
  <div class="card hide" id="mform" style="text-align:left"><b>🔎 Tìm bài hát: lời + nhạc cùng lúc</b>
   <p style="font-size:.8rem;opacity:.8;margin:4px 0">Gõ tên bài một lần, app tự tìm lời (LRCLIB) và âm thanh (Wikimedia Commons, Internet Archive). Nên chọn bài thuộc phạm vi công cộng hoặc bài bạn có quyền sử dụng; xem giấy phép ghi bên dưới trước khi cho bé nghe.</p>
@@ -1294,24 +1289,24 @@ function ytEmbed(r){
 const src=r.list?"https://www.youtube-nocookie.com/embed/"+(r.v||"videoseries")+"?list="+r.list+"&rel=0&playsinline=1":"https://www.youtube-nocookie.com/embed/"+r.v+"?rel=0&playsinline=1";
 const f=document.createElement("iframe");f.src=src;f.title="YouTube";f.referrerPolicy="strict-origin-when-cross-origin";f.allow="autoplay; encrypted-media; picture-in-picture; fullscreen";f.allowFullscreen=true;f.style.cssText="width:100%;aspect-ratio:16/9;border:0;border-radius:14px;margin-top:8px;background:#000";
 $("ytFrame").textContent="";$("ytFrame").appendChild(f);ZU=r.list&&!r.v?"https://www.youtube.com/playlist?list="+r.list:"https://www.youtube.com/watch?v="+r.v+(r.list?"&list="+r.list:"");ytMsg("");try{stopSong()}catch(e){}}
-const YK="ytApiKey",yEsc=t=>String(t==null?"":t).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const yDec=t=>{const e=document.createElement("textarea");e.innerHTML=t||"";return e.value};
-const yKey=()=>{try{return localStorage.getItem(YK)||""}catch(e){return""}};
-let YR=[];
+const yEsc=t=>String(t==null?"":t).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+let YR=[],YINST=null,YOK="";
+function ytShow(arr){YR=arr.filter(x=>!(x.title+" "+x.ch).toLowerCase().split(/\W+/).some(w=>w&&BAD.test(w)));
+$("ytList").innerHTML=YR.map((x,i)=>`<button class="fcard" data-y="${i}" style="width:100%;cursor:pointer"><img src="${yEsc(x.img)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.style.visibility='hidden'" style="width:96px;height:54px;border-radius:10px;object-fit:cover;background:var(--line);flex:none"><span style="min-width:0;flex:1;text-align:left"><b style="display:block;line-height:1.25;max-height:2.5em;overflow:hidden">${yEsc(x.title)}</b><small style="opacity:.8">${yEsc(x.ch)}</small></span></button>`).join("")}
+async function yJ(u,ms){const c=new AbortController(),t=setTimeout(()=>c.abort(),ms||8000);try{const r=await fetch(u,{signal:c.signal});if(!r.ok)throw new Error("HTTP "+r.status);return await r.json()}finally{clearTimeout(t)}}
+async function yInstances(){if(YINST)return YINST;let l=[];try{const j=await yJ("https://piped-instances.kavin.rocks/",6000);l=(j||[]).map(x=>x&&x.api_url).filter(u=>/^https:\/\//.test(u||""))}catch(e){}
+const base="https://pipedapi.kavin.rocks";l=[base,...l.filter(u=>u!==base)];YINST=l.slice(0,6);return YINST}
 async function ytFind(){const q=$("ytS").value.trim();if(!q){ytMsg("Nhập tên bài hát nhé!",1);return}
-if(q.toLowerCase().split(/\W+/).some(w=>w&&BAD.test(w))){ytMsg("Từ này chưa phù hợp với bé. Thử từ khác nhé! 🌈",1);return}
-const k=yKey();if(!k){$("ytCfg").open=true;ytMsg("Cần dán khóa YouTube API (phụ huynh) để tìm ngay trong app. Hoặc bấm “Mở YouTube ở tab mới”.",1);ZU="https://www.youtube.com/results?search_query="+encodeURIComponent(q);return}
-ytMsg("Đang tìm…");$("ytList").textContent="";ZU="https://www.youtube.com/results?search_query="+encodeURIComponent(q);
-try{const c=new AbortController(),t=setTimeout(()=>c.abort(),12000);
-const r=await fetch("https://www.googleapis.com/youtube/v3/search?part=snippet&type=video&maxResults=10&safeSearch=strict&videoEmbeddable=true&q="+encodeURIComponent(q)+"&key="+encodeURIComponent(k),{signal:c.signal});clearTimeout(t);
-const j=await r.json();if(!r.ok){const m=j&&j.error&&j.error.message||("HTTP "+r.status);throw new Error(/quota/i.test(m)?"Hết hạn mức tìm kiếm hôm nay, thử lại ngày mai.":/key/i.test(m)?"Khóa API chưa đúng hoặc chưa được phép.":m)}
-YR=(j.items||[]).filter(x=>x.id&&x.id.videoId).map(x=>({id:x.id.videoId,title:yDec(x.snippet.title),ch:yDec(x.snippet.channelTitle),img:(x.snippet.thumbnails&&(x.snippet.thumbnails.medium||x.snippet.thumbnails.default)||{}).url||""})).filter(x=>!(x.title+" "+x.ch).toLowerCase().split(/\W+/).some(w=>w&&BAD.test(w)));
-$("ytList").innerHTML=YR.map((x,i)=>`<button class="fcard" data-y="${i}" style="width:100%;cursor:pointer"><img src="${yEsc(x.img)}" alt="" loading="lazy" onerror="this.style.visibility='hidden'" style="width:96px;height:54px;border-radius:10px;object-fit:cover;background:var(--line);flex:none"><span style="min-width:0;flex:1;text-align:left"><b style="display:block;line-height:1.25;max-height:2.5em;overflow:hidden">${yEsc(x.title)}</b><small style="opacity:.8">${yEsc(x.ch)}</small></span></button>`).join("");
-ytMsg(YR.length?"Chọn một video để xem ngay trong app.":"Không tìm thấy video phù hợp.")}
-catch(e){ytMsg("Không tìm được: "+(e.name==="AbortError"?"quá thời gian chờ":e.message),1)}}
-$("ytList").onclick=e=>{const b=e.target.closest("[data-y]");if(!b)return;const x=YR[+b.dataset.y];if(!x)return;ytEmbed({v:x.id});$("ytFrame").scrollIntoView({behavior:"smooth",block:"center"})};
-$("ytSave").onclick=()=>{try{localStorage.setItem(YK,$("ytKey").value.trim())}catch(e){}ytMsg($("ytKey").value.trim()?"Đã lưu khóa API.":"Đã xóa khóa API.")};
-function spOpen(){["mlist","madd","msp","mgate"].forEach(i=>$(i).classList.add("hide"));$("mspBox").classList.remove("hide");$("ytKey").value=yKey();ytMsg("")}
+if(q.toLowerCase().split(/\W+/).some(w=>w&&BAD.test(w))){ytMsg("Từ này chưa phù hợp với bé. Thử từ khóa khác nhé! 🌈",1);return}
+ZU="https://www.youtube.com/results?search_query="+encodeURIComponent(q);ytMsg("Đang tìm…");$("ytList").textContent="";
+const list=await yInstances();const order=YOK?[YOK,...list.filter(u=>u!==YOK)]:list;let last="";
+for(const b of order){try{const j=await yJ(b+"/search?q="+encodeURIComponent(q)+"&filter=videos",9000);
+const arr=(j.items||[]).filter(x=>x&&x.url&&/[?&]v=([\w-]{11})/.test(x.url)&&x.type==="stream").map(x=>({id:x.url.match(/[?&]v=([\w-]{11})/)[1],title:x.title||"",ch:x.uploaderName||"",img:x.thumbnail||""}));
+if(!arr.length&&!(j.items||[]).length){last="không có kết quả";continue}
+YOK=b;ytShow(arr);ytMsg(YR.length?"Chọn một video để xem ngay trong app.":"Không tìm thấy video phù hợp.");return}catch(e){last=e.name==="AbortError"?"quá thời gian chờ":e.message}}
+ytMsg("Máy chủ tìm kiếm công cộng đang bận hoặc bị chặn ("+last+"). Hãy bấm “Mở YouTube ở tab mới” để tìm, rồi dán link vào ô trên.",1)}
+$("ytList").onclick=e=>{const b=e.target.closest("[data-y]");if(!b)return;const x=YR[+b.dataset.y];if(!x)return;$("ytQ").value="https://www.youtube.com/watch?v="+x.id;ytEmbed({v:x.id});$("ytFrame").scrollIntoView({behavior:"smooth",block:"center"})};
+function spOpen(){["mlist","madd","msp","mgate"].forEach(i=>$(i).classList.add("hide"));$("mspBox").classList.remove("hide");ytMsg("")}
 $("msp").onclick=()=>{const u=users()[cur];if(u&&u.tf&&u.tf.on&&!MGOK){MGN="sp";["madd","msp"].forEach(i=>$(i).classList.add("hide"));$("mgate").classList.remove("hide");$("mgc").value="";$("mgm").textContent=""}else spOpen()};
 $("ytGo").onclick=ytGo;$("ytQ").onkeydown=e=>{if(e.key==="Enter")ytGo()};
 $("ytFind").onclick=ytFind;$("ytS").onkeydown=e=>{if(e.key==="Enter")ytFind()};
