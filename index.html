@@ -927,7 +927,7 @@ async function aiSend(t){t=(t||$("aiIn").value).trim();const m=$("aiMsg");if(!t|
  const[us,u]=UF(),td=today();u.aid=u.aid&&u.aid.d===td?u.aid:{d:td,n:0};if(u.aid.n>=30){m.textContent="Hôm nay Buddy trò chuyện đủ rồi, mai gặp lại nhé! 🌙";return}
  AIB=1;m.textContent="";$("aiIn").value="";aiAdd(1,t);AIH.push({role:"user",parts:[{text:t}]});const w=aiAdd(0,"…");
  try{const r=await aiAsk();w.remove();u.aid.n++;save(us);AIH.push({role:"model",parts:[{text:r.en}]});aiAdd(0,r.en,r.vi);speak(r.en,r.vi)}
- catch(e){w.remove();AIH.pop();const c=String(e.message);m.textContent=/^40[13]|API key/i.test(c)?"🔑 Khóa AI chưa đúng hoặc chưa được phép. Nhờ bố mẹ kiểm tra lại nhé!":/^429/.test(c)?"⏳ Buddy đang bận, thử lại sau ít phút nhé!":c==="blocked"?"Buddy không trả lời được câu này. Hỏi câu khác nhé! 🌈":"📶 Không kết nối được với Buddy. Kiểm tra mạng nhé!"}
+ catch(e){w.remove();AIH.pop();const c=String(e.message);m.textContent=/^40[13]|API key/i.test(c)?"🔑 Khóa AI chưa đúng hoặc chưa được phép. Nhờ bố mẹ kiểm tra lại nhé!":/^429/.test(c)?"⏳ Buddy đang bận, thử lại sau ít phút nhé!":c==="blocked"?"Buddy không trả lời được câu này. Hỏi câu khác nhé! 🌈":"📶 Không kết nối được với Buddy. Kiểm tra mạng nhé! (mã: "+c.slice(0,40)+")"}
  AIB=0}
 $("aiSend").onclick=()=>aiSend();$("aiIn").onkeydown=e=>{if(e.key==="Enter")aiSend()};$("aiChips").onclick=e=>{const b=e.target.closest("button");if(b)aiSend(b.textContent)};$("aiBk").onclick=menu;
 
