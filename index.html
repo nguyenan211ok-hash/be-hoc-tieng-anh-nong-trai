@@ -1126,15 +1126,15 @@ async function aiSend(t){t=(t||$("aiIn").value).trim();const m=$("aiMsg");if(!t|
 
 /* ===== Làng Nông Trại: Hàng xóm / Chợ Phiên / Cây Đại Thụ (NGHE + phụ đề tiếng Việt) ===== */
 const VK="ela_vil";
-const APPS_URL="https://script.google.com/macros/s/AKfycbyfBAG6ZA_XJWMWT67JKzlhYinq-QlGXC41A_IR_jSjaReLbIdymXJORIooVSyq_uiM/exec";/* Dán URL Web App của Google Apps Script vào đây (xem hướng dẫn trong Code.gs). Để trống = chỉ lưu trên máy này. */
+const APPS_URL="";/* Dán URL Web App của Google Apps Script vào đây (xem hướng dẫn trong Code.gs). Để trống = chỉ lưu trên máy này. */
 async function vremote(a,d){if(!APPS_URL)return null;const c=new AbortController(),t=setTimeout(()=>c.abort(),12000);try{const r=await fetch(APPS_URL,{method:"POST",signal:c.signal,headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(Object.assign({a},d||{}))});const j=await r.json();return j&&j.ok?j:null}catch(e){return null}finally{clearTimeout(t)}}
-let vOff=0;
+let vOff=0,vBan=0,vAdm=null;
 async function vSync(){if(!APPS_URL)return;
  const cl=await vremote("claim",{n:cur});
  if(cl&&cl.p>0){const u2=users();if(u2[cur]){u2[cur].stars+=cl.p;save(u2);const e=$("stars");if(e)e.textContent=u2[cur].stars}}
- const u=users()[cur]||{};await vremote("user",{n:cur,av:u.fa||"🧑‍🌾",st:u.stars||0});
+ const u=users()[cur]||{},pg=await vremote("ping",{n:cur,av:u.fa||"",st:u.stars||0});if(pg&&pg.banned)vBan=1;
  const r=await vremote("state");vOff=r?0:1;if(!r)return;
- const v=vget();v.feed=r.feed||[];v.mk=[...v.mk.filter(x=>x.bot),...(r.mk||[])];v.tree=r.tree||v.tree;v.ru=r.users||[];vset(v)}
+ const v=vget();v.feed=r.feed||[];v.mk=[...v.mk.filter(x=>x.bot),...(r.mk||[])];v.tree=r.tree||v.tree;v.ru=r.players||[];v.bn=r.banned||[];vset(v)}
 const vget=()=>{try{const o=JSON.parse(store.get(VK)||"{}");o.feed=o.feed||[];o.mk=o.mk||[];o.tree=o.tree||{pts:0,n:0,story:[]};o.tree.story=o.tree.story||[];o.tree.n=o.tree.n||0;o.cd=o.cd||{};return o}catch(e){return{feed:[],mk:[],tree:{pts:0,n:0,story:[]},cd:{}}}};
 const vset=o=>store.set(VK,JSON.stringify(o));
 const vpick=a=>a[Math.floor(Math.random()*a.length)],vshuf=a=>[...a].sort(()=>Math.random()-.5);
@@ -1164,7 +1164,7 @@ const BEATS=[
 [["Birds built nests in its big green arms.","Chim làm tổ trên những cánh tay xanh to của nó."],[["I have a red notebook.","Mình có một quyển vở đỏ."],["Tomorrow is a rainy Monday.","Ngày mai là thứ Hai mưa."]]],
 [["Now everyone shares sweet fruit under the Great Tree.","Giờ mọi người chia sẻ trái ngọt dưới Cây Đại Thụ."],[["The teacher drinks orange juice.","Cô giáo uống nước cam."],["We watch TV at night.","Chúng mình xem TV vào buổi tối."]]]];
 const TLV=[[0,"🌱","Hạt mầm"],[5,"🌿","Cây non"],[12,"🪴","Cây con"],[25,"🌳","Cây lớn"],[45,"🌳🍎","Cây trĩu quả"],[70,"🌳✨","Cây Đại Thụ"]];
-let VT=0;const clrT=()=>{clearInterval(VT);VT=0};
+let VT=0,CT=0;const clrT=()=>{clearInterval(VT);VT=0;clearInterval(CT);CT=0};
 /* Câu hỏi nghe: phát âm câu tiếng Anh (ẩn chữ), chọn đáp án; đáp án nào cũng có phụ đề tiếng Việt bên dưới */
 function lq(box,o,done){clrT();const opts=vshuf(o.opts);
  box.innerHTML=`<div style="text-align:center"><div class="msg">${o.tip}${SND?"":" 🔇 (Bé đang tắt âm thanh – hãy bật loa ở màn hình chính để nghe nhé)"}</div><button id="lqp" class="sec" style="font-size:1.8rem;padding:12px 24px">🔊 Nghe</button>${o.sec?`<div class="cdn" id="lqt">⏱️ ${o.sec}s</div><progress id="lqpg" class="pg" max="${o.sec}" value="${o.sec}"></progress>`:""}<div id="lqh" style="margin:8px 0"></div></div><div id="lqo">${opts.map((x,i)=>`<button class="ghost vopt" data-i="${i}"><b>${esc(x[0])}</b>${vsub(x[1])}</button>`).join("")}</div>`;
@@ -1174,16 +1174,53 @@ function lq(box,o,done){clrT();const opts=vshuf(o.opts);
  if(o.sec){let t=o.sec;VT=setInterval(()=>{t--;const a=box.querySelector("#lqt");if(!a){clrT();return}a.textContent="⏱️ "+t+"s";box.querySelector("#lqpg").value=t;if(t<=0)end(false,"time")},1000)}}
 let vtab="nb",vnb=null;
 async function vilInit(){vtab="nb";vnb=null;show("vilBox");if(APPS_URL){$("vtabs").innerHTML="";$("vcont").innerHTML="<p>⏳ Đang kết nối cộng đồng…</p>";await vSync()}vrender()}
-function vrender(){clrT();$("vtabs").innerHTML=[["nb","🏘️ Hàng xóm"],["mk","🧺 Chợ Phiên"],["tr","🌳 Cây Đại Thụ"]].map(([t,n])=>`<button class="${t===vtab?"":"ghost"}" data-t="${t}" style="padding:8px 12px;font-size:1rem">${n}</button>`).join("")+(APPS_URL?`<button class="ghost" data-t="rf" style="padding:8px 12px;font-size:1rem" title="Làm mới">🔄</button>`:"");({nb:vNb,mk:vMk,tr:vTr})[vtab]();if(APPS_URL&&vOff)$("vcont").insertAdjacentHTML("afterbegin",'<div class="msg err">⚠️ Chưa kết nối được máy chủ – đang xem dữ liệu đã lưu trên máy. Bấm 🔄 để thử lại.</div>')}
+function vrender(){clrT();if(vBan){$("vtabs").innerHTML="";$("vcont").innerHTML='<p class="err"><b>🚫 Tài khoản này đã bị quản trị viên xóa khỏi Cộng đồng.</b></p>';return}$("vtabs").innerHTML=[["nb","🏘️ Hàng xóm"],["mk","🧺 Chợ Phiên"],["tr","🌳 Cây Đại Thụ"],["ch","💬 Trò chuyện"]].map(([t,n])=>`<button class="${t===vtab?"":"ghost"}" data-t="${t}" style="padding:8px 12px;font-size:1rem">${n}</button>`).join("")+(APPS_URL?`<button class="ghost" data-t="rf" style="padding:8px 12px;font-size:1rem" title="Làm mới">🔄</button>`:"");({nb:vNb,mk:vMk,tr:vTr,ch:vCh})[vtab]();if(APPS_URL&&vOff)$("vcont").insertAdjacentHTML("afterbegin",'<div class="msg err">⚠️ Chưa kết nối được máy chủ – đang xem dữ liệu đã lưu trên máy. Bấm 🔄 để thử lại.</div>')}
 $("vtabs").onclick=e=>{const b=e.target.closest("button");if(!b)return;SFX.pop();if(b.dataset.t==="rf"){$("vcont").innerHTML="<p>⏳ Đang làm mới…</p>";vSync().then(vrender);return}vtab=b.dataset.t;vnb=null;vrender()};
-$("vilBk").onclick=()=>{clrT();try{speechSynthesis.cancel()}catch(e){}menu()};
+$("vilBk").onclick=()=>{clrT();vAdm=null;try{speechSynthesis.cancel()}catch(e){}menu()};
 const vMsg=t=>{const m=$("vmsg");if(m)m.textContent=t};
 /* --- Tab Hàng xóm --- */
-function vNbList(){const us=users(),loc=Object.keys(us).filter(k=>k!==cur),ru=(vget().ru||[]).filter(x=>x.n!==cur&&!loc.includes(x.n));return[...loc.map(k=>({id:k,n:k,a:us[k].fa||"🧑‍🌾",st:us[k].stars||0,real:1})),...ru.map(x=>({id:x.n,n:x.n,a:x.av||"🧑‍🌾",st:x.st||0,real:1})),...FD.map(f=>({id:"bot:"+f.id,n:f.o,a:f.a,st:f.l*3,real:0}))]}
+/* --- Online/Offline, Quản trị, Trò chuyện --- */
+function vPing(){if(!APPS_URL||!cur||vBan)return;const u=users()[cur];if(!u)return;vremote("ping",{n:cur,av:u.fa||"",st:u.stars||0}).then(r=>{if(r&&r.banned)vBan=1})}
+setInterval(()=>{if(!document.hidden)vPing()},30000);
+addEventListener("pagehide",()=>{try{if(APPS_URL&&cur)navigator.sendBeacon(APPS_URL,JSON.stringify({a:"off",n:cur}))}catch(e){}});
+const vAdmBar=()=>vAdm?`<div class="fcard" style="display:block"><small>🛡️ Quản trị viên: ${esc(vAdm.u)}</small> <button class="ghost" id="vadx" style="padding:4px 10px">Thoát quản trị</button></div>`:`<div style="text-align:right"><button class="ghost" id="vadm" style="padding:4px 10px;font-size:.9rem">🔑 Quản trị</button></div>`;
+function vAdmForm(){const c=$("vcont");
+ if(!APPS_URL){c.innerHTML='<button class="ghost" id="vb2">⬅ Quay lại</button><p>⚙️ Cần cài Apps Script (điền APPS_URL) để dùng quyền quản trị.</p>';$("vb2").onclick=vNb;return}
+ c.innerHTML='<button class="ghost" id="vb2">⬅ Quay lại</button><b>🔑 Đăng nhập quản trị viên</b><input id="vau" placeholder="Tài khoản quản trị" autocomplete="username"><input id="vap" type="password" placeholder="Mật khẩu" autocomplete="current-password"><button id="vaok" style="width:100%">Đăng nhập</button><div class="msg err" id="vmsg"></div>';
+ $("vb2").onclick=vNb;
+ $("vaok").onclick=async()=>{const u=$("vau").value.trim(),p=$("vap").value;if(!u||!p)return vMsg("Nhập đủ tài khoản và mật khẩu");$("vaok").disabled=true;const r=await vremote("adminLogin",{u,p});$("vaok").disabled=false;
+  if(r&&r.admin){vAdm={u,p};vNb()}else vMsg(r?(r.err==="locked"?"Bị khóa tạm thời do nhập sai nhiều lần, thử lại sau 10 phút":"Sai tài khoản hoặc mật khẩu"):"⚠️ Không kết nối được máy chủ")}}
+const CHATQ=[["Hello! How are you?","Xin chào! Bạn khỏe không?"],["Let's play together!","Cùng chơi nhé!"],["Thank you!","Cảm ơn bạn!"],["Good job!","Làm tốt lắm!"],["See you tomorrow!","Hẹn mai gặp lại!"]];
+let vcw="";
+async function vChGet(w){if(APPS_URL){const r=await vremote("chatGet",{n:cur,w});return r?r.msgs:null}
+ return(vget().chat||[]).filter(m=>w===""?!m.t:((m.f===cur&&m.t===w)||(m.f===w&&m.t===cur))).slice(-40)}
+async function vChSend(x,vi){const m={id:Date.now()+"-"+Math.random().toString(36).slice(2,5),f:cur,t:vcw,x,vi:vi||""};
+ if(APPS_URL){const r=await vremote("chatSend",m);return!!r&&!!r.sent}
+ const v=vget();v.chat=[...(v.chat||[]),Object.assign({d:Date.now()},m)].slice(-100);vset(v);return true}
+function vCh(){const c=$("vcont"),pl=vNbList().filter(n=>n.real);let first=1;
+ c.innerHTML=`<b>💬 Trò chuyện</b>${vsub("Nhắn tin cho cả làng hoặc cho riêng một bạn")}${APPS_URL?"":'<div class="vsub">⚠️ Chưa cài Apps Script: tin nhắn chỉ lưu trên máy này.</div>'}<select id="vcs" style="width:100%;margin:8px 0"><option value="">🌐 Cả làng</option>${pl.map(n=>`<option value="${esc(n.id)}" ${n.id===vcw?"selected":""}>${APPS_URL?(n.on?"🟢 ":"⚪ "):""}${esc(n.n)}</option>`).join("")}</select><div id="vcl" style="height:280px;overflow:auto;border:2px solid var(--line);border-radius:14px;padding:8px;background:var(--bg)"></div><div class="tiles" style="margin-top:8px;justify-content:flex-start">${CHATQ.map((q,i)=>`<button class="sec" data-q="${i}" style="font-size:.85rem;padding:6px 10px">${esc(q[0])}</button>`).join("")}</div><div style="display:flex;gap:6px;margin-top:6px"><input id="vci" maxlength="200" placeholder="Viết tin nhắn…" style="margin:0"><button id="vcg">Gửi</button></div><div class="msg err" id="vmsg"></div>`;
+ const draw=ms=>{const L=$("vcl");if(!L)return;const bot=L.scrollTop+L.clientHeight>=L.scrollHeight-30;
+  L.innerHTML=ms.length?ms.map(m=>{const me=m.f===cur;return `<div style="text-align:${me?"right":"left"};margin:6px 0"><small>${esc(m.f)}${m.t?" → "+esc(m.t):""}</small><br><div style="display:inline-block;max-width:85%;text-align:left;padding:6px 10px;border-radius:14px;border:2px solid var(--line);background:${me?"var(--card)":"transparent"}"><b>${esc(m.x)}</b>${m.vi?vsub(m.vi):""}${/^[\x00-\x7F]+$/.test(m.x)?` <button class="ghost" data-s="${esc(m.x)}" style="padding:0 8px">🔊</button>`:""}${vAdm?` <button class="ghost" data-cd="${esc(m.id)}" style="padding:0 8px">🗑️</button>`:""}</div></div>`}).join(""):"<small>Chưa có tin nhắn. Hãy nói “Hello!” nhé 👋</small>";
+  if(bot||first){L.scrollTop=L.scrollHeight;first=0}};
+ const poll=async()=>{const ms=await vChGet(vcw);if(ms&&$("vcl"))draw(ms)};
+ poll();CT=setInterval(()=>{if(!$("vcl")){clrT();return}poll()},5000);
+ $("vcs").onchange=e=>{vcw=e.target.value;first=1;poll()};
+ const send=async(x,vi)=>{x=x.trim();if(!x)return;$("vcg").disabled=true;
+  if(vi==null){vi="";if(/^[\x00-\x7F]+$/.test(x)&&x.length<120){try{vi=await Promise.race([toVi(x),new Promise(r=>setTimeout(()=>r(""),2500))])||""}catch(e){}}}
+  const ok=await vChSend(x,vi);$("vcg").disabled=false;if(!ok)return vMsg("⚠️ Gửi chưa được, thử lại nhé!");$("vci").value="";vMsg("");first=1;poll()};
+ $("vcg").onclick=()=>send($("vci").value);$("vci").onkeydown=e=>{if(e.key==="Enter")send($("vci").value)};
+ c.onclick=async e=>{const s=e.target.closest("[data-s]");if(s)return speak(s.dataset.s,false);
+  const q=e.target.closest("[data-q]");if(q){const t=CHATQ[+q.dataset.q];return send(t[0],t[1])}
+  const d=e.target.closest("[data-cd]");if(d&&vAdm){d.disabled=true;await vremote("chatDel",{u:vAdm.u,p:vAdm.p,id:d.dataset.cd});poll()}}}
+const vAv=(n,a)=>/\p{Extended_Pictographic}/u.test(a||"")?a:FAV[[...String(n)].reduce((t,c)=>t+c.charCodeAt(0),0)%FAV.length];
+function vNbList(){const v=vget(),us=users(),bn=(v.bn||[]).map(x=>String(x).toLowerCase()),ru=v.ru||[],pr=k=>ru.find(x=>x.n===k)||{},loc=Object.keys(us).filter(k=>k!==cur);
+ const L=[...loc.map(k=>({id:k,n:k,a:us[k].fa||vAv(k),st:us[k].stars||0,on:!!pr(k).on,real:1})),...ru.filter(x=>x.n!==cur&&!loc.includes(x.n)).map(x=>({id:x.n,n:x.n,a:vAv(x.n,x.av),st:x.st||0,on:!!x.on,real:1}))].filter(x=>!bn.includes(x.id.toLowerCase()));
+ L.sort((a,b)=>b.on-a.on);
+ return[...L,...FD.map(f=>({id:"bot:"+f.id,n:f.o,a:f.a,st:f.l*3,real:0}))]}
 function vNb(){const c=$("vcont"),v=vget();
  if(vnb){const n=vNbList().find(x=>x.id===vnb);if(!n){vnb=null;return vNb()}
   const t=today(),dw=v.cd[cur+">"+n.id+":w"]===t,ds=v.cd[cur+">"+n.id+":s"]===t;
-  c.innerHTML=`<button class="ghost" id="vback">⬅ Danh sách</button><div style="text-align:center"><div class="big" style="font-size:4rem">${n.a}</div><b>${esc(n.n)}</b>${n.real?"":" <small>(bạn mẫu 🤖)</small>"}<div>⭐ ${n.st}</div></div><div class="pets" style="margin:10px 0"><button id="vw" ${dw?"disabled":""} class="${dw?"dim":""}">💧 Tưới hộ</button><button id="vst" ${ds?"disabled":""} class="sec ${ds?"dim":""}">🧺 Hái trộm</button></div><div id="vgame"></div><div class="msg" id="vmsg">${dw&&ds?"Hôm nay bé đã ghé nhà bạn này rồi, mai quay lại nhé!":""}</div>`;
+  c.innerHTML=`<button class="ghost" id="vback">⬅ Danh sách</button><div style="text-align:center"><div class="big" style="font-size:4rem">${n.a}</div><b>${esc(n.n)}</b>${n.real?"":" <small>(bạn mẫu 🤖)</small>"}${n.real&&APPS_URL?(n.on?" 🟢 Online":" ⚪ Offline"):""}<div>⭐ ${n.st}</div></div><div class="pets" style="margin:10px 0"><button id="vw" ${dw?"disabled":""} class="${dw?"dim":""}">💧 Tưới hộ</button><button id="vst" ${ds?"disabled":""} class="sec ${ds?"dim":""}">🧺 Hái trộm</button></div><div id="vgame"></div><div class="msg" id="vmsg">${dw&&ds?"Hôm nay bé đã ghé nhà bạn này rồi, mai quay lại nhé!":""}</div>`;
   $("vback").onclick=()=>{vnb=null;vrender()};
   $("vw").onclick=()=>{const T=vpick(WATER),oth=vshuf(WATER.filter(x=>x!==T)).slice(0,2);
    lq($("vgame"),{tip:"💧 Nghe lời khích lệ, rồi chọn đúng câu bạn vừa nghe để tưới hộ!",h:T,opts:[[...T,1],...oth.map(x=>[...x,0])]},ok=>{
@@ -1201,8 +1238,15 @@ function vNb(){const c=$("vcont"),v=vget();
     vMsg(got?"🧺 Hái trộm thành công! Bé nhận +1 🍎":"🌱 Nhà này chưa có trái nào để hái. Mai quay lại nhé!");if(got)speak("Yummy!",false);setTimeout(vNb,2400)})};
   return}
  const feed=v.feed.map(f=>`<div class="fcard" style="display:block"><small>${esc(f.f)} → ${esc(f.t)}</small><br><b>“${esc(f.en)}”</b> <button class="ghost" data-s="${esc(f.en)}" style="padding:2px 10px">🔊</button>${vsub(f.vi)}</div>`).join("")||"<p>Chưa có lời nhắn nào. Hãy tưới hộ một người bạn nhé!</p>";
- c.innerHTML=`<b>🏘️ Hàng xóm</b>${vsub("Bấm vào nhà bạn để tưới hộ hoặc hái trộm")}`+vNbList().map(n=>`<div class="fcard" data-n="${esc(n.id)}" style="cursor:pointer"><span class="fav">${n.a}</span><div><b>${esc(n.n)}</b><br><small>${n.real?"👤 Người chơi":"🤖 Bạn mẫu"} · ⭐ ${n.st}</small></div></div>`).join("")+`<b>📰 Bảng tin</b>${vsub("Những lời nhắn tiếng Anh mọi người gửi cho nhau")}`+feed;
- c.onclick=e=>{const s=e.target.closest("[data-s]");if(s)return speak(s.dataset.s,false);const d=e.target.closest("[data-n]");if(d){vnb=d.dataset.n;SFX.pop();vNb()}}}
+ c.innerHTML=`<b>🏘️ Hàng xóm</b>${vsub("Bấm vào nhà bạn để tưới hộ hoặc hái trộm")}${vAdmBar()}`+vNbList().map(n=>`<div class="fcard" data-n="${esc(n.id)}" style="cursor:pointer"><span class="fav">${n.a}</span><div style="flex:1"><b>${esc(n.n)}</b><br><small>${n.real?(APPS_URL?(n.on?"🟢 Online":"⚪ Offline"):"👤 Người chơi"):"🤖 Bạn mẫu"} · ⭐ ${n.st}</small></div>${vAdm&&n.real?`<button class="ghost" data-del="${esc(n.id)}" style="padding:6px 10px">🗑️</button>`:""}</div>`).join("")+`<b>📰 Bảng tin</b>${vsub("Những lời nhắn tiếng Anh mọi người gửi cho nhau")}`+feed+'<div class="msg err" id="vmsg"></div>';
+ c.onclick=async e=>{const s=e.target.closest("[data-s]");if(s)return speak(s.dataset.s,false);
+  if(e.target.closest("#vadm"))return vAdmForm();if(e.target.closest("#vadx")){vAdm=null;return vNb()}
+  const x=e.target.closest("[data-del]");
+  if(x){if(!x.dataset.arm){x.dataset.arm=1;x.textContent="Xóa?";x.classList.remove("ghost");x.classList.add("sec");return}
+   x.disabled=true;const r=await vremote("adminDel",{u:vAdm.u,p:vAdm.p,n:x.dataset.del});
+   if(r&&r.deleted){await vSync();return vNb()}
+   x.disabled=false;return vMsg(r?(r.err==="admin"?"Không thể xóa tài khoản quản trị":r.err==="locked"?"Bị khóa tạm thời do nhập sai nhiều lần":"Phiên quản trị không hợp lệ, hãy đăng nhập lại"):"⚠️ Không kết nối được máy chủ")}
+  const d=e.target.closest("[data-n]");if(d){vnb=d.dataset.n;SFX.pop();vNb()}}}
 /* --- Tab Chợ Phiên --- */
 function vMk(){const c=$("vcont");let v=vget();
  if(!v.seeded){v.seeded=1;const fr=FRU();FD.forEach((f,i)=>{const x=fr[(i*2)%fr.length];v.mk.push({id:"b"+i,sl:"bot:"+f.id,sn:f.o,e:x[0],en:x[1],vi:x[2],q:3,p:1+i%3,bot:1})});vset(v)}
