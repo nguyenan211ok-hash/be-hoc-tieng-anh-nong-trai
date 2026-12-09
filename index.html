@@ -185,11 +185,15 @@ button small{display:block;font-weight:500;font-size:.7rem}
 .tabs{display:flex;gap:6px;margin-bottom:8px}.tabs button{flex:1;padding:8px 2px}
 .stage{position:relative;background:linear-gradient(#9fd8ff,#e6f6ff);border-radius:28px;padding:14px 10px 26px;border:3px solid #fff;overflow:hidden}
 .plots{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
-.plot{background:var(--soil);border:6px solid var(--tc);border-radius:20px;min-height:124px;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:4px;gap:2px;text-align:center;box-shadow:0 4px 0 rgba(0,0,0,.2)}
+.plot{background:var(--soil);border:6px solid var(--tc);border-radius:20px;min-height:150px;color:#fff;display:flex;flex-direction:column;align-items:stretch;padding:4px;gap:2px;text-align:center;box-shadow:0 4px 0 rgba(0,0,0,.2)}
+.plot .arow{height:38px;display:flex;justify-content:center;align-items:center}
+.plot .main{flex:1;background:none;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:0;min-height:62px}
+.plot .hb{align-self:center}
+.animal{background:rgba(255,255,255,.25);border-radius:14px;font-size:1.7rem;min-height:36px;padding:0 10px}.hop{animation:hop .7s forwards}@keyframes hop{50%{transform:translateY(-12px) rotate(12deg)}to{transform:translateY(-34px);opacity:0}}
 .plot .em{font-size:2.5rem;line-height:1.1}.bounce{animation:b .7s infinite alternate}@keyframes b{to{transform:translateY(-7px) scale(1.1)}}
 .lb{font-size:.8rem;font-weight:700}.hb{width:90%;height:8px;background:rgba(0,0,0,.35);border-radius:6px;overflow:hidden}
-#pet,.bug,#chest{position:absolute;font-size:2.2rem;transition:left 2.5s ease;border:0;background:none;padding:0;min-height:0}
-#pet{bottom:2px}.bug{font-size:2.4rem;animation:b .5s infinite alternate;width:64px;height:64px}.bug small{display:block;font-size:1.1rem;margin-top:-8px}.bug.hint{filter:drop-shadow(0 0 10px #2eb872);transform:scale(1.3)}
+#pet,#chest{position:absolute;font-size:2.2rem;transition:left 2.5s ease;border:0;background:none;padding:0;min-height:0}
+#pet{bottom:2px}
 #chest{right:8px;top:2px;font-size:2.8rem;animation:b .6s infinite alternate}
 .opts button.hint{border-color:var(--ok);box-shadow:0 0 0 5px #9be8bf;animation:b .6s infinite alternate}
 .badge{text-align:center;font-weight:700;margin:6px 0;color:var(--text)}
@@ -219,17 +223,19 @@ const CROPS=W.filter(w=>w.th!=='product');
 const TH={fruit:'Trái cây',veg:'Rau củ',animal:'Con vật',color:'Màu sắc'};
 const TIERS=[{n:'Gốm',c:'#c9a98a',g:1,d:.05,t:0},{n:'Đồng',c:'#cd7f32',g:1.2,d:.12,t:.1},{n:'Bạc',c:'#aab4c4',g:1.5,d:.2,t:.2},{n:'Vàng',c:'#ffc933',g:2,d:.3,t:.3}];
 const MACH={juicer:{n:'Máy ép nước',e:'🫙',in:'apple',q:2,out:'juice',dur:45},oven:{n:'Lò nướng',e:'🔥',in:'corn',q:2,out:'popcorn',dur:60},jam:{n:'Xưởng mứt',e:'🍯',in:'strawberry',q:2,out:'jam',dur:60}};
+const ANI=Object.fromEntries(Object.entries({apple:['hedgehog','🦔','nhím'],banana:['monkey','🐵','khỉ'],strawberry:['squirrel','🐿️','sóc'],carrot:['rabbit','🐰','thỏ'],corn:['chick','🐥','gà con'],chick:['cat','🐱','mèo'],orange:['bear','🐻','gấu'],grapes:['fox','🦊','cáo'],tomato:['mouse','🐭','chuột'],bunny:['dog','🐶','chó'],red:['ladybug','🐞','bọ rùa'],yellow:['bee','🐝','ong'],watermelon:['elephant','🐘','voi'],sheep:['cow','🐮','bò'],blue:['butterfly','🦋','bướm'],green:['frog','🐸','ếch']}).map(([k,[id,e,vi]])=>[k,{id,e,vi}]));
 const KEY='cloud_garden_v1';
 const fresh=()=>({schema_version:1,updated_at:'',age_group:'3-5',settings:{sound:true,subtitle:true,slow:false},skew:0,
- audio_mode:false,minigame_progress:{harvest:{played:0,correct:0},bug:{played:0,correct:0},craft:{played:0,correct:0},chest:{played:0,correct:0,progress:0,ready:false}},
+ audio_mode:false,minigame_progress:{harvest:{played:0,correct:0},animal:{played:0,correct:0},craft:{played:0,correct:0},chest:{played:0,correct:0,progress:0,ready:false}},
  learning_stats:{play_seconds:0,words:{}},player:{name:'Bé',gold:20,exp:0,level:1},
- clouds:[0,1,2].map(i=>({id:i,plots:Array.from({length:6},()=>({tier:0,harvest_count:0,seed:null,start:0,dur:0}))})),
+ clouds:[0,1,2].map(i=>({id:i,slots:Array.from({length:6},()=>({tier:0,harvest_count:0,seed:null,start:0,dur:0,visiting_animal:null}))})),
  inventory:{},machines:{juicer:null,oven:null,jam:null},orders:[]});
 let S=fresh();
 let host=null;try{host=window.parent!==window&&parent.__gardenHost&&parent.__gardenHost.who()?parent.__gardenHost:null}catch(e){}
 try{const r=host?host.load():JSON.parse(localStorage.getItem(KEY)||'null');if(r&&r.schema_version===1)S=Object.assign(fresh(),r)}catch(e){}
 function star(n){try{host&&host.stars(n)}catch(e){}}
-let tab='farm',cloud=0,pet=8,bug=null,saveT=0,resetArm=false;
+function norm(){S.clouds.forEach((c,i)=>{if(!c.slots)c.slots=c.plots||fresh().clouds[i%3].slots;delete c.plots;c.slots.forEach(p=>{if(p.visiting_animal===undefined)p.visiting_animal=null})});const m=S.minigame_progress;if(!m.animal)m.animal={played:0,correct:0};delete m.bug}norm();
+let tab='farm',cloud=0,pet=8,saveT=0,resetArm=false;
 const now=()=>Date.now()+S.skew;
 function save(){S.updated_at=new Date().toISOString();try{if(host)host.save(S);else localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 const lvl=()=>1+Math.floor(S.player.exp/60);
@@ -244,7 +250,7 @@ function pick(pool,n){pool=pool.slice();const out=[];while(out.length<n&&pool.le
 const unlocked=()=>CROPS.slice(0,Math.min(CROPS.length,6+(lvl()-1)*3));
 function addExp(x){const o=lvl();S.player.exp+=x;if(lvl()>o)toast('🎉 Lên cấp '+lvl()+'! Có thêm hạt mới và tầng mây mới!')}
 function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a}
-const resBonus=c=>{const p=S.clouds[c].plots;return p.every(x=>x.tier===p[0].tier)&&p[0].tier>0?1.1:1};
+const resBonus=c=>{const p=S.clouds[c].slots;return p.every(x=>x.tier===p[0].tier)&&p[0].tier>0?1.1:1};
 const growDur=p=>Math.max(8,30*(1-TIERS[p.tier].t))*1000;
 function modal(h){$('#mbox').innerHTML=h;$('#modal').style.display='flex'}
 function closeM(){$('#modal').style.display='none'}
@@ -262,12 +268,11 @@ function render(){
 function farmV(){
  const c=S.clouds[cloud],rb=resBonus(cloud);
  let h=`<div class="tabs">${[0,1,2].map(i=>`<button class="${cloud===i?'on':'g'}" onclick="goCloud(${i})">${lvl()>=i+1?'☁️':'🔒'} Tầng ${i+1}</button>`).join('')}</div><div class="stage"><div class="plots">`;
- c.plots.forEach((p,i)=>{const t=TIERS[p.tier];let inner;
+ c.slots.forEach((p,i)=>{const t=TIERS[p.tier],va=p.visiting_animal;let inner;
   if(!p.seed)inner=`<div class="em">➕</div><div class="lb">Gieo hạt</div>`;
-  else{const rem=p.start+p.dur-now();inner=rem>0?`<div class="em">🌱</div><div class="lb" data-end="${p.start+p.dur}"></div>`:`<div class="em bounce">${WM[p.seed].e}</div><div class="lb">Thu hoạch!</div>`}
-  h+=`<button class="plot" style="--tc:${t.c}" onclick="plotTap(${i})">${inner}<div class="hb"><i style="width:${p.harvest_count*10}%"></i></div><div class="lb">${t.n} · ${p.harvest_count}/10</div></button>`});
+  else{const rem=p.start+p.dur-now();inner=rem>0?`<div class="em">🌱</div><div class="lb" data-end="${p.start+p.dur}"></div>`:`<div class="em ${va?'':'bounce'}">${WM[p.seed].e}</div><div class="lb">${va?'👆🐾':'Thu hoạch!'}</div>`}
+  h+=`<div class="plot" style="--tc:${t.c}"><div class="arow">${va?`<button class="animal ${va.leaving?'hop':''}" onclick="animalTap(${i})">${ANI[va.crop].e}</button>`:''}</div><button class="main" onclick="plotTap(${i})">${inner}</button><div class="hb"><i style="width:${p.harvest_count*10}%"></i></div><div class="lb">${t.n} · ${p.harvest_count}/10</div></div>`});
  h+=`</div><button id="pet" style="left:${pet}%" onclick="speak('cat');toast('🐱 cat = con mèo')">🐱</button>`;
- if(bug)bug.items.forEach((b,i)=>h+=`<button class="bug ${bug.hint&&b.id===bug.target?'hint':''}" style="left:${b.x}%;top:${b.y}%" onclick="catchBug(${i})">🐛<small>${WM[b.id].e}</small></button>`);
  if(S.minigame_progress.chest.ready)h+=`<button id="chest" onclick="chest()">🎁</button>`;
  return h+`</div>${rb>1?'<div class="badge">✨ Cộng hưởng tầng mây: +10% vàng, EXP và bội thu!</div>':''}`}
 function machV(){return Object.entries(MACH).map(([k,m])=>{const s=S.machines[k],o=WM[m.out],i=WM[m.in],have=S.inventory[m.in]||0;let b;
@@ -288,13 +293,13 @@ function goCloud(i){if(lvl()<i+1)return toast('🔒 Đạt cấp '+(i+1)+' để
 function goTab(k){tab=k;render();if(k==='ord'&&S.orders[0]){const o=S.orders[0];speak(o.qty+' '+o.item)}}
 
 /* ---------- farm ---------- */
-function plotTap(i){const p=S.clouds[cloud].plots[i];
+function plotTap(i){const p=S.clouds[cloud].slots[i];if(p.visiting_animal&&!p.visiting_animal.leaving){speak(animalLine(p.seed));return toast('Chạm bạn thú để tiễn nhé 🐾')}
  if(!p.seed){const g={};unlocked().forEach(w=>(g[w.th]=g[w.th]||[]).push(w));
   const un=unlocked().map(w=>w.id);
   modal(`<h3>Chọn hạt giống 🌰</h3>${Object.keys(g).map(t=>`<p><b>${TH[t]}</b></p><div class="grid2">${g[t].sort((a,b)=>weak(b.id)-weak(a.id)).map(w=>`<button class="item ${weak(w.id)>2?'weak':''}" onclick="plant(${i},'${w.id}')"><span class="big">${w.e}</span>${S.age_group==='6-8'?w.id:''}${weak(w.id)>2?'<small>⭐ ôn lại nhé!</small>':''}</button>`).join('')}</div>`).join('')}<p><button class="g" onclick="closeM()">Đóng</button></p>`);
  }else if(p.start+p.dur>now())toast('🌱 Cây đang lớn, chờ chút nhé!');
  else quiz(p.seed,()=>harvest(i),{mg:'harvest'})}
-function plant(i,id){const p=S.clouds[cloud].plots[i];p.seed=id;p.start=now();p.dur=growDur(p);closeM();speak(id);toast(WM[id].e+' '+id+(S.settings.subtitle?' = '+WM[id].vi:''));save();render()}
+function plant(i,id){const p=S.clouds[cloud].slots[i];p.seed=id;p.start=now();p.dur=growDur(p);closeM();speak(id);toast(WM[id].e+' '+id+(S.settings.subtitle?' = '+WM[id].vi:''));save();render()}
 function quiz(id,cb,o){o=o||{};const w=WM[id],txt=S.age_group==='6-8'&&!o.skin,pool=w.th==='product'?W.filter(x=>x.th==='product'):unlocked();
  const opts=shuffle([w,...pick(pool.filter(x=>x.id!==id),2)]);
  window._q={id,cb,mg:o.mg,tries:0};setTimeout(()=>speak(id),300);
@@ -303,9 +308,9 @@ function quiz(id,cb,o){o=o||{};const w=WM[id],txt=S.age_group==='6-8'&&!o.skin,p
 function ans(id,el){const q=window._q;if(id===q.id){mark(id,true);if(q.mg)mg(q.mg,q.tries===0);closeM();q.cb()}else{mark(q.id,false);q.tries++;el.classList.add('shy');el.disabled=true;document.querySelector('[data-id="'+q.id+'"]').classList.add('hint');$('#fb').textContent='Gần đúng rồi! Nghe lại nhé 🌈';speak(q.id,1)}}
 function mg(k,ok){const m=S.minigame_progress[k];if(!m)return;m.played++;if(ok)m.correct++}
 function chest(){const c=S.minigame_progress.chest;if(!c.ready)return;const id=pick(unlocked(),1)[0].id;quiz(id,()=>{c.ready=false;c.progress=0;S.player.gold+=15;addExp(8);star(1);save();cele(id,'🎁 Rương mây mở ra! 🪙15 • ⭐8')},{mg:'chest',skin:'chest',title:'Nghe và chọn rương 🎁'})}
-function harvest(i){const p=S.clouds[cloud].plots[i],t=TIERS[p.tier],rb=resBonus(cloud),id=p.seed;
+function harvest(i){const p=S.clouds[cloud].slots[i],t=TIERS[p.tier],rb=resBonus(cloud),id=p.seed;
  const x2=Math.random()<t.d*rb,q=x2?2:1,gold=Math.round(4*t.g*rb*q),exp=Math.round(5*t.g*rb);
- S.inventory[id]=(S.inventory[id]||0)+q;S.player.gold+=gold;addExp(exp);p.seed=null;p.harvest_count++;let up='';const cp=S.minigame_progress.chest;if(++cp.progress>=4&&!cp.ready){cp.ready=true;up+='<br>🎁 Có rương mây!'}
+ S.inventory[id]=(S.inventory[id]||0)+q;S.player.gold+=gold;addExp(exp);p.seed=null;p.visiting_animal=null;p.harvest_count++;let up='';const cp=S.minigame_progress.chest;if(++cp.progress>=4&&!cp.ready){cp.ready=true;up+='<br>🎁 Có rương mây!'}
  if(p.harvest_count>=10){if(p.tier<3){p.tier++;p.harvest_count=0;star(2);up+=`<br>🎖️ Ô đất lên bậc ${TIERS[p.tier].n}!`}else p.harvest_count=10}
  save();cele(id,`${x2?'🌟 Bội thu x2! ':''}+${q} • 🪙${gold} • ⭐${exp}${up}`)}
 
@@ -331,12 +336,10 @@ function deliver(i){const o=S.orders[i];if((S.inventory[o.item]||0)<o.qty)return
  const go=()=>{S.inventory[o.item]-=o.qty;S.player.gold+=o.gold;addExp(o.exp);S.orders.splice(i,1);star(1);save();cele(o.item,`Giao xong! 🪙${o.gold} • ⭐${o.exp}`)};
  S.age_group==='6-8'?sentence(o.item,go):quiz(o.item,go,{mg:'harvest'})}
 
-/* ---------- bug ---------- */
-function spawnBug(){const t=pick(unlocked(),1)[0].id,o=pick(unlocked().filter(x=>x.id!==t),2).map(x=>x.id),xs=shuffle([6,38,70]);bug={target:t,hint:false,miss:false,t:Date.now(),last:Date.now(),items:shuffle([t,...o]).map((id,i)=>({id,x:xs[i],y:6+Math.random()*50|0}))};bugSay()}
-function bugSay(){const t=bug.target;speak(S.age_group==='6-8'?t[0]+'... '+t:t)}
-function catchBug(i){if(!bug)return;const b=bug.items[i],t=bug.target;
- if(b.id===t){const ok=!bug.miss;bug=null;mark(t,true);mg('bug',ok);S.player.gold+=5;addExp(2);save();speak(t);render();toast(`🐛 Giỏi quá! ${WM[t].e} ${t}${S.settings.subtitle?' = '+WM[t].vi:''} • 🪙5`)}
- else{mark(t,false);bug.miss=true;bug.hint=true;speak(t,1);render();toast('Gần đúng rồi, nghe lại nhé 🌈')}}
+/* ---------- visiting animals ---------- */
+function animalLine(crop){const a=ANI[crop].id;return S.age_group==='6-8'?'The '+a+' likes '+crop:a+'. '+crop}
+function visit(){const sl=S.clouds[cloud].slots;if(sl.some(p=>p.visiting_animal))return;const c=sl.map((p,i)=>i).filter(i=>sl[i].seed);if(!c.length)return;const p=sl[c[Math.random()*c.length|0]],a=ANI[p.seed];p.visiting_animal={animal:a.id,crop:p.seed,since:now()};save();speak(animalLine(p.seed));if(S.settings.subtitle)toast(`${a.e} ${a.vi} muốn ăn ${WM[p.seed].vi}`);render()}
+function animalTap(i){const p=S.clouds[cloud].slots[i],v=p.visiting_animal;if(!v||v.leaving)return;const a=ANI[v.crop];v.leaving=true;mark(a.id,true);mark(v.crop,true);mg('animal',true);S.player.gold+=3;addExp(2);speak(S.age_group==='6-8'?animalLine(v.crop):a.id);toast(`${a.e} ${a.id}${S.settings.subtitle?' = '+a.vi:''} • Yum! 🪙3`);render();setTimeout(()=>{p.visiting_animal=null;save();render()},700)}
 
 /* ---------- audio mode ---------- */
 let am=null,amL=[],amI=0;
@@ -355,15 +358,15 @@ function pPanel(){const ws_=S.learning_stats.words,ids=Object.keys(ws_),learned=
  <p><b>Dữ liệu JSON</b> (sao chép lưu vào Google Drive)</p><textarea id="js">${JSON.stringify(S,null,1).replace(/</g,'&lt;')}</textarea>
  <div class="row"><button class="g" onclick="cp()">📋 Sao chép</button><button class="g" onclick="imp()">📥 Nhập JSON</button><button style="background:#e5484d" onclick="rst()">${resetArm?'Bấm lần nữa để xóa':'🗑️ Reset'}</button></div><button onclick="resetArm=false;closeM()">Xong</button>`)}
 function cp(){const t=$('#js');t.select();try{navigator.clipboard.writeText(t.value)}catch(e){document.execCommand('copy')}toast('Đã sao chép')}
-function imp(){try{const o=JSON.parse($('#js').value);if(o.schema_version!==1||!o.player||!o.clouds||!o.inventory)throw 0;S=Object.assign(fresh(),o);save();closeM();render();toast('Đã nhập dữ liệu ✅')}catch(e){toast('JSON không hợp lệ')}}
+function imp(){try{const o=JSON.parse($('#js').value);if(o.schema_version!==1||!o.player||!o.clouds||!o.inventory)throw 0;S=Object.assign(fresh(),o);norm();save();closeM();render();toast('Đã nhập dữ liệu ✅')}catch(e){toast('JSON không hợp lệ')}}
 function rst(){if(!resetArm){resetArm=true;return pPanel()}resetArm=false;S=fresh();save();closeM();render();toast('Đã reset')}
 
 /* ---------- loop ---------- */
 setInterval(()=>{if(!document.hidden)S.learning_stats.play_seconds++;let re=false;
  document.querySelectorAll('[data-end]').forEach(el=>{const r=+el.dataset.end-now();if(r<=0)re=true;else el.textContent='⏳ '+fmt(r)});
  if($('#modal').style.display!=='flex'){
-  if(bug&&Date.now()-bug.t>40000){bug=null;re=true}else if(bug&&Date.now()-bug.last>10000){bug.last=Date.now();bugSay()}
-  if(!bug&&tab==='farm'&&Math.random()<.05){spawnBug();re=true}
+  S.clouds.forEach(c=>c.slots.forEach(p=>{const v=p.visiting_animal;if(!v||v.leaving)return;if(now()-v.since>60000){p.visiting_animal=null;re=true}else if(c.id===cloud&&tab==='farm'&&now()-(v.said||v.since)>15000){v.said=now();speak(animalLine(v.crop))}}));
+  if(tab==='farm'&&Math.random()<.06)visit();
   if(re)render()}
  if(++saveT%5===0)save()},1000);
 setInterval(()=>{pet=[8,38,68][Math.random()*3|0];const e=$('#pet');if(e)e.style.left=pet+'%'},4000);
