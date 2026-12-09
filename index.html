@@ -1126,7 +1126,7 @@ async function aiSend(t){t=(t||$("aiIn").value).trim();const m=$("aiMsg");if(!t|
 
 /* ===== Làng Nông Trại: Hàng xóm / Chợ Phiên / Cây Đại Thụ (NGHE + phụ đề tiếng Việt) ===== */
 const VK="ela_vil";
-const APPS_DEFAULT="";let APPS_URL=store.get("ela_apps_url")||APPS_DEFAULT;/* Dán URL Web App của Google Apps Script vào đây (xem hướng dẫn trong Code.gs). Để trống = chỉ lưu trên máy này. */
+const APPS_DEFAULT="https://script.google.com/macros/s/AKfycbyfBAG6ZA_XJWMWT67JKzlhYinq-QlGXC41A_IR_jSjaReLbIdymXJORIooVSyq_uiM/exec";let APPS_URL=store.get("ela_apps_url")||APPS_DEFAULT;/* Dán URL Web App của Google Apps Script vào đây (xem hướng dẫn trong Code.gs). Để trống = chỉ lưu trên máy này. */
 async function vremote(a,d){if(!APPS_URL)return null;const c=new AbortController(),t=setTimeout(()=>c.abort(),12000);try{const r=await fetch(APPS_URL,{method:"POST",signal:c.signal,headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(Object.assign({a},d||{}))});const j=await r.json();return j&&j.ok?j:null}catch(e){return null}finally{clearTimeout(t)}}
 let vOff=0,vBan=0,vAdm=null;
 async function vSync(){if(!APPS_URL)return;
