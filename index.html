@@ -1240,7 +1240,7 @@ function vNb(){const c=$("vcont"),v=vget();
     vMsg(got?"🧺 Hái trộm thành công! Bé nhận +1 🍎":"🌱 Nhà này chưa có trái nào để hái. Mai quay lại nhé!");if(got)speak("Yummy!",false);setTimeout(vNb,2400)})};
   return}
  const feed=v.feed.map(f=>`<div class="fcard" style="display:block"><small>${esc(f.f)} → ${esc(f.t)}</small><br><b>“${esc(f.en)}”</b> <button class="ghost" data-s="${esc(f.en)}" style="padding:2px 10px">🔊</button>${vsub(f.vi)}</div>`).join("")||"<p>Chưa có lời nhắn nào. Hãy tưới hộ một người bạn nhé!</p>";
- c.innerHTML=`<b>🏘️ Hàng xóm</b>${vsub("Bấm vào nhà bạn để tưới hộ hoặc hái trộm")}${vAdmBar()}`+vNbList().map(n=>`<div class="fcard" data-n="${esc(n.id)}" style="cursor:pointer"><span class="fav">${n.a}</span><div style="flex:1"><b>${esc(n.n)}</b><br><small>${n.real?(APPS_URL?(n.on?"🟢 Online":"⚪ Offline"):"👤 Người chơi"):"🤖 Bạn mẫu"} · ⭐ ${n.st}</small></div>${vAdm&&n.real?`<button class="ghost" data-del="${esc(n.id)}" style="padding:6px 10px">🗑️</button>`:""}</div>`).join("")+`<b>📰 Bảng tin</b>${vsub("Những lời nhắn tiếng Anh mọi người gửi cho nhau")}`+feed+'<div class="msg err" id="vmsg"></div>';
+ c.innerHTML=`<b>🏘️ Hàng xóm</b>${vsub("Bấm vào nhà bạn để tưới hộ hoặc hái trộm")}${vAdmBar()}`+vNbList().map(n=>`<div class="fcard" data-n="${esc(n.id)}" style="cursor:pointer"><span class="fav">${n.a}</span><div style="flex:1"><b>${esc(n.n)}</b><br><small>${n.real?(APPS_URL?(n.on?"🟢 Online":"⚪ Offline"):"👤 Người chơi"):"🤖 Bạn mẫu"} · ⭐ ${n.st}</small></div>${vAdm&&n.real?`<button class="ghost" data-lim="${esc(n.id)}" style="padding:6px 10px" title="Giới hạn thời gian">⏱️</button><button class="ghost" data-del="${esc(n.id)}" style="padding:6px 10px">🗑️</button>`:""}</div>`).join("")+`<b>📰 Bảng tin</b>${vsub("Những lời nhắn tiếng Anh mọi người gửi cho nhau")}`+feed+'<div class="msg err" id="vmsg"></div>';
  c.onclick=async e=>{const s=e.target.closest("[data-s]");if(s)return speak(s.dataset.s,false);
   if(e.target.closest("#vadm"))return vAdmForm();if(e.target.closest("#vadx")){vAdm=null;return vNb()}
   const x=e.target.closest("[data-del]");
@@ -1569,6 +1569,59 @@ function vCh(){const c=$("vcont"),pl=vNbList().filter(n=>n.real);let first=1,cms
  c.onclick=async e=>{const s=e.target.closest("[data-s]");if(s)return speak(s.dataset.s,false);
   const q=e.target.closest("[data-q]");if(q){const t=CHATQ[+q.dataset.q];return send(t[0],t[1])}
   const d=e.target.closest("[data-cd]");if(d&&vAdm){d.disabled=true;await vremote("chatDel",{u:vAdm.u,p:vAdm.p,id:d.dataset.cd});poll()}}}
+
+/* ===== Giới hạn thời gian chơi (phút mỗi ngày + khung giờ), do quản trị đặt cho từng tài khoản ===== */
+let LIM={on:false,ok:true,left:-1},limLast=Date.now(),limCk=0,limShown=0;
+const limOff={on:false,ok:true,left:-1,why:""};
+const limBadge=document.createElement("div");
+limBadge.style.cssText="position:fixed;left:10px;bottom:10px;z-index:50;padding:6px 12px;border-radius:14px;border:2px solid var(--line);background:var(--card);color:var(--text);font-size:.85rem;font-weight:700;display:none";
+document.body.appendChild(limBadge);
+const limLock=document.createElement("div");
+limLock.style.cssText="position:fixed;inset:0;z-index:9999;background:var(--bg);color:var(--text);display:none;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:20px;overflow:auto";
+limLock.innerHTML='<div style="font-size:4rem">🌙</div><h2 id="limTx" style="margin:8px 0"></h2><p id="limSb" style="margin:0 0 14px"></p><button class="ghost" id="limOut">Thoát</button><details style="margin-top:18px;max-width:320px;width:100%"><summary style="cursor:pointer;font-weight:700">🔑 Phụ huynh thêm giờ</summary><input id="limU" placeholder="Tài khoản quản trị" autocapitalize="off" autocomplete="off"><input id="limP" type="password" placeholder="Mật khẩu" autocomplete="off"><select id="limM" style="width:100%;margin:6px 0;padding:10px;border-radius:14px;border:2px solid var(--line);background:var(--bg);color:var(--text);font:inherit"><option value="15">Thêm 15 phút</option><option value="30">Thêm 30 phút</option><option value="60">Thêm 60 phút</option></select><button id="limGo" style="width:100%">Thêm giờ</button><div class="msg err" id="limMsg"></div></details>';
+document.body.appendChild(limLock);
+function limApply(r){
+ if(!r)return;LIM=r;
+ const lock=!!(cur&&r.on&&!r.ok);
+ if(lock){
+  const w=r.why==="win";
+  $("limTx").textContent=w?"Chưa đến giờ chơi":"Hôm nay con đã chơi đủ rồi";
+  $("limSb").textContent=w?"Giờ chơi của con: "+r.from+" – "+r.to:"Hẹn con ngày mai nhé!";
+  if(!limShown){limShown=1;try{stopSong()}catch(e){}try{speechSynthesis.cancel()}catch(e){}$("limMsg").textContent=""}
+  limLock.style.display="flex";limBadge.style.display="none";return}
+ limShown=0;limLock.style.display="none";
+ if(cur&&r.on){limBadge.textContent=r.left>=0?"⏱️ Còn "+r.left+" phút":(r.from&&r.to?"⏱️ Giờ chơi "+r.from+"–"+r.to:"");limBadge.style.display=limBadge.textContent?"block":"none"}
+ else limBadge.style.display="none"}
+async function limCheck(){if(!APPS_URL||!cur)return;const n=cur,r=await vremote("limGet",{n});if(r&&cur===n)limApply(r)}
+setInterval(async()=>{
+ if(!cur){if(limShown||LIM.on)limApply(limOff);limLast=Date.now();return}
+ if(!APPS_URL)return;
+ const now=Date.now(),dt=Math.min(120,Math.round((now-limLast)/1000)),n=cur;limLast=now;let r=null;
+ if(document.hidden)return;
+ if(LIM.on&&LIM.ok)r=await vremote("limTick",{n,s:dt});
+ else if(now-limCk>(LIM.on?60000:120000)){limCk=now;r=await vremote("limGet",{n})}
+ if(r&&cur===n)limApply(r)},30000);
+document.addEventListener("visibilitychange",()=>{limLast=Date.now();if(!document.hidden)limCheck()});
+const _limMenu=menu;menu=function(){_limMenu();limLast=Date.now();limCheck()};
+$("limOut").onclick=()=>{limApply(limOff);$("out").click()};
+$("limGo").onclick=async()=>{const u=$("limU").value.trim(),p=$("limP").value;if(!u||!p){$("limMsg").textContent="Nhập đủ tài khoản và mật khẩu";return}
+ $("limGo").disabled=true;const r=await vremote("limExtend",{u,p,n:cur,m:+$("limM").value});$("limGo").disabled=false;
+ if(r&&r.extended){$("limP").value="";limApply(r)}
+ else $("limMsg").textContent=r?(r.err==="locked"?"Bị khóa tạm thời do nhập sai nhiều lần":r.err==="none"?"Tài khoản này chưa có giới hạn":"Sai tài khoản hoặc mật khẩu"):"⚠️ Không kết nối được máy chủ"};
+/* --- Quản trị: nút ⏱️ trong tab Hàng xóm để đặt giới hạn cho từng bé --- */
+async function limForm(n){const c=$("vcont");
+ c.innerHTML='<button class="ghost" id="lb2">⬅ Quay lại</button><b id="lti"></b><p id="lst" style="font-size:.9rem;margin:6px 0"></p><label>⏳ Số phút tối đa mỗi ngày <small>(0 = không giới hạn)</small></label><input id="lmx" type="number" min="0" max="1440" placeholder="Ví dụ 30"><label>🕒 Khung giờ được chơi <small>(để trống = cả ngày)</small></label><div style="display:flex;gap:8px;align-items:center"><input id="lfr" type="time"><span>đến</span><input id="lto" type="time"></div><label style="display:flex;gap:8px;align-items:center;margin:8px 0"><input id="lrs" type="checkbox" style="width:auto;margin:0"> Đặt lại số phút đã dùng hôm nay</label><button id="lsv" style="width:100%">💾 Lưu</button><div class="msg err" id="vmsg"></div>';
+ $("lti").textContent="⏱️ Giới hạn thời gian của "+n;$("lb2").onclick=vNb;
+ const r=await vremote("limGet",{n});
+ if(r){$("lmx").value=r.max||"";$("lfr").value=r.from||"";$("lto").value=r.to||"";$("lst").textContent=r.on?("Hôm nay đã dùng "+r.used+" phút"+(r.left>=0?" · còn "+r.left+" phút":"")+(r.ok?"":" · đang bị khóa")):"Hiện chưa giới hạn."}
+ else $("lst").textContent="⚠️ Không đọc được giới hạn hiện tại.";
+ $("lsv").onclick=async()=>{if(!vAdm)return vMsg("Hãy đăng nhập quản trị lại");
+  const mx=Math.max(0,Math.min(1440,Math.floor(+$("lmx").value)||0)),fr=$("lfr").value,to=$("lto").value;
+  if(!!fr!==!!to)return vMsg("Hãy nhập cả giờ bắt đầu và giờ kết thúc (hoặc để trống cả hai)");
+  $("lsv").disabled=true;const s=await vremote("limSet",{u:vAdm.u,p:vAdm.p,n,max:mx,from:fr,to,reset:$("lrs").checked?1:0});$("lsv").disabled=false;
+  if(s&&s.saved){$("lrs").checked=false;$("lst").textContent=s.on?("Đã lưu. Hôm nay đã dùng "+s.used+" phút"+(s.left>=0?" · còn "+s.left+" phút":"")):"Đã lưu: không giới hạn.";vMsg("✅ Đã lưu")}
+  else vMsg(s?(s.err==="locked"?"Bị khóa tạm thời do nhập sai nhiều lần":"Phiên quản trị không hợp lệ, hãy đăng nhập lại"):"⚠️ Không kết nối được máy chủ")}}
+$("vcont").addEventListener("click",e=>{const b=e.target.closest("[data-lim]");if(!b||!vAdm)return;e.stopPropagation();limForm(b.dataset.lim)},true);
 </script>
 </body>
 </html>
