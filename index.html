@@ -1476,7 +1476,7 @@ async function ytPlaylist(id){if(!yKey())return;try{ytMsg("Đang lấy danh sác
 ytShow((j.items||[]).filter(x=>x.snippet&&x.snippet.resourceId&&x.snippet.resourceId.videoId&&!/^(Private|Deleted) video$/i.test(x.snippet.title||"")).map(x=>({id:x.snippet.resourceId.videoId,title:yDec(x.snippet.title),ch:yDec(x.snippet.videoOwnerChannelTitle||x.snippet.channelTitle),img:yThumb(x.snippet)})));
 ytMsg(YR.length?"Chọn một video trong danh sách phát.":"Danh sách phát trống hoặc ở chế độ riêng tư.")}catch(e){ytMsg("Không lấy được danh sách phát: "+e.message,1)}}
 function ytShow(arr){YR=arr.filter(x=>!(x.title+" "+x.ch).toLowerCase().split(/\W+/).some(w=>w&&BAD.test(w)));
-$("ytList").innerHTML=YR.map((x,i)=>`<button class="fcard" data-y="${i}" style="width:100%;cursor:pointer"><img src="${yEsc(x.img)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.style.visibility='hidden'" style="width:96px;height:54px;border-radius:10px;object-fit:cover;background:var(--line);flex:none"><span style="min-width:0;flex:1;text-align:left"><b style="display:block;line-height:1.25;max-height:2.5em;overflow:hidden">${yEsc(x.title)}</b><small style="opacity:.8">${yEsc(x.ch)}</small></span></button>`).join("")}
+$("ytList").innerHTML=YR.map((x,i)=>`<button class="fcard" data-y="${i}" style="width:100%;cursor:pointer;color:var(--text)"><img src="${yEsc(x.img)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.style.visibility='hidden'" style="width:96px;height:54px;border-radius:10px;object-fit:cover;background:var(--line);flex:none"><span style="min-width:0;flex:1;text-align:left"><b style="display:block;line-height:1.25;max-height:2.5em;overflow:hidden">${yEsc(x.title)}</b><small style="opacity:.8">${yEsc(x.ch)}</small></span></button>`).join("")}
 async function yJ(u,ms){const c=new AbortController(),t=setTimeout(()=>c.abort(),ms||8000);try{const r=await fetch(u,{signal:c.signal});if(!r.ok)throw new Error("HTTP "+r.status);return await r.json()}finally{clearTimeout(t)}}
 async function yInstances(){if(YINST)return YINST;let l=[];try{const j=await yJ("https://piped-instances.kavin.rocks/",6000);l=(j||[]).map(x=>x&&x.api_url).filter(u=>/^https:\/\//.test(u||""))}catch(e){}
 const base="https://pipedapi.kavin.rocks";l=[base,...l.filter(u=>u!==base)];YINST=l.slice(0,6);return YINST}
@@ -1506,6 +1506,69 @@ $("chb").onclick=()=>{try{$("chatFrame").contentWindow.speechSynthesis.cancel()}
  try{localStorage.setItem("ela_t","1");localStorage.removeItem("ela_t")}catch(e){$("stw").textContent="⚠️ Trình duyệt đang chặn lưu dữ liệu (chế độ ẩn danh hoặc khung xem trước). Hãy mở trang bằng địa chỉ web riêng và dùng nút 💾 Sao lưu."}
  const s=store.get("ela_cur");
  if(s&&users()[s]){cur=s;try{const c=JSON.parse(store.get("ela_ct")||"null");if(CLOUD.on&&c&&c.n===s)CS={n:s,uid:c.uid,rt:c.rt,tok:"",exp:0}}catch(e){}menu()}else show("auth")})();
+</script>
+<script>
+/* ===== Cộng đồng nhanh hơn + chat tự xóa khi quá 10 tin ===== */
+let vLast=0,vFirst=1,vBusy=null,vForUser="";
+/* 1) Đồng bộ: chỉ 1 yêu cầu (sync) thay vì 3 (claim + ping + state) */
+function vSync(){
+ if(!APPS_URL||!cur)return Promise.resolve();
+ if(vBusy)return vBusy;
+ if(vForUser!==cur){vForUser=cur;vFirst=1}
+ vLast=Date.now();
+ return vBusy=(async()=>{try{
+  const u=users()[cur]||{},me={n:cur,av:u.fa||"",st:u.stars||0};
+  let r=await vremote("sync",Object.assign({first:vFirst?1:0},me));
+  if(!r){r=await vremote("state");if(r){const pg=await vremote("ping",me),cl=await vremote("claim",{n:cur});if(pg&&pg.banned)r.mb=true;if(cl)r.p=cl.p}} /* máy chủ bản cũ */
+  vOff=r?0:1;if(!r)return;vFirst=0;
+  if(r.mb)vBan=1;
+  if(r.p>0){const u2=users();if(u2[cur]){u2[cur].stars+=r.p;save(u2);const e=$("stars");if(e)e.textContent=u2[cur].stars}}
+  const v=vget();v.feed=r.feed||[];v.mk=[...v.mk.filter(x=>x.bot),...(r.mk||[])];v.tree=r.tree||v.tree;v.ru=r.players||[];v.bn=r.banned||[];vset(v)
+ }finally{vBusy=null}})()}
+/* 2) Vẽ lại sau khi đồng bộ, nhưng không phá khi bé đang chơi hoặc đang gõ */
+function vSafe(){if($("vilBox").classList.contains("hide")||vBusy)return;if(!vBan&&(vtab==="ch"||vnb||document.querySelector("#vgame *")))return;vrender()}
+/* 3) Mở Cộng đồng: hiện ngay dữ liệu đã lưu trên máy, cập nhật ngầm phía sau */
+function vilInit(){vtab="nb";vnb=null;show("vilBox");vrender();if(APPS_URL)vSync().then(vSafe)}
+/* 4) Nạp sẵn dữ liệu ngay khi về menu để lúc bấm Cộng đồng đã có sẵn */
+function vWarm(){if(APPS_URL&&cur&&!vBan&&Date.now()-vLast>20000)vSync()}
+const _vMenu=menu;menu=function(){_vMenu();vWarm()};
+/* 5) Chuyển tab: hiện ngay, làm mới ngầm nếu dữ liệu đã cũ hơn 10 giây */
+$("vtabs").onclick=e=>{const b=e.target.closest("button");if(!b)return;SFX.pop();
+ if(b.dataset.t==="rf"){$("vcont").innerHTML="<p>⏳ Đang làm mới…</p>";vSync().then(vrender);return}
+ vtab=b.dataset.t;vnb=null;vrender();if(APPS_URL&&Date.now()-vLast>10000)vSync().then(vSafe)};
+setInterval(()=>{if(!document.hidden&&APPS_URL&&!$("vilBox").classList.contains("hide")&&(vtab==="nb"||vtab==="tr"))vSync().then(vSafe)},15000);
+/* 6) Chat: chỉ giữ 10 tin gần nhất mỗi cuộc trò chuyện (cả trên máy chủ lẫn khi chạy cục bộ) */
+async function vChGet(w){if(APPS_URL){const r=await vremote("chatGet",{n:cur,w});return r?r.msgs:null}
+ return(vget().chat||[]).filter(m=>w===""?!m.t:((m.f===cur&&m.t===w)||(m.f===w&&m.t===cur))).slice(-10)}
+const vCK=x=>x.t?[x.f,x.t].sort().join("|"):"*";
+async function vChSend(x,vi,id){const m={id:id||Date.now()+"-"+Math.random().toString(36).slice(2,5),f:cur,t:vcw,x,vi:vi||""};
+ if(APPS_URL){const r=await vremote("chatSend",m);return!!r&&!!r.sent}
+ const v=vget(),k=vCK(m);v.chat=[...(v.chat||[]),Object.assign({d:Date.now()},m)];
+ const ix=v.chat.map((z,i)=>vCK(z)===k?i:-1).filter(i=>i>=0);
+ if(ix.length>10){const dr=new Set(ix.slice(0,ix.length-10));v.chat=v.chat.filter((z,i)=>!dr.has(i))}
+ v.chat=v.chat.slice(-100);vset(v);return true}
+/* 7) Giao diện chat: gửi tức thì (hiện tin ngay, không chờ dịch hay máy chủ), phụ đề tiếng Việt cập nhật sau */
+function vCh(){const c=$("vcont"),pl=vNbList().filter(n=>n.real);let first=1,cms=[],sn=0;
+ c.innerHTML=`<b>💬 Trò chuyện</b>${vsub("Nhắn tin cho cả làng hoặc riêng một bạn · Chỉ giữ 10 tin gần nhất, tin cũ tự xóa")}${APPS_URL?"":'<div class="vsub">⚠️ Chưa cài Apps Script: tin nhắn chỉ lưu trên máy này.</div>'}<select id="vcs" style="width:100%;margin:8px 0"><option value="">🌐 Cả làng</option>${pl.map(n=>`<option value="${esc(n.id)}" ${n.id===vcw?"selected":""}>${APPS_URL?(n.on?"🟢 ":"⚪ "):""}${esc(n.n)}</option>`).join("")}</select><div id="vcl" style="height:280px;overflow:auto;border:2px solid var(--line);border-radius:14px;padding:8px;background:var(--bg)"></div><div class="tiles" style="margin-top:8px;justify-content:flex-start">${CHATQ.map((q,i)=>`<button class="sec" data-q="${i}" style="font-size:.85rem;padding:6px 10px">${esc(q[0])}</button>`).join("")}</div><div style="display:flex;gap:6px;margin-top:6px"><input id="vci" maxlength="200" placeholder="Viết tin nhắn…" style="margin:0"><button id="vcg">Gửi</button></div><div class="msg err" id="vmsg"></div>`;
+ const draw=ms=>{cms=ms;const L=$("vcl");if(!L)return;const bot=L.scrollTop+L.clientHeight>=L.scrollHeight-30;
+  L.innerHTML=ms.length?ms.map(m=>{const me=m.f===cur;return `<div style="text-align:${me?"right":"left"};margin:6px 0"><small>${esc(m.f)}${m.t?" → "+esc(m.t):""}</small><br><div style="display:inline-block;max-width:85%;text-align:left;padding:6px 10px;border-radius:14px;border:2px solid var(--line);background:${me?"var(--card)":"transparent"}"><b>${esc(m.x)}</b>${m.vi?vsub(m.vi):""}${/^[\x00-\x7F]+$/.test(m.x)?` <button class="ghost" data-s="${esc(m.x)}" style="padding:0 8px">🔊</button>`:""}${vAdm?` <button class="ghost" data-cd="${esc(m.id)}" style="padding:0 8px">🗑️</button>`:""}</div></div>`}).join(""):"<small>Chưa có tin nhắn. Hãy nói “Hello!” nhé 👋</small>";
+  if(bot||first){L.scrollTop=L.scrollHeight;first=0}};
+ const poll=async()=>{const ms=await vChGet(vcw);if(ms&&$("vcl")&&!sn)draw(ms)};
+ poll();CT=setInterval(()=>{if(!$("vcl")){clrT();return}poll()},5000);
+ $("vcs").onchange=e=>{vcw=e.target.value;first=1;poll()};
+ const send=async(x,vi)=>{x=x.trim();if(!x)return;
+  const id=Date.now()+"-"+Math.random().toString(36).slice(2,5),en=/^[\x00-\x7F]+$/.test(x)&&x.length<120;
+  if(vi==null)vi=LV[x.toLowerCase()]||VC[x.toLowerCase()]||"";
+  $("vci").value="";vMsg("");first=1;sn++;
+  draw([...cms.slice(-9),{id,f:cur,t:vcw,x,vi,d:Date.now()}]);
+  const ok=await vChSend(x,vi,id);sn--;
+  if(!ok){$("vci").value=x;vMsg("⚠️ Gửi chưa được, thử lại nhé!");return poll()}
+  poll();
+  if(!vi&&en)toVi(x).then(t=>{if(!t)return;vremote("chatVi",{id,f:cur,vi:t});if(!APPS_URL){const v=vget(),m=(v.chat||[]).find(z=>z.id===id);if(m){m.vi=t;vset(v)}}setTimeout(poll,700)}).catch(()=>{})};
+ $("vcg").onclick=()=>send($("vci").value);$("vci").onkeydown=e=>{if(e.key==="Enter")send($("vci").value)};
+ c.onclick=async e=>{const s=e.target.closest("[data-s]");if(s)return speak(s.dataset.s,false);
+  const q=e.target.closest("[data-q]");if(q){const t=CHATQ[+q.dataset.q];return send(t[0],t[1])}
+  const d=e.target.closest("[data-cd]");if(d&&vAdm){d.disabled=true;await vremote("chatDel",{u:vAdm.u,p:vAdm.p,id:d.dataset.cd});poll()}}}
 </script>
 </body>
 </html>
