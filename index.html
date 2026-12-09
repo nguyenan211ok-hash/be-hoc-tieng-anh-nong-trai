@@ -1126,7 +1126,7 @@ async function aiSend(t){t=(t||$("aiIn").value).trim();const m=$("aiMsg");if(!t|
 
 /* ===== Làng Nông Trại: Hàng xóm / Chợ Phiên / Cây Đại Thụ (NGHE + phụ đề tiếng Việt) ===== */
 const VK="ela_vil";
-const APPS_URL="";/* Dán URL Web App của Google Apps Script vào đây (xem hướng dẫn trong Code.gs). Để trống = chỉ lưu trên máy này. */
+const APPS_DEFAULT="";let APPS_URL=store.get("ela_apps_url")||APPS_DEFAULT;/* Dán URL Web App của Google Apps Script vào đây (xem hướng dẫn trong Code.gs). Để trống = chỉ lưu trên máy này. */
 async function vremote(a,d){if(!APPS_URL)return null;const c=new AbortController(),t=setTimeout(()=>c.abort(),12000);try{const r=await fetch(APPS_URL,{method:"POST",signal:c.signal,headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(Object.assign({a},d||{}))});const j=await r.json();return j&&j.ok?j:null}catch(e){return null}finally{clearTimeout(t)}}
 let vOff=0,vBan=0,vAdm=null;
 async function vSync(){if(!APPS_URL)return;
@@ -1174,7 +1174,7 @@ function lq(box,o,done){clrT();const opts=vshuf(o.opts);
  if(o.sec){let t=o.sec;VT=setInterval(()=>{t--;const a=box.querySelector("#lqt");if(!a){clrT();return}a.textContent="⏱️ "+t+"s";box.querySelector("#lqpg").value=t;if(t<=0)end(false,"time")},1000)}}
 let vtab="nb",vnb=null;
 async function vilInit(){vtab="nb";vnb=null;show("vilBox");if(APPS_URL){$("vtabs").innerHTML="";$("vcont").innerHTML="<p>⏳ Đang kết nối cộng đồng…</p>";await vSync()}vrender()}
-function vrender(){clrT();if(vBan){$("vtabs").innerHTML="";$("vcont").innerHTML='<p class="err"><b>🚫 Tài khoản này đã bị quản trị viên xóa khỏi Cộng đồng.</b></p>';return}$("vtabs").innerHTML=[["nb","🏘️ Hàng xóm"],["mk","🧺 Chợ Phiên"],["tr","🌳 Cây Đại Thụ"],["ch","💬 Trò chuyện"]].map(([t,n])=>`<button class="${t===vtab?"":"ghost"}" data-t="${t}" style="padding:8px 12px;font-size:1rem">${n}</button>`).join("")+(APPS_URL?`<button class="ghost" data-t="rf" style="padding:8px 12px;font-size:1rem" title="Làm mới">🔄</button>`:"");({nb:vNb,mk:vMk,tr:vTr,ch:vCh})[vtab]();if(APPS_URL&&vOff)$("vcont").insertAdjacentHTML("afterbegin",'<div class="msg err">⚠️ Chưa kết nối được máy chủ – đang xem dữ liệu đã lưu trên máy. Bấm 🔄 để thử lại.</div>')}
+function vrender(){clrT();if(vBan){$("vtabs").innerHTML="";$("vcont").innerHTML='<p class="err"><b>🚫 Tài khoản này đã bị quản trị viên xóa khỏi Cộng đồng.</b></p>';return}$("vtabs").innerHTML=[["nb","🏘️ Hàng xóm"],["mk","🧺 Chợ Phiên"],["tr","🌳 Cây Đại Thụ"],["ch","💬 Trò chuyện"]].map(([t,n])=>`<button class="${t===vtab?"":"ghost"}" data-t="${t}" style="padding:8px 12px;font-size:1rem">${n}</button>`).join("")+(APPS_URL?`<button class="ghost" data-t="rf" style="padding:8px 12px;font-size:1rem" title="Làm mới">🔄</button>`:"");({nb:vNb,mk:vMk,tr:vTr,ch:vCh})[vtab]();if(!APPS_URL&&vtab!=="ch"){$("vcont").insertAdjacentHTML("afterbegin",vUrlCard());vUrlBind()}if(APPS_URL&&vOff)$("vcont").insertAdjacentHTML("afterbegin",'<div class="msg err">⚠️ Chưa kết nối được máy chủ – đang xem dữ liệu đã lưu trên máy. Bấm 🔄 để thử lại.</div>')}
 $("vtabs").onclick=e=>{const b=e.target.closest("button");if(!b)return;SFX.pop();if(b.dataset.t==="rf"){$("vcont").innerHTML="<p>⏳ Đang làm mới…</p>";vSync().then(vrender);return}vtab=b.dataset.t;vnb=null;vrender()};
 $("vilBk").onclick=()=>{clrT();vAdm=null;try{speechSynthesis.cancel()}catch(e){}menu()};
 const vMsg=t=>{const m=$("vmsg");if(m)m.textContent=t};
@@ -1184,8 +1184,10 @@ function vPing(){if(!APPS_URL||!cur||vBan)return;const u=users()[cur];if(!u)retu
 setInterval(()=>{if(!document.hidden)vPing()},30000);
 addEventListener("pagehide",()=>{try{if(APPS_URL&&cur)navigator.sendBeacon(APPS_URL,JSON.stringify({a:"off",n:cur}))}catch(e){}});
 const vAdmBar=()=>vAdm?`<div class="fcard" style="display:block"><small>🛡️ Quản trị viên: ${esc(vAdm.u)}</small> <button class="ghost" id="vadx" style="padding:4px 10px">Thoát quản trị</button></div>`:`<div style="text-align:right"><button class="ghost" id="vadm" style="padding:4px 10px;font-size:.9rem">🔑 Quản trị</button></div>`;
+const vUrlCard=()=>'<div class="fcard" style="display:block"><b>⚙️ Kết nối máy chủ (Apps Script)</b><div class="vsub">🇻🇳 Dán URL ứng dụng web dạng https://script.google.com/macros/s/…/exec</div><input id="vurl" placeholder="https://script.google.com/macros/s/…/exec" style="width:100%"><button id="vurls" style="width:100%">Lưu &amp; kết nối</button><div class="msg err" id="vumsg"></div></div>';
+function vUrlBind(){const b=$("vurls");if(!b)return;b.onclick=()=>{const u=$("vurl").value.trim();if(!/^https:\/\/script\.google\.com\/[^\s]+\/exec$/.test(u)&&!/^https:\/\/script\.google\.com\/macros\/s\/[^\s]+$/.test(u)){$("vumsg").textContent="URL chưa đúng. Hãy sao chép đúng URL “Ứng dụng web” sau khi Triển khai.";return}store.set("ela_apps_url",u);APPS_URL=u;vOff=0;vBan=0;vilInit()}}
 function vAdmForm(){const c=$("vcont");
- if(!APPS_URL){c.innerHTML='<button class="ghost" id="vb2">⬅ Quay lại</button><p>⚙️ Cần cài Apps Script (điền APPS_URL) để dùng quyền quản trị.</p>';$("vb2").onclick=vNb;return}
+ if(!APPS_URL){c.innerHTML='<button class="ghost" id="vb2">⬅ Quay lại</button>'+vUrlCard();$("vb2").onclick=vNb;vUrlBind();return}
  c.innerHTML='<button class="ghost" id="vb2">⬅ Quay lại</button><b>🔑 Đăng nhập quản trị viên</b><input id="vau" placeholder="Tài khoản quản trị" autocomplete="username"><input id="vap" type="password" placeholder="Mật khẩu" autocomplete="current-password"><button id="vaok" style="width:100%">Đăng nhập</button><div class="msg err" id="vmsg"></div>';
  $("vb2").onclick=vNb;
  $("vaok").onclick=async()=>{const u=$("vau").value.trim(),p=$("vap").value;if(!u||!p)return vMsg("Nhập đủ tài khoản và mật khẩu");$("vaok").disabled=true;const r=await vremote("adminLogin",{u,p});$("vaok").disabled=false;
