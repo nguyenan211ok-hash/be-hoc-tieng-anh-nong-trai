@@ -119,6 +119,13 @@ h1{overflow-wrap:anywhere;word-break:keep-all}
  progress{width:48%}
  #chatFrame{height:calc(100dvh - 84px)!important;min-height:420px!important}
 }
+
+.vsub{font-size:.85rem;opacity:.8;font-weight:600;line-height:1.3}
+.vopt{display:block;width:100%;margin:6px 0;text-align:left;font-size:1rem}
+.vopt:disabled{opacity:1}
+.vok{background:var(--ok)!important;color:#fff!important;border-color:var(--ok)!important}
+.vbad{background:var(--bad)!important;color:#fff!important;border-color:var(--bad)!important}
+#vilBox select{max-width:100%}
 </style>
 </head>
 <body>
@@ -267,7 +274,7 @@ h1{overflow-wrap:anywhere;word-break:keep-all}
  <div class="msg err" id="tfMsg"></div><button id="tfGo">Xác nhận</button> <button class="ghost" id="tfCancel">Hủy</button></div></div>
 <div id="famBox" class="hide"><div class="top"><button class="ghost" id="famBk">⬅ Quay lại</button><b>🔐 Bảo mật tài khoản</b></div>
  <div class="card" id="famc" style="text-align:left"></div></div>
-<div id="commBox" class="hide"><div class="top"><button class="ghost" id="commBk">⬅ Quay lại</button><b>🎧 Cộng đồng – Nghe &amp; phụ đề</b></div><iframe id="commFrame" title="Cộng đồng" allow="autoplay" style="width:100%;height:78vh;border:0;border-radius:16px;background:#fffbeb"></iframe></div>
+<div id="vilBox" class="hide"><div class="top"><button class="ghost" id="vilBk">⬅ Quay lại</button><b>🏘️ Cộng đồng</b></div><div class="pets" id="vtabs" style="margin:10px 0"></div><div class="card" id="vcont" style="text-align:left"></div></div>
 <div id="aiBox" class="hide"><div class="top"><button class="ghost" id="aiBk">⬅ Quay lại</button><b>🤖 Bạn Buddy</b></div>
  <div class="card"><div id="aiLog" style="max-height:48vh;overflow:auto;text-align:left;display:flex;flex-direction:column;gap:8px"></div>
   <div class="pets" id="aiChips" style="margin:8px 0"></div>
@@ -331,7 +338,7 @@ const DATA={
  "Con số":["1️⃣,One,Số 1","2️⃣,Two,Số 2","3️⃣,Three,Số 3","4️⃣,Four,Số 4","5️⃣,Five,Số 5","6️⃣,Six,Số 6","7️⃣,Seven,Số 7","8️⃣,Eight,Số 8","9️⃣,Nine,Số 9","🔟,Ten,Số 10"],
  "Trái cây":["🍎,Apple,Quả táo","🍌,Banana,Quả chuối","🍇,Grapes,Nho","🍊,Orange,Quả cam","🍓,Strawberry,Dâu tây","🍉,Watermelon,Dưa hấu","🍍,Pineapple,Quả dứa","🥭,Mango,Xoài"]
 };
-const ICON={"Con vật":"🐶","Màu sắc":"🎨","Con số":"🔢","Trái cây":"🍎","Tuổi con vật":"🎂","Thú ăn gì":"🐵","Tô màu":"🖍️","Pha màu":"🧪","Nuôi thú":"🐾","Nông trại":"🚜","Khám phá từ":"🔍","Bạn bè":"👫","Chat bạn bè":"💬","Cộng đồng":"🌐"};
+const ICON={"Con vật":"🐶","Màu sắc":"🎨","Con số":"🔢","Trái cây":"🍎","Tuổi con vật":"🎂","Thú ăn gì":"🐵","Tô màu":"🖍️","Pha màu":"🧪","Nuôi thú":"🐾","Nông trại":"🚜","Khám phá từ":"🔍","Bạn bè":"👫","Chat bạn bè":"💬","Cộng đồng":"🏘️"};
 Object.assign(DATA,{
  "Tuổi con vật":["🐶,Twelve,Con chó sống khoảng mấy tuổi?,Chó sống khoảng 12 tuổi","🐱,Fifteen,Con mèo sống khoảng mấy tuổi?,Mèo sống khoảng 15 tuổi","🐰,Eight,Con thỏ sống khoảng mấy tuổi?,Thỏ sống khoảng 8 tuổi","🐹,Two,Chuột hamster sống khoảng mấy tuổi?,Hamster sống khoảng 2 tuổi","🐴,Thirty,Con ngựa sống khoảng mấy tuổi?,Ngựa sống khoảng 30 tuổi","🐘,Seventy,Con voi sống khoảng mấy tuổi?,Voi sống khoảng 70 tuổi","🐢,One hundred,Con rùa sống khoảng mấy tuổi?,Rùa có thể sống tới 100 tuổi","🦜,Fifty,Con vẹt lớn sống khoảng mấy tuổi?,Vẹt lớn sống khoảng 50 tuổi"],
  "Thú ăn gì":["🐵,Banana,Con khỉ thích ăn trái gì?,Khỉ thích ăn chuối","🐴,Apple,Con ngựa thích ăn trái gì?,Ngựa thích ăn táo","🐦,Cherry,Chú chim thích ăn trái gì?,Chim thích ăn cherry","🐻,Blueberry,Con gấu thích ăn trái gì?,Gấu thích ăn việt quất","🐘,Watermelon,Con voi thích ăn trái gì?,Voi thích ăn dưa hấu","🐢,Strawberry,Con rùa thích ăn trái gì?,Rùa thích ăn dâu tây","🦊,Grapes,Con cáo thích ăn trái gì?,Cáo thích ăn nho","🐹,Pear,Chuột hamster thích ăn trái gì?,Hamster thích ăn lê"]
@@ -432,7 +439,7 @@ $("rsf").onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const j=J
  for(const n in inc){if(n==="__proto__"||n==="constructor"||!/^.{2,40}$/.test(n)||typeof inc[n]!=="object"||!inc[n]||!inc[n].h)continue;if(!us[n]||(inc[n]._ts||0)>(us[n]._ts||0)){us[n]=inc[n];k++}}
  save(us);$("authMsg").textContent="";$("stw").textContent="✅ Đã khôi phục "+k+" tài khoản. Hãy đăng nhập nhé!"}catch(x){$("stw").textContent="File sao lưu không đọc được."}e.target.value=""};
 let cur=null,reg=false;
-function show(id){document.querySelector(".app").style.maxWidth=(id==="chatBox"||id==="commBox")?"1100px":"";["auth","menu","commBox","game","end","colorBox","mixBox","petBox","farmBox","cardBox","modeBox","dictBox","friendBox","visitBox","tfBox","famBox","aiBox","chatBox","musicBox"].forEach(x=>$(x).classList.toggle("hide",x!==id))}
+function show(id){document.querySelector(".app").style.maxWidth=(id==="chatBox")?"1100px":"";["auth","menu","vilBox","game","end","colorBox","mixBox","petBox","farmBox","cardBox","modeBox","dictBox","friendBox","visitBox","tfBox","famBox","aiBox","chatBox","musicBox"].forEach(x=>$(x).classList.toggle("hide",x!==id))}
 $("switch").onclick=()=>{reg=!reg;$("authTitle").textContent=$("authBtn").textContent=reg?"Đăng ký":"Đăng nhập";$("switch").textContent=reg?"Đã có tài khoản? Đăng nhập":"Chưa có tài khoản? Đăng ký";$("authMsg").textContent=""};
 $("authBtn").onclick=async()=>{
  const n=$("u").value.trim().toLowerCase(),p=$("p").value,m=$("authMsg");let us=users();
@@ -483,7 +490,7 @@ $("spk").onclick=()=>speak(ans);
 $("back").onclick=()=>{qs=null;menu()};
 $("again").onclick=()=>start(cat);
 $("home").onclick=menu;
-function go(k){if(k==="Tô màu")colorInit();else if(k==="Pha màu")mixInit();else if(k==="Nuôi thú")petInit();else if(k==="Nông trại")farmInit();else if(k==="Khám phá từ")dictInit();else if(k==="Music")musicInit();else if(k==="Bạn bè")friendInit();else if(k==="Chat bạn bè")chatInit();else if(k==="Bảo mật tài khoản")famInit();else if(k==="Trợ lý AI")aiInit();else if(k==="Cộng đồng")commInit();else if(VOC.includes(k))modeInit(k);else{mode="see";start(k)}}
+function go(k){if(k==="Tô màu")colorInit();else if(k==="Pha màu")mixInit();else if(k==="Nuôi thú")petInit();else if(k==="Nông trại")farmInit();else if(k==="Khám phá từ")dictInit();else if(k==="Music")musicInit();else if(k==="Bạn bè")friendInit();else if(k==="Chat bạn bè")chatInit();else if(k==="Bảo mật tài khoản")famInit();else if(k==="Trợ lý AI")aiInit();else if(k==="Cộng đồng")vilInit();else if(VOC.includes(k))modeInit(k);else{mode="see";start(k)}}
 const E="fill='#333'";
 const PETS={
 "🐟 Cá":'<path class="p" d="M20 80Q60 20 130 50Q160 65 160 80Q160 95 130 110Q60 140 20 80Z"/><path class="p" d="M150 80L190 50L190 110Z"/><path class="p" d="M70 40Q90 15 110 45Z"/><circle cx="55" cy="72" r="6" fill="#333"/>',
@@ -1116,11 +1123,110 @@ async function aiSend(t){t=(t||$("aiIn").value).trim();const m=$("aiMsg");if(!t|
  try{let r,tr=0;for(;;){try{r=await aiAsk();break}catch(e){const c=String(e.message);if(tr<2&&/^(400|429|5\d\d)|Failed to fetch|NetworkError|Load failed|timeout/i.test(c)){tr++;if(tr===1&&/^400/.test(c))AIH=AIH.slice(-1);await new Promise(z=>setTimeout(z,900*tr))}else throw e}}w.remove();u.aid.n++;save(us);AIH.push({role:"model",parts:[{text:r.en}]});aiAdd(0,r.en,r.vi);speak(r.en,r.vi)}
  catch(e){w.remove();AIH.pop();const c=String(e.message);m.textContent=/bad_key|^502:(400|403)|^40[13]|API key/i.test(c)?"🔑 Khóa AI chưa đúng hoặc chưa được phép. Nhờ bố mẹ kiểm tra lại nhé!":/quota|^429|^502:429/.test(c)?"⏳ Buddy đang bận, thử lại sau ít phút nhé!":/region/.test(c)?"🌏 Buddy đang bảo trì khu vực máy chủ, nhờ bố mẹ kiểm tra nhé!":c==="blocked"?"Buddy không trả lời được câu này. Hỏi câu khác nhé! 🌈":(navigator.onLine===false||/Failed to fetch|NetworkError|Load failed|timeout/i.test(c)?"📶 Không kết nối được với Buddy. Kiểm tra mạng nhé!":"🛠 Buddy đang được bảo trì, thử lại sau ít phút nhé!")+" (mã: "+c.slice(0,40)+")"}
  AIB=0}
-/* ===== Cộng đồng (nhúng community.html) ===== */
-const COMM_HTML="<!DOCTYPE html><html lang=\"vi\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\"><title>Nghe tiếng Anh<\/title>\n<style>\n*{box-sizing:border-box}body{margin:0;padding:10px;background:#fffbeb;color:#44403c;font-family:\"Comic Sans MS\",\"Baloo 2\",\"Segoe UI\",system-ui,sans-serif}\nbutton,select{font:inherit;cursor:pointer}\n#chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px}\n.chip{flex:none;padding:8px 14px;border-radius:999px;border:2px solid #fde68a;background:#fff;font-weight:700}\n.chip.on{background:#f97316;border-color:#f97316;color:#fff}\n#stage{margin:10px 0;padding:18px 14px;background:#fff;border:3px solid #fde68a;border-radius:20px;text-align:center;min-height:170px;display:flex;flex-direction:column;justify-content:center;gap:10px}\n#pos{font-size:.8rem;color:#a8a29e}\n#en{font-size:1.7rem;font-weight:800;line-height:1.3;color:#1c1917}\n#vi{font-size:1.1rem;color:#0369a1;background:#e0f2fe;border-radius:12px;padding:8px 12px;display:inline-block;margin:0 auto}\n#vi.off{visibility:hidden}\n#ctl{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;align-items:center;margin-bottom:10px}\n.btn{width:48px;height:48px;border-radius:50%;border:0;background:#4a90e2;color:#fff;font-size:1.3rem}\n.btn.big{width:60px;height:60px;background:#f97316;font-size:1.6rem}\nlabel{font-size:.9rem;display:flex;gap:4px;align-items:center}\nselect{padding:6px 8px;border-radius:10px;border:2px solid #fde68a;background:#fff}\n#list{display:flex;flex-direction:column;gap:8px}\n.row{display:flex;gap:10px;align-items:center;text-align:left;width:100%;padding:10px 12px;border-radius:14px;border:2px solid #fde68a;background:#fff}\n.row.on{border-color:#f97316;background:#fff7ed}\n.row b{display:block;font-size:1.02rem}.row small{display:block;color:#0369a1;font-size:.9rem;margin-top:2px}\n#warn{background:#fee2e2;border-radius:12px;padding:8px;margin-bottom:8px;font-size:.9rem}\n<\/style><\/head><body>\n<div id=\"warn\" hidden>Thiết bị này chưa hỗ trợ giọng đọc. Hãy thử trình duyệt Chrome hoặc Safari.<\/div>\n<div id=\"chips\"><\/div>\n<div id=\"stage\"><div id=\"pos\"><\/div><div id=\"en\"><\/div><div><span id=\"vi\"><\/span><\/div><\/div>\n<div id=\"ctl\"><button class=\"btn\" id=\"prev\" aria-label=\"Câu trước\">⏮<\/button><button class=\"btn big\" id=\"play\" aria-label=\"Nghe\">▶<\/button><button class=\"btn\" id=\"next\" aria-label=\"Câu sau\">⏭<\/button>\n<select id=\"spd\" aria-label=\"Tốc độ\"><option value=\"0.7\">🐢 Chậm<\/option><option value=\"0.85\" selected>🙂 Vừa<\/option><option value=\"1\">🐇 Nhanh<\/option><\/select>\n<label><input type=\"checkbox\" id=\"sub\" checked>Phụ đề<\/label><label><input type=\"checkbox\" id=\"rep\">Lặp lại<\/label><\/div>\n<div id=\"list\"><\/div>\n<script>\nconst D=[\n{t:\"👋 Chào hỏi\",l:[[\"Hello! How are you?\",\"Xin chào! Bạn khỏe không?\"],[\"I am fine, thank you.\",\"Mình khỏe, cảm ơn bạn.\"],[\"What is your name?\",\"Bạn tên là gì?\"],[\"My name is Mai.\",\"Mình tên là Mai.\"],[\"Nice to meet you.\",\"Rất vui được gặp bạn.\"],[\"See you tomorrow!\",\"Hẹn gặp lại ngày mai nhé!\"]]},\n{t:\"🐄 Nông trại\",l:[[\"The cow says moo.\",\"Con bò kêu \\\"ò ò\\\".\"],[\"The duck swims in the pond.\",\"Con vịt bơi trong ao.\"],[\"The chicken lays an egg.\",\"Con gà mái đẻ một quả trứng.\"],[\"I feed the pigs every morning.\",\"Mỗi sáng mình cho heo ăn.\"],[\"The sheep is soft and white.\",\"Con cừu mềm và trắng.\"],[\"The horse runs very fast.\",\"Con ngựa chạy rất nhanh.\"]]},\n{t:\"🍎 Trái cây\",l:[[\"I like apples.\",\"Mình thích táo.\"],[\"The banana is yellow.\",\"Quả chuối màu vàng.\"],[\"Do you want a strawberry?\",\"Bạn có muốn một quả dâu tây không?\"],[\"The watermelon is big and sweet.\",\"Quả dưa hấu to và ngọt.\"],[\"Please give me an orange.\",\"Làm ơn cho mình một quả cam.\"],[\"Fruit is good for you.\",\"Trái cây tốt cho sức khỏe của bạn.\"]]},\n{t:\"👨‍👩‍👧 Gia đình\",l:[[\"This is my mom.\",\"Đây là mẹ của mình.\"],[\"This is my dad.\",\"Đây là bố của mình.\"],[\"I have a little sister.\",\"Mình có một em gái nhỏ.\"],[\"My grandma cooks dinner.\",\"Bà của mình nấu bữa tối.\"],[\"We eat together.\",\"Cả nhà cùng ăn với nhau.\"],[\"I love my family.\",\"Mình yêu gia đình của mình.\"]]},\n{t:\"🌈 Màu sắc & số\",l:[[\"The sky is blue.\",\"Bầu trời màu xanh dương.\"],[\"The grass is green.\",\"Cỏ màu xanh lá.\"],[\"I see three red birds.\",\"Mình thấy ba chú chim đỏ.\"],[\"Count with me: one, two, three, four, five.\",\"Đếm cùng mình nhé: một, hai, ba, bốn, năm.\"],[\"I have ten yellow flowers.\",\"Mình có mười bông hoa vàng.\"],[\"A rainbow has seven colors.\",\"Cầu vồng có bảy màu.\"]]}\n];\nconst $=id=>document.getElementById(id);\nlet ti=0,li=0,playing=false,tok=0,rate=.85,voice=null;\nconst TTS='speechSynthesis' in window&&typeof SpeechSynthesisUtterance!=='undefined';\nfunction pickVoice(){const v=speechSynthesis.getVoices();voice=v.find(x=>/^en[-_]US/i.test(x.lang)&&/samantha|google|zira|aria|female/i.test(x.name))||v.find(x=>/^en[-_]US/i.test(x.lang))||v.find(x=>/^en/i.test(x.lang))||null}\nif(TTS){pickVoice();speechSynthesis.onvoiceschanged=pickVoice}else $('warn').hidden=false;\nconst L=()=>D[ti].l;\nfunction ui(){$('play').textContent=playing?'⏸':'▶'}\nfunction show(){const q=L()[li];$('en').textContent=q[0];$('vi').textContent=q[1];$('pos').textContent=(li+1)+' / '+L().length;\n [...$('list').children].forEach((r,i)=>r.classList.toggle('on',i===li));const r=$('list').children[li];if(r&&r.scrollIntoView)r.scrollIntoView({block:'nearest'})}\nfunction render(){$('chips').innerHTML='';D.forEach((d,k)=>{const b=document.createElement('button');b.className='chip'+(k===ti?' on':'');b.textContent=d.t;b.onclick=()=>{stop();ti=k;li=0;render()};$('chips').append(b)});\n $('list').innerHTML='';L().forEach((q,i)=>{const b=document.createElement('button');b.className='row';b.innerHTML='<span>🔊<\/span><span><b><\/b><small><\/small><\/span>';b.querySelector('b').textContent=q[0];b.querySelector('small').textContent=q[1];b.querySelector('small').style.display=$('sub').checked?'':'none';b.onclick=()=>{playing=false;say(i)};$('list').append(b)});\n show();ui()}\nfunction stop(){tok++;playing=false;if(TTS)try{speechSynthesis.cancel()}catch(e){}ui()}\nfunction say(i){li=i;show();if(!TTS){playing=false;ui();return}tok++;const my=tok;try{speechSynthesis.cancel()}catch(e){}\n const u=new SpeechSynthesisUtterance(L()[i][0]);u.lang='en-US';u.rate=rate;u.pitch=1.1;if(voice)u.voice=voice;\n u.onend=()=>{if(my!==tok||!playing)return;setTimeout(()=>{if(my!==tok||!playing)return;if(li<L().length-1)say(li+1);else if($('rep').checked)say(0);else{playing=false;li=0;show();ui()}},900)};\n u.onerror=()=>{if(my===tok){playing=false;ui()}};\n ui();speechSynthesis.speak(u)}\n$('play').onclick=()=>{if(playing)stop();else{playing=true;say(li)}};\n$('prev').onclick=()=>{const n=Math.max(0,li-1);playing?say(n):(li=n,show())};\n$('next').onclick=()=>{const n=Math.min(L().length-1,li+1);playing?say(n):(li=n,show())};\n$('spd').onchange=e=>{rate=+e.target.value};\n$('sub').onchange=()=>{$('vi').classList.toggle('off',!$('sub').checked);[...$('list').querySelectorAll('small')].forEach(s=>s.style.display=$('sub').checked?'':'none')};\nrender();\n<\/script><\/body><\/html>\n";
-let COMM_FOR=0;
-function commInit(){const f=$("commFrame");if(!COMM_FOR){COMM_FOR=1;f.srcdoc=COMM_HTML}show("commBox")}
-$("commBk").onclick=()=>{try{speechSynthesis.cancel()}catch(e){}menu()};
+
+/* ===== Làng Nông Trại: Hàng xóm / Chợ Phiên / Cây Đại Thụ (NGHE + phụ đề tiếng Việt) ===== */
+const VK="ela_vil";
+const vget=()=>{try{const o=JSON.parse(store.get(VK)||"{}");o.feed=o.feed||[];o.mk=o.mk||[];o.tree=o.tree||{pts:0,n:0,story:[]};o.tree.story=o.tree.story||[];o.tree.n=o.tree.n||0;o.cd=o.cd||{};return o}catch(e){return{feed:[],mk:[],tree:{pts:0,n:0,story:[]},cd:{}}}};
+const vset=o=>store.set(VK,JSON.stringify(o));
+const vpick=a=>a[Math.floor(Math.random()*a.length)],vshuf=a=>[...a].sort(()=>Math.random()-.5);
+const vsub=v=>`<div class="vsub">🇻🇳 ${esc(v)}</div>`;
+const FRU=()=>DATA["Trái cây"].map(s=>s.split(","));
+const WATER=[["You can do it! Keep growing!","Bạn làm được! Cứ lớn lên nhé!"],["Your farm looks great today!","Nông trại của bạn hôm nay đẹp quá!"],["Have a wonderful day, my friend!","Chúc bạn một ngày tuyệt vời, bạn nhé!"],["Good luck with your plants!","Chúc may mắn với cây của bạn!"],["Keep up the good work!","Cố gắng phát huy nhé!"],["I hope you have a sweet harvest!","Mong bạn có vụ mùa ngọt ngào!"]];
+const REFLEX=[
+["How are you today?","Hôm nay bạn thế nào?",["I'm fine, thank you.","Mình khỏe, cảm ơn bạn."],[["I am ten years old.","Mình mười tuổi."],["It is on the table.","Nó ở trên bàn."]]],
+["What is your name?","Bạn tên là gì?",["My name is Lan.","Tên mình là Lan."],[["I like apples.","Mình thích táo."],["Yes, it is.","Vâng, đúng vậy."]]],
+["Do you like apples?","Bạn có thích táo không?",["Yes, I do.","Có, mình thích."],[["My name is Bo.","Tên mình là Bo."],["It is red.","Nó màu đỏ."]]],
+["How old are you?","Bạn bao nhiêu tuổi?",["I am nine years old.","Mình chín tuổi."],[["I'm fine, thank you.","Mình khỏe, cảm ơn bạn."],["At the farm.","Ở nông trại."]]],
+["Where do you live?","Bạn sống ở đâu?",["I live on a farm.","Mình sống ở nông trại."],[["Yes, I do.","Có, mình có."],["It is blue.","Nó màu xanh."]]],
+["Can I have some water, please?","Cho mình xin ít nước được không?",["Sure, here you are.","Được chứ, của bạn đây."],[["I am ten years old.","Mình mười tuổi."],["I like cows.","Mình thích bò."]]],
+["What color is the apple?","Quả táo màu gì?",["It is red.","Nó màu đỏ."],[["I live on a farm.","Mình sống ở nông trại."],["Yes, I can.","Vâng, mình làm được."]]]];
+const MKG=[
+["Hello! Can I help you?","Xin chào! Tôi giúp gì được bạn?",["Yes, how much is this, please?","Vâng, cái này giá bao nhiêu ạ?"],[["Give me that now!","Đưa tôi cái đó ngay!"],["Goodbye, see you.","Tạm biệt, hẹn gặp lại."]]],
+["These fruits are very fresh!","Những trái cây này rất tươi!",["They look so nice! I'd like to buy some.","Trông ngon quá! Tôi muốn mua một ít."],[["That is too ugly.","Cái đó xấu quá."],["I am sleeping now.","Bây giờ tôi đang ngủ."]]],
+["It costs three stars.","Cái này giá ba ngôi sao.",["Could you make it a little cheaper, please?","Bạn bớt giá một chút được không ạ?"],[["Give it to me for free!","Cho tôi miễn phí đi!"],["What is your name?","Bạn tên là gì?"]]],
+["Would you like to buy more?","Bạn có muốn mua thêm không?",["No, thank you. This is enough.","Không, cảm ơn. Vậy là đủ rồi."],[["Yes, I am a farmer.","Vâng, tôi là nông dân."],["It is Monday.","Hôm nay là thứ Hai."]]],
+["Here is your fruit.","Trái cây của bạn đây.",["Thank you very much! Have a nice day!","Cảm ơn bạn nhiều! Chúc một ngày tốt lành!"],[["Where is my bag?","Cặp của tôi đâu?"],["I do not know.","Tôi không biết."]]]];
+const SEED=["Once upon a time, a tiny seed lived in the village.","Ngày xửa ngày xưa, có một hạt giống nhỏ sống trong làng."];
+const BEATS=[
+[["One sunny day, the seed felt some water.","Một ngày nắng, hạt giống cảm thấy có nước."],[["The car is very fast.","Chiếc xe chạy rất nhanh."],["I like pizza for lunch.","Mình thích ăn pizza vào bữa trưa."]]],
+[["Soon, a small green leaf came out.","Chẳng bao lâu, một chiếc lá xanh nhỏ nhú ra."],[["The moon is a big cheese.","Mặt trăng là miếng phô mai to."],["My school is closed today.","Hôm nay trường mình đóng cửa."]]],
+[["The children of the village gave it love every day.","Lũ trẻ trong làng yêu thương nó mỗi ngày."],[["The shoes are under the bed.","Đôi giày ở dưới giường."],["He can swim in the sky.","Cậu ấy bơi trên bầu trời."]]],
+[["Year after year, the tree grew taller and taller.","Năm này qua năm khác, cây lớn cao hơn và cao hơn."],[["Please open the window now.","Làm ơn mở cửa sổ ra."],["The fish is on the roof.","Con cá ở trên mái nhà."]]],
+[["Birds built nests in its big green arms.","Chim làm tổ trên những cánh tay xanh to của nó."],[["I have a red notebook.","Mình có một quyển vở đỏ."],["Tomorrow is a rainy Monday.","Ngày mai là thứ Hai mưa."]]],
+[["Now everyone shares sweet fruit under the Great Tree.","Giờ mọi người chia sẻ trái ngọt dưới Cây Đại Thụ."],[["The teacher drinks orange juice.","Cô giáo uống nước cam."],["We watch TV at night.","Chúng mình xem TV vào buổi tối."]]]];
+const TLV=[[0,"🌱","Hạt mầm"],[5,"🌿","Cây non"],[12,"🪴","Cây con"],[25,"🌳","Cây lớn"],[45,"🌳🍎","Cây trĩu quả"],[70,"🌳✨","Cây Đại Thụ"]];
+let VT=0;const clrT=()=>{clearInterval(VT);VT=0};
+/* Câu hỏi nghe: phát âm câu tiếng Anh (ẩn chữ), chọn đáp án; đáp án nào cũng có phụ đề tiếng Việt bên dưới */
+function lq(box,o,done){clrT();const opts=vshuf(o.opts);
+ box.innerHTML=`<div style="text-align:center"><div class="msg">${o.tip}${SND?"":" 🔇 (Bé đang tắt âm thanh – hãy bật loa ở màn hình chính để nghe nhé)"}</div><button id="lqp" class="sec" style="font-size:1.8rem;padding:12px 24px">🔊 Nghe</button>${o.sec?`<div class="cdn" id="lqt">⏱️ ${o.sec}s</div><progress id="lqpg" class="pg" max="${o.sec}" value="${o.sec}"></progress>`:""}<div id="lqh" style="margin:8px 0"></div></div><div id="lqo">${opts.map((x,i)=>`<button class="ghost vopt" data-i="${i}"><b>${esc(x[0])}</b>${vsub(x[1])}</button>`).join("")}</div>`;
+ const play=()=>speak(o.h[0],false);box.querySelector("#lqp").onclick=play;setTimeout(play,250);
+ let fin=0;const end=(ok,why)=>{if(fin)return;fin=1;clrT();box.querySelectorAll(".vopt").forEach(b=>{b.disabled=true;if(opts[+b.dataset.i][2])b.classList.add("vok")});box.querySelector("#lqh").innerHTML=`<b>🎧 “${esc(o.h[0])}”</b>${vsub(o.h[1])}`;ok?SFX.ok():SFX.bad();done(ok,why)};
+ box.querySelector("#lqo").onclick=e=>{const b=e.target.closest(".vopt");if(!b||b.disabled)return;const x=opts[+b.dataset.i];if(!x[2])b.classList.add("vbad");end(!!x[2])};
+ if(o.sec){let t=o.sec;VT=setInterval(()=>{t--;const a=box.querySelector("#lqt");if(!a){clrT();return}a.textContent="⏱️ "+t+"s";box.querySelector("#lqpg").value=t;if(t<=0)end(false,"time")},1000)}}
+let vtab="nb",vnb=null;
+function vilInit(){vtab="nb";vnb=null;show("vilBox");vrender()}
+function vrender(){clrT();$("vtabs").innerHTML=[["nb","🏘️ Hàng xóm"],["mk","🧺 Chợ Phiên"],["tr","🌳 Cây Đại Thụ"]].map(([t,n])=>`<button class="${t===vtab?"":"ghost"}" data-t="${t}" style="padding:8px 12px;font-size:1rem">${n}</button>`).join("");({nb:vNb,mk:vMk,tr:vTr})[vtab]()}
+$("vtabs").onclick=e=>{const b=e.target.closest("button");if(!b)return;vtab=b.dataset.t;vnb=null;SFX.pop();vrender()};
+$("vilBk").onclick=()=>{clrT();try{speechSynthesis.cancel()}catch(e){}menu()};
+const vMsg=t=>{const m=$("vmsg");if(m)m.textContent=t};
+/* --- Tab Hàng xóm --- */
+function vNbList(){const us=users();return[...Object.keys(us).filter(k=>k!==cur).map(k=>({id:k,n:k,a:us[k].fa||"🧑‍🌾",st:us[k].stars||0,real:1})),...FD.map(f=>({id:"bot:"+f.id,n:f.o,a:f.a,st:f.l*3,real:0}))]}
+function vNb(){const c=$("vcont"),v=vget();
+ if(vnb){const n=vNbList().find(x=>x.id===vnb);if(!n){vnb=null;return vNb()}
+  const t=today(),dw=v.cd[cur+">"+n.id+":w"]===t,ds=v.cd[cur+">"+n.id+":s"]===t;
+  c.innerHTML=`<button class="ghost" id="vback">⬅ Danh sách</button><div style="text-align:center"><div class="big" style="font-size:4rem">${n.a}</div><b>${esc(n.n)}</b>${n.real?"":" <small>(bạn mẫu 🤖)</small>"}<div>⭐ ${n.st}</div></div><div class="pets" style="margin:10px 0"><button id="vw" ${dw?"disabled":""} class="${dw?"dim":""}">💧 Tưới hộ</button><button id="vst" ${ds?"disabled":""} class="sec ${ds?"dim":""}">🧺 Hái trộm</button></div><div id="vgame"></div><div class="msg" id="vmsg">${dw&&ds?"Hôm nay bé đã ghé nhà bạn này rồi, mai quay lại nhé!":""}</div>`;
+  $("vback").onclick=()=>{vnb=null;vrender()};
+  $("vw").onclick=()=>{const T=vpick(WATER),oth=vshuf(WATER.filter(x=>x!==T)).slice(0,2);
+   lq($("vgame"),{tip:"💧 Nghe lời khích lệ, rồi chọn đúng câu bạn vừa nghe để tưới hộ!",h:T,opts:[[...T,1],...oth.map(x=>[...x,0])]},ok=>{
+    if(!ok)return vMsg("Chưa đúng rồi. Bấm “Tưới hộ” để nghe lại nhé!");
+    const v2=vget();v2.cd[cur+">"+n.id+":w"]=today();v2.feed.unshift({f:cur,t:n.n,en:T[0],vi:T[1],d:Date.now()});v2.feed=v2.feed.slice(0,30);vset(v2);
+    const us=users();us[cur].stars+=1;if(n.real&&us[n.id])us[n.id].stars=(us[n.id].stars||0)+1;save(us);
+    vMsg("💧 Đã tưới hộ "+n.n+"! Bé và bạn đều nhận +1 ⭐");speak("Great job!",false);setTimeout(vNb,2200)})};
+  $("vst").onclick=()=>{const q=vpick(REFLEX);
+   lq($("vgame"),{tip:"🧺 Nghe câu hỏi và chọn câu trả lời đúng trong 15 giây!",sec:15,h:[q[0],q[1]],opts:[[...q[2],1],...q[3].map(x=>[...x,0])]},(ok,why)=>{
+    const v2=vget();v2.cd[cur+">"+n.id+":s"]=today();vset(v2);
+    if(!ok){vMsg(why==="time"?"⏰ Hết giờ rồi! Chủ vườn phát hiện, bé chạy mất 😅":"😅 Chưa đúng! Chủ vườn phát hiện, bé chạy mất.");return setTimeout(vNb,2400)}
+    const[us,f]=FG();let got=1;
+    if(n.real&&us[n.id]&&us[n.id].farm){if(us[n.id].farm.fr>1)us[n.id].farm.fr--;else got=0}
+    if(got)f.fr++;save(us);
+    vMsg(got?"🧺 Hái trộm thành công! Bé nhận +1 🍎":"🌱 Nhà này chưa có trái nào để hái. Mai quay lại nhé!");if(got)speak("Yummy!",false);setTimeout(vNb,2400)})};
+  return}
+ const feed=v.feed.map(f=>`<div class="fcard" style="display:block"><small>${esc(f.f)} → ${esc(f.t)}</small><br><b>“${esc(f.en)}”</b> <button class="ghost" data-s="${esc(f.en)}" style="padding:2px 10px">🔊</button>${vsub(f.vi)}</div>`).join("")||"<p>Chưa có lời nhắn nào. Hãy tưới hộ một người bạn nhé!</p>";
+ c.innerHTML=`<b>🏘️ Hàng xóm</b>${vsub("Bấm vào nhà bạn để tưới hộ hoặc hái trộm")}`+vNbList().map(n=>`<div class="fcard" data-n="${esc(n.id)}" style="cursor:pointer"><span class="fav">${n.a}</span><div><b>${esc(n.n)}</b><br><small>${n.real?"👤 Người chơi":"🤖 Bạn mẫu"} · ⭐ ${n.st}</small></div></div>`).join("")+`<b>📰 Bảng tin</b>${vsub("Những lời nhắn tiếng Anh mọi người gửi cho nhau")}`+feed;
+ c.onclick=e=>{const s=e.target.closest("[data-s]");if(s)return speak(s.dataset.s,false);const d=e.target.closest("[data-n]");if(d){vnb=d.dataset.n;SFX.pop();vNb()}}}
+/* --- Tab Chợ Phiên --- */
+function vMk(){const c=$("vcont");let v=vget();
+ if(!v.seeded){v.seeded=1;const fr=FRU();FD.forEach((f,i)=>{const x=fr[(i*2)%fr.length];v.mk.push({id:"b"+i,sl:"bot:"+f.id,sn:f.o,e:x[0],en:x[1],vi:x[2],q:3,p:1+i%3,bot:1})});vset(v)}
+ const fm=FG()[1],fr=FRU(),no=[1,2,3,4,5].map(n=>`<option>${n}</option>`).join("");
+ let h=`<b>🧺 Chợ Phiên</b>${vsub("Nghe câu giao tiếp mua bán và chọn đúng để mở khóa nút Mua")}<div class="fcard" style="display:block"><b>📢 Rao bán nông sản của bé</b> <small>(đang có 🍎 ${fm.fr})</small><br><select id="vsi">${fr.map((x,i)=>`<option value="${i}">${x[0]} ${esc(x[1])}</option>`).join("")}</select> <select id="vsq">${no}</select> quả · giá <select id="vsp">${no}</select> ⭐ <button id="vsell" class="${fm.fr<1?"dim":""}" ${fm.fr<1?"disabled":""}>Rao bán</button></div>`;
+ h+=v.mk.length?v.mk.map(m=>{const own=m.sl===cur;return `<div class="fcard"><span class="fav">${m.e}</span><div style="flex:1"><b>${esc(m.en)}</b>${vsub(m.vi)}<small>${own?"Của bạn":esc(m.sn)+(m.bot?" 🤖":" 👤")} · còn ${m.q} · ⭐ ${m.p}</small></div>${own?`<button class="ghost" data-w="${m.id}">Thu hồi</button>`:`<button data-b="${m.id}">Mua</button>`}</div>`}).join(""):"<p>Chợ đang trống.</p>";
+ c.innerHTML=h+`<div id="vgame"></div><div class="msg" id="vmsg"></div>`;
+ c.onclick=e=>{const b=e.target.closest("button");if(!b)return;
+  if(b.id==="vsell"){const[us,f]=FG(),q=+$("vsq").value,p=+$("vsp").value,x=fr[+$("vsi").value];if(q>f.fr)return vMsg("Bé chỉ có "+f.fr+" trái cây thôi!");f.fr-=q;save(us);const v2=vget();v2.mk.unshift({id:"m"+Date.now(),sl:cur,sn:cur,e:x[0],en:x[1],vi:x[2],q,p});vset(v2);SFX.ok();vMk()}
+  else if(b.dataset.w){const v2=vget(),m=v2.mk.find(x=>x.id===b.dataset.w);if(!m)return;const[us,f]=FG();f.fr+=m.q;save(us);v2.mk=v2.mk.filter(x=>x!==m);vset(v2);vMk()}
+  else if(b.dataset.b)vBuy(b.dataset.b)};}
+function vBuy(id){const m=vget().mk.find(x=>x.id===id);if(!m)return;const g=vpick(MKG),box=$("vgame");
+ box.innerHTML=`<div class="fcard" style="display:block;margin-top:12px"><b>${m.e} ${esc(m.en)} – ⭐ ${m.p}</b>${vsub(m.vi)}<div id="vq"></div><button id="vok" disabled class="dim" style="width:100%;margin-top:8px">🔒 Mua</button></div>`;
+ lq($("vq"),{tip:"🧺 Nghe người bán nói, rồi chọn câu đáp lịch sự để mở khóa nút Mua!",h:[g[0],g[1]],opts:[[...g[2],1],...g[3].map(x=>[...x,0])]},ok=>{
+  if(!ok)return vMsg("Chưa đúng rồi. Bấm “Mua” ở món hàng để nghe câu khác nhé!");
+  const k=$("vok");k.disabled=false;k.classList.remove("dim");k.textContent="🛒 Mua ("+m.p+" ⭐)";k.onclick=()=>vDoBuy(id);vMsg("🔓 Đã mở khóa nút Mua!")});
+ box.scrollIntoView({behavior:"smooth",block:"center"})}
+function vDoBuy(id){const v=vget(),m=v.mk.find(x=>x.id===id);if(!m||m.q<1)return vMsg("Hàng đã hết rồi!");
+ const[us,f]=FG();if(us[cur].stars<m.p)return vMsg("Cần "+m.p+" ⭐ để mua. Bé chơi thêm để kiếm sao nhé!");
+ us[cur].stars-=m.p;if(!m.bot&&us[m.sl])us[m.sl].stars=(us[m.sl].stars||0)+m.p;f.fr+=1;
+ if(!m.bot){m.q--;if(m.q<1)v.mk=v.mk.filter(x=>x!==m)}
+ save(us);vset(v);$("stars").textContent=us[cur].stars;SFX.ok();speak("Thank you very much!",false);
+ vMsg("🎉 Đã mua 1 "+m.en+"! Thank you very much! (Cảm ơn bạn nhiều!)");setTimeout(vMk,2000)}
+/* --- Tab Cây Đại Thụ --- */
+function vTr(){const c=$("vcont"),v=vget(),T=v.tree,pts=T.pts;let li=0;TLV.forEach((x,i)=>{if(pts>=x[0])li=i});const L=TLV[li],nx=TLV[li+1];
+ const st=[{by:"Làng",en:SEED[0],vi:SEED[1]},...T.story].slice(-6),last=st[st.length-1],bt=BEATS[T.n%BEATS.length];
+ c.innerHTML=`<div style="text-align:center"><div class="big">${L[1]}</div><b>Cấp ${li+1} – ${L[2]}</b><br><small>💧 ${pts} điểm tưới${nx?` · còn ${nx[0]-pts} điểm để lên “${nx[2]}”`:" · Đã đạt cấp cao nhất!"}</small>${nx?`<br><progress max="${nx[0]-L[0]}" value="${pts-L[0]}" style="width:70%"></progress>`:""}</div><b>📖 Câu chuyện của cả làng</b>${st.map(x=>`<div class="fcard" style="display:block"><small>✍️ ${esc(x.by)}</small><br><b>“${esc(x.en)}”</b> <button class="ghost" data-s="${esc(x.en)}" style="padding:2px 10px">🔊</button>${vsub(x.vi)}</div>`).join("")}<button id="vgo" style="width:100%;margin-top:10px">✍️ Nghe &amp; viết tiếp câu chuyện</button><div id="vgame"></div><div class="msg" id="vmsg"></div>`;
+ c.onclick=e=>{const s=e.target.closest("[data-s]");if(s)speak(s.dataset.s,false)};
+ $("vgo").onclick=()=>{lq($("vgame"),{tip:"🌳 Nghe câu trước, rồi chọn câu viết tiếp câu chuyện!",h:[last.en,last.vi],opts:[[...bt[0],1],...bt[1].map(x=>[...x,0])]},ok=>{
+  if(!ok)return vMsg("Chưa khớp câu chuyện rồi. Bấm lại để nghe câu khác nhé!");
+  const v2=vget();v2.tree.story.push({by:cur,en:bt[0][0],vi:bt[0][1]});v2.tree.story=v2.tree.story.slice(-20);v2.tree.n++;v2.tree.pts++;vset(v2);
+  const us=users();us[cur].stars+=1;save(us);$("stars").textContent=us[cur].stars;
+  vMsg("💧 Cây được tưới +1! Bé nhận +1 ⭐");speak("Wonderful!",false);setTimeout(vTr,2200)})}}
 $("aiSend").onclick=()=>aiSend();$("aiIn").onkeydown=e=>{if(e.key==="Enter")aiSend()};$("aiChips").onclick=e=>{const b=e.target.closest("button");if(b)aiSend(b.textContent)};$("aiBk").onclick=menu;
 
 /* ===== Chế độ máy chủ trung gian (khuyên dùng khi phát hành) ===== */
