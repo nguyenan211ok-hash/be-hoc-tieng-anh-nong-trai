@@ -173,7 +173,7 @@ h1{overflow-wrap:anywhere;word-break:keep-all}
 *{box-sizing:border-box}html,body{margin:0;height:auto}
 body{background:linear-gradient(var(--sky1),var(--sky2));color:var(--text);font-family:"Baloo 2","Comic Sans MS","Segoe UI",system-ui,sans-serif;min-height:100vh;display:flex;justify-content:center}
 .app{width:100%;max-width:600px;padding:10px 12px 30px}
-button{font:inherit;font-weight:700;cursor:pointer;border:0;border-radius:16px;padding:10px 14px;color:#fff;background:var(--pri);font-size:1rem;min-height:46px}
+button{font:inherit;font-weight:700;cursor:pointer;border:0;border-radius:16px;padding:10px 14px;color:#fff;background:var(--pri);font-size:1.05rem;min-height:54px}
 button:active{transform:scale(.95)}button:disabled{opacity:.45}
 button.g{background:var(--card);color:var(--text);border:2px solid var(--line)}button.on{background:var(--sec);color:#fff;border-color:var(--sec)}
 button small{display:block;font-weight:500;font-size:.7rem}
@@ -188,8 +188,10 @@ button small{display:block;font-weight:500;font-size:.7rem}
 .plot{background:var(--soil);border:6px solid var(--tc);border-radius:20px;min-height:124px;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:4px;gap:2px;text-align:center;box-shadow:0 4px 0 rgba(0,0,0,.2)}
 .plot .em{font-size:2.5rem;line-height:1.1}.bounce{animation:b .7s infinite alternate}@keyframes b{to{transform:translateY(-7px) scale(1.1)}}
 .lb{font-size:.8rem;font-weight:700}.hb{width:90%;height:8px;background:rgba(0,0,0,.35);border-radius:6px;overflow:hidden}
-#pet,#bug{position:absolute;font-size:2.2rem;transition:left 2.5s ease;border:0;background:none;padding:0;min-height:0}
-#pet{bottom:2px}#bug{font-size:2.4rem;animation:b .5s infinite alternate}
+#pet,.bug,#chest{position:absolute;font-size:2.2rem;transition:left 2.5s ease;border:0;background:none;padding:0;min-height:0}
+#pet{bottom:2px}.bug{font-size:2.4rem;animation:b .5s infinite alternate;width:64px;height:64px}.bug small{display:block;font-size:1.1rem;margin-top:-8px}.bug.hint{filter:drop-shadow(0 0 10px #2eb872);transform:scale(1.3)}
+#chest{right:8px;top:2px;font-size:2.8rem;animation:b .6s infinite alternate}
+.opts button.hint{border-color:var(--ok);box-shadow:0 0 0 5px #9be8bf;animation:b .6s infinite alternate}
 .badge{text-align:center;font-weight:700;margin:6px 0;color:var(--text)}
 .grid2{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:8px}
 .item{background:var(--card);border:3px solid var(--line);color:var(--text);border-radius:18px;font-size:1rem}.item .big{font-size:2.2rem;display:block}
@@ -218,7 +220,8 @@ const TH={fruit:'Trái cây',veg:'Rau củ',animal:'Con vật',color:'Màu sắc
 const TIERS=[{n:'Gốm',c:'#c9a98a',g:1,d:.05,t:0},{n:'Đồng',c:'#cd7f32',g:1.2,d:.12,t:.1},{n:'Bạc',c:'#aab4c4',g:1.5,d:.2,t:.2},{n:'Vàng',c:'#ffc933',g:2,d:.3,t:.3}];
 const MACH={juicer:{n:'Máy ép nước',e:'🫙',in:'apple',q:2,out:'juice',dur:45},oven:{n:'Lò nướng',e:'🔥',in:'corn',q:2,out:'popcorn',dur:60},jam:{n:'Xưởng mứt',e:'🍯',in:'strawberry',q:2,out:'jam',dur:60}};
 const KEY='cloud_garden_v1';
-const fresh=()=>({schema_version:1,updated_at:'',age_group:'3-5',settings:{sound:true,subtitle:true},skew:0,
+const fresh=()=>({schema_version:1,updated_at:'',age_group:'3-5',settings:{sound:true,subtitle:true,slow:false},skew:0,
+ audio_mode:false,minigame_progress:{harvest:{played:0,correct:0},bug:{played:0,correct:0},craft:{played:0,correct:0},chest:{played:0,correct:0,progress:0,ready:false}},
  learning_stats:{play_seconds:0,words:{}},player:{name:'Bé',gold:20,exp:0,level:1},
  clouds:[0,1,2].map(i=>({id:i,plots:Array.from({length:6},()=>({tier:0,harvest_count:0,seed:null,start:0,dur:0}))})),
  inventory:{},machines:{juicer:null,oven:null,jam:null},orders:[]});
@@ -233,7 +236,7 @@ const lvl=()=>1+Math.floor(S.player.exp/60);
 const fmt=ms=>{const s=Math.max(0,Math.ceil(ms/1000));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
 function toast(m){const t=$('#toast');t.textContent=m;t.style.display='block';clearTimeout(toast.h);toast.h=setTimeout(()=>t.style.display='none',2200)}
 let ac;function beep(){try{ac=ac||new AudioContext();const o=ac.createOscillator(),g=ac.createGain();o.connect(g);g.connect(ac.destination);o.frequency.value=660;g.gain.value=.08;o.start();o.stop(ac.currentTime+.15)}catch(e){}}
-function speak(t){if(!S.settings.sound)return;try{if(!('speechSynthesis' in window))return beep();speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='en-US';u.rate=.8;u.pitch=1.15;u.onerror=beep;speechSynthesis.speak(u)}catch(e){beep()}}
+let lastSay='';function speak(t,slow){lastSay=t;if(!S.settings.sound)return;try{if(!('speechSynthesis' in window))return beep();speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='en-US';u.rate=(slow||S.settings.slow)?.5:.8;u.pitch=1.15;u.onerror=beep;speechSynthesis.speak(u)}catch(e){beep()}}
 const ws=id=>S.learning_stats.words[id]||(S.learning_stats.words[id]={seen:0,correct:0,wrong:0,last:0});
 function mark(id,ok){const w=ws(id);w.seen++;ok?w.correct++:w.wrong++;w.last=now()}
 function weak(id){const w=ws(id);return Math.max(0,w.wrong*2-w.correct*.7)+(w.seen?Math.min(2,(now()-w.last)/6e5):1.5)}
@@ -251,9 +254,8 @@ function cele(id,extra,cb){const w=WM[id];speak(id);modal(`<div class="huge">${w
 function render(){
  const lv=lvl(),ex=S.player.exp%60,a=S.age_group;
  let h=`<div class="top"><div class="stats"><b>🪙 ${S.player.gold}</b><b>⭐ Cấp ${lv}</b><div class="xp"><i style="width:${ex/60*100}%"></i></div></div>
- <div class="row"><button class="${a==='3-5'?'on':'g'}" onclick="setAge('3-5')">3–5 tuổi<small>Nghe &amp; gọi tên</small></button><button class="${a==='6-8'?'on':'g'}" onclick="setAge('6-8')">6–8 tuổi<small>Phonics, từ &amp; câu</small></button></div>
- <div class="row"><button class="g" onclick="tg('sound')">${S.settings.sound?'🔊':'🔇'}</button><button class="g" onclick="tg('subtitle')">${S.settings.subtitle?'💬 Việt':'💬 Tắt'}</button><button class="g" onclick="ff(30000)">⏩ +30s</button><button class="g" onclick="ff(300000)">⏩ +5m</button><button class="g" onclick="parent()">👨‍👩‍👧</button></div></div>
- <div class="tabs">${[['farm','🌱 Vườn'],['mach','⚙️ Máy'],['ord','📦 Đơn'],['inv','🎒 Kho']].map(([k,n])=>`<button class="${tab===k?'on':'g'}" onclick="tab='${k}';render()">${n}</button>`).join('')}</div>`;
+ <div class="row"><button class="g" onclick="tg('sound')">${S.settings.sound?'🔊':'🔇'}</button><button class="g" onclick="speak(lastSay)">🔁</button><button class="${S.settings.slow?'on':'g'}" onclick="tg('slow')">🐢</button><button class="${S.audio_mode?'on':'g'}" onclick="amStart()">👂</button><button class="g" onclick="tg('subtitle')">${S.settings.subtitle?'💬':'🚫'}</button><button class="g" onclick="ff(30000)">⏩30s</button><button class="g" onclick="ff(300000)">⏩5m</button><button class="g" onclick="pGate()">👨‍👩‍👧</button></div></div>
+ <div class="tabs">${[['farm','🌱 Vườn'],['mach','⚙️ Máy'],['ord','📦 Đơn'],['inv','🎒 Kho']].map(([k,n])=>`<button class="${tab===k?'on':'g'}" onclick="goTab('${k}')">${n}</button>`).join('')}</div>`;
  if(tab==='farm')h+=farmV();else if(tab==='mach')h+=machV();else if(tab==='ord')h+=ordV();else h+=invV();
  $('#main').innerHTML=h;
 }
@@ -265,8 +267,9 @@ function farmV(){
   else{const rem=p.start+p.dur-now();inner=rem>0?`<div class="em">🌱</div><div class="lb" data-end="${p.start+p.dur}"></div>`:`<div class="em bounce">${WM[p.seed].e}</div><div class="lb">Thu hoạch!</div>`}
   h+=`<button class="plot" style="--tc:${t.c}" onclick="plotTap(${i})">${inner}<div class="hb"><i style="width:${p.harvest_count*10}%"></i></div><div class="lb">${t.n} · ${p.harvest_count}/10</div></button>`});
  h+=`</div><button id="pet" style="left:${pet}%" onclick="speak('cat');toast('🐱 cat = con mèo')">🐱</button>`;
- if(bug)h+=`<button id="bug" style="left:${bug.x}%;top:${bug.y}%" onclick="catchBug()">🐛</button>`;
- return h+`</div>${rb>1?'<div class="badge">✨ Cộng hưởng tầng mây: +10% vàng, EXP và bội thu!</div>':''}<p class="badge">Mỗi ô thu hoạch đủ 10 lần sẽ lên bậc: Gốm → Đồng → Bạc → Vàng.</p>`}
+ if(bug)bug.items.forEach((b,i)=>h+=`<button class="bug ${bug.hint&&b.id===bug.target?'hint':''}" style="left:${b.x}%;top:${b.y}%" onclick="catchBug(${i})">🐛<small>${WM[b.id].e}</small></button>`);
+ if(S.minigame_progress.chest.ready)h+=`<button id="chest" onclick="chest()">🎁</button>`;
+ return h+`</div>${rb>1?'<div class="badge">✨ Cộng hưởng tầng mây: +10% vàng, EXP và bội thu!</div>':''}`}
 function machV(){return Object.entries(MACH).map(([k,m])=>{const s=S.machines[k],o=WM[m.out],i=WM[m.in],have=S.inventory[m.in]||0;let b;
  if(!s)b=`<p>Cần ${i.e}×${m.q} (có ${have})</p><button ${have<m.q?'disabled':''} onclick="startM('${k}')">▶️ Khởi động</button>`;
  else if(s.start+s.dur>now())b=`<p class="lb" data-end="${s.start+s.dur}"></p>`;
@@ -281,7 +284,8 @@ function say(k){speak(k);toast(WM[k].e+' '+k+(S.settings.subtitle?' = '+WM[k].vi
 function setAge(a){S.age_group=a;save();render()}
 function tg(k){S.settings[k]=!S.settings[k];save();render()}
 function ff(ms){S.skew+=ms;save();toast('⏩ Đã tua '+(ms/1000)+' giây');render()}
-function goCloud(i){if(lvl()<i+1)return toast('🔒 Đạt cấp '+(i+1)+' để mở tầng này');cloud=i;render()}
+function goCloud(i){if(lvl()<i+1)return toast('🔒 Đạt cấp '+(i+1)+' để mở tầng này');cloud=i;render();speak('Cloud '+(i+1))}
+function goTab(k){tab=k;render();if(k==='ord'&&S.orders[0]){const o=S.orders[0];speak(o.qty+' '+o.item)}}
 
 /* ---------- farm ---------- */
 function plotTap(i){const p=S.clouds[cloud].plots[i];
@@ -289,17 +293,20 @@ function plotTap(i){const p=S.clouds[cloud].plots[i];
   const un=unlocked().map(w=>w.id);
   modal(`<h3>Chọn hạt giống 🌰</h3>${Object.keys(g).map(t=>`<p><b>${TH[t]}</b></p><div class="grid2">${g[t].sort((a,b)=>weak(b.id)-weak(a.id)).map(w=>`<button class="item ${weak(w.id)>2?'weak':''}" onclick="plant(${i},'${w.id}')"><span class="big">${w.e}</span>${S.age_group==='6-8'?w.id:''}${weak(w.id)>2?'<small>⭐ ôn lại nhé!</small>':''}</button>`).join('')}</div>`).join('')}<p><button class="g" onclick="closeM()">Đóng</button></p>`);
  }else if(p.start+p.dur>now())toast('🌱 Cây đang lớn, chờ chút nhé!');
- else quiz(p.seed,()=>harvest(i))}
+ else quiz(p.seed,()=>harvest(i),{mg:'harvest'})}
 function plant(i,id){const p=S.clouds[cloud].plots[i];p.seed=id;p.start=now();p.dur=growDur(p);closeM();speak(id);toast(WM[id].e+' '+id+(S.settings.subtitle?' = '+WM[id].vi:''));save();render()}
-function quiz(id,cb){const w=WM[id],txt=S.age_group==='6-8';
- const opts=shuffle([w,...pick(CROPS.filter(x=>x.id!==id&&unlocked().includes(x)),2)]);
- window._q={id,cb};setTimeout(()=>speak(id),300);
- modal(`<h3>${txt?'Chữ nào đúng?':'Nghe và chạm đúng nhé!'}</h3>${txt?`<div class="huge">${w.e}</div><p>Bắt đầu bằng chữ “${id[0].toUpperCase()}”</p>`:''}<button onclick="speak('${id}')">🔊 Nghe lại</button><div class="opts">${opts.map(o=>`<button onclick="ans('${o.id}',this)">${txt?o.id:'<span class="huge" style="font-size:2.6rem">'+o.e+'</span>'}</button>`).join('')}</div><p id="fb"></p>`)}
-function ans(id,el){const q=window._q;if(id===q.id){mark(id,true);closeM();q.cb()}else{mark(q.id,false);el.classList.add('shy');el.disabled=true;$('#fb').textContent='Gần đúng rồi! Nghe lại và thử nữa nhé 🌈';speak(q.id)}}
+function quiz(id,cb,o){o=o||{};const w=WM[id],txt=S.age_group==='6-8'&&!o.skin,pool=w.th==='product'?W.filter(x=>x.th==='product'):unlocked();
+ const opts=shuffle([w,...pick(pool.filter(x=>x.id!==id),2)]);
+ window._q={id,cb,mg:o.mg,tries:0};setTimeout(()=>speak(id),300);
+ const face=x=>o.skin==='chest'?`<span class="huge" style="font-size:2.2rem">🎁</span><small>${x.e}</small>`:txt?x.id:`<span class="huge" style="font-size:2.6rem">${x.e}</span>`;
+ modal(`<h3>${o.title||(txt?'Chữ nào đúng?':'Nghe và chạm nhé!')}</h3>${txt?`<div class="huge">${w.e}</div><p>Bắt đầu bằng chữ “${id[0].toUpperCase()}”</p>`:''}<div class="row"><button onclick="speak('${id}')">🔊</button><button class="g" onclick="speak('${id}',1)">🐢</button></div><div class="opts">${opts.map(x=>`<button data-id="${x.id}" onclick="ans('${x.id}',this)">${face(x)}</button>`).join('')}</div><p id="fb"></p>`)}
+function ans(id,el){const q=window._q;if(id===q.id){mark(id,true);if(q.mg)mg(q.mg,q.tries===0);closeM();q.cb()}else{mark(q.id,false);q.tries++;el.classList.add('shy');el.disabled=true;document.querySelector('[data-id="'+q.id+'"]').classList.add('hint');$('#fb').textContent='Gần đúng rồi! Nghe lại nhé 🌈';speak(q.id,1)}}
+function mg(k,ok){const m=S.minigame_progress[k];if(!m)return;m.played++;if(ok)m.correct++}
+function chest(){const c=S.minigame_progress.chest;if(!c.ready)return;const id=pick(unlocked(),1)[0].id;quiz(id,()=>{c.ready=false;c.progress=0;S.player.gold+=15;addExp(8);star(1);save();cele(id,'🎁 Rương mây mở ra! 🪙15 • ⭐8')},{mg:'chest',skin:'chest',title:'Nghe và chọn rương 🎁'})}
 function harvest(i){const p=S.clouds[cloud].plots[i],t=TIERS[p.tier],rb=resBonus(cloud),id=p.seed;
  const x2=Math.random()<t.d*rb,q=x2?2:1,gold=Math.round(4*t.g*rb*q),exp=Math.round(5*t.g*rb);
- S.inventory[id]=(S.inventory[id]||0)+q;S.player.gold+=gold;addExp(exp);p.seed=null;p.harvest_count++;let up='';
- if(p.harvest_count>=10){if(p.tier<3){p.tier++;p.harvest_count=0;star(2);up=`<br>🎖️ Ô đất lên bậc ${TIERS[p.tier].n}!`}else p.harvest_count=10}
+ S.inventory[id]=(S.inventory[id]||0)+q;S.player.gold+=gold;addExp(exp);p.seed=null;p.harvest_count++;let up='';const cp=S.minigame_progress.chest;if(++cp.progress>=4&&!cp.ready){cp.ready=true;up+='<br>🎁 Có rương mây!'}
+ if(p.harvest_count>=10){if(p.tier<3){p.tier++;p.harvest_count=0;star(2);up+=`<br>🎖️ Ô đất lên bậc ${TIERS[p.tier].n}!`}else p.harvest_count=10}
  save();cele(id,`${x2?'🌟 Bội thu x2! ':''}+${q} • 🪙${gold} • ⭐${exp}${up}`)}
 
 /* ---------- tile game (spelling & phrases) ---------- */
@@ -315,25 +322,36 @@ function sentence(id,cb){const p=phrase(id);tiles({id,tokens:shuffle(p),sep:' ',
 
 /* ---------- machines & orders ---------- */
 function startM(k){const m=MACH[k],go=()=>{if((S.inventory[m.in]||0)<m.q)return;S.inventory[m.in]-=m.q;S.machines[k]={start:now(),dur:m.dur*1000};save();render()};
- S.age_group==='6-8'?spell(m.out,go):go()}
+ quiz(m.out,()=>S.age_group==='6-8'?spell(m.out,go):go(),{mg:'craft',title:'Nghe món cần làm 🍳'})}
 function collect(k){const m=MACH[k];S.machines[k]=null;S.inventory[m.out]=(S.inventory[m.out]||0)+1;mark(m.out,true);addExp(10);save();cele(m.out,'+1 • ⭐10')}
 function genOrder(){const pool=unlocked().concat(lvl()>=2?W.filter(w=>w.th==='product'):[]).filter(w=>!S.orders.some(o=>o.item===w.id));
  const cand=pool.filter(w=>(S.inventory[w.id]||0)<=1),w=pick(cand.length?cand:pool,1)[0]||CROPS[0],qty=1+(Math.random()*2|0);
  return{item:w.id,qty,gold:qty*(w.th==='product'?14:8)+(Math.random()*5|0),exp:qty*6}}
 function deliver(i){const o=S.orders[i];if((S.inventory[o.item]||0)<o.qty)return;
  const go=()=>{S.inventory[o.item]-=o.qty;S.player.gold+=o.gold;addExp(o.exp);S.orders.splice(i,1);star(1);save();cele(o.item,`Giao xong! 🪙${o.gold} • ⭐${o.exp}`)};
- S.age_group==='6-8'?sentence(o.item,go):quiz(o.item,go)}
+ S.age_group==='6-8'?sentence(o.item,go):quiz(o.item,go,{mg:'harvest'})}
 
 /* ---------- bug ---------- */
-function catchBug(){if(!bug)return;const id=bug.word;bug=null;mark(id,true);S.player.gold+=5;addExp(2);save();speak(id);render();toast(`🐛 Bắt được! ${WM[id].e} ${id}${S.settings.subtitle?' = '+WM[id].vi:''} • 🪙5`)}
+function spawnBug(){const t=pick(unlocked(),1)[0].id,o=pick(unlocked().filter(x=>x.id!==t),2).map(x=>x.id),xs=shuffle([6,38,70]);bug={target:t,hint:false,miss:false,t:Date.now(),last:Date.now(),items:shuffle([t,...o]).map((id,i)=>({id,x:xs[i],y:6+Math.random()*50|0}))};bugSay()}
+function bugSay(){const t=bug.target;speak(S.age_group==='6-8'?t[0]+'... '+t:t)}
+function catchBug(i){if(!bug)return;const b=bug.items[i],t=bug.target;
+ if(b.id===t){const ok=!bug.miss;bug=null;mark(t,true);mg('bug',ok);S.player.gold+=5;addExp(2);save();speak(t);render();toast(`🐛 Giỏi quá! ${WM[t].e} ${t}${S.settings.subtitle?' = '+WM[t].vi:''} • 🪙5`)}
+ else{mark(t,false);bug.miss=true;bug.hint=true;speak(t,1);render();toast('Gần đúng rồi, nghe lại nhé 🌈')}}
+
+/* ---------- audio mode ---------- */
+let am=null,amL=[],amI=0;
+function amStart(){S.audio_mode=true;save();amL=unlocked().sort((a,b)=>weak(b.id)-weak(a.id));amI=0;
+ modal(`<div style="background:#1b1b2e;color:#fff;border-radius:18px;padding:16px"><h3>👂 Nghe là chính</h3><div class="huge" id="amE">🎧</div><p id="amT"></p><button onclick="amStop()">👀 Quay lại vườn</button></div>`);amNext();clearInterval(am);am=setInterval(amNext,8000)}
+function amNext(){if(amI>=amL.length)amI=0;const w=amL[amI++],p=phrase(w.id).join(' '),h=ws(w.id);h.heard=(h.heard||0)+1;$('#amE').textContent=w.e;$('#amT').textContent=S.settings.subtitle?w.id+' = '+w.vi:'';speak(w.id);setTimeout(()=>{if(am)speak(p)},2600)}
+function amStop(){clearInterval(am);am=null;S.audio_mode=false;try{speechSynthesis.cancel()}catch(e){}save();closeM()}
 
 /* ---------- parent corner ---------- */
-function parent(){const a=2+Math.random()*7|0,b=2+Math.random()*7|0;window._pa=a+b;
+function pGate(){const a=2+Math.random()*7|0,b=2+Math.random()*7|0;window._pa=a+b;
  modal(`<h3>👨‍👩‍👧 Góc phụ huynh</h3><p>Dành cho người lớn: ${a} + ${b} = ?</p><input id="pin" inputmode="numeric"><p><button onclick="pOpen()">Vào</button> <button class="g" onclick="closeM()">Đóng</button></p>`)}
 function pOpen(){if(+$('#pin').value!==window._pa)return toast('Chưa đúng');pPanel()}
 function pPanel(){const ws_=S.learning_stats.words,ids=Object.keys(ws_),learned=ids.filter(k=>ws_[k].correct>=2).length,wk=ids.filter(k=>WM[k]).sort((a,b)=>weak(b)-weak(a)).slice(0,5);
- modal(`<h3>👨‍👩‍👧 Góc phụ huynh</h3><p>📚 Từ đã thuộc: <b>${learned}</b> / ${W.length} · Đã gặp: ${ids.length}<br>⏱️ Thời gian học: <b>${Math.round(S.learning_stats.play_seconds/60)}</b> phút<br>⭐ Cần ôn: ${wk.map(k=>WM[k].e+k).join(' ')||'—'}</p>
- <div class="row"><button class="${S.age_group==='3-5'?'on':'g'}" onclick="setAge('3-5');pPanel()">3–5 tuổi</button><button class="${S.age_group==='6-8'?'on':'g'}" onclick="setAge('6-8');pPanel()">6–8 tuổi</button><button class="g" onclick="tg('sound');pPanel()">${S.settings.sound?'🔊 Bật':'🔇 Tắt'}</button><button class="g" onclick="tg('subtitle');pPanel()">${S.settings.subtitle?'💬 Có Việt':'💬 Không'}</button></div>
+ modal(`<h3>👨‍👩‍👧 Góc phụ huynh</h3><p>📚 Từ đã thuộc: <b>${learned}</b> / ${W.length} · Đã gặp: ${ids.length}<br>⏱️ Thời gian học: <b>${Math.round(S.learning_stats.play_seconds/60)}</b> phút<br>⭐ Cần ôn: ${wk.map(k=>WM[k].e+k).join(' ')||'—'}<br>🎮 Minigame (đúng/lượt): ${Object.entries(S.minigame_progress).map(([k,v])=>k+' '+v.correct+'/'+v.played).join(' · ')}</p>
+ <div class="row"><button class="${S.age_group==='3-5'?'on':'g'}" onclick="setAge('3-5');pPanel()">3–5 tuổi: Nghe &amp; gọi tên</button><button class="${S.age_group==='6-8'?'on':'g'}" onclick="setAge('6-8');pPanel()">6–8 tuổi: Nghe Phonics, từ &amp; câu</button><button class="g" onclick="tg('sound');pPanel()">${S.settings.sound?'🔊 Bật':'🔇 Tắt'}</button><button class="g" onclick="tg('subtitle');pPanel()">${S.settings.subtitle?'💬 Có Việt':'💬 Không'}</button></div>
  <p><b>Dữ liệu JSON</b> (sao chép lưu vào Google Drive)</p><textarea id="js">${JSON.stringify(S,null,1).replace(/</g,'&lt;')}</textarea>
  <div class="row"><button class="g" onclick="cp()">📋 Sao chép</button><button class="g" onclick="imp()">📥 Nhập JSON</button><button style="background:#e5484d" onclick="rst()">${resetArm?'Bấm lần nữa để xóa':'🗑️ Reset'}</button></div><button onclick="resetArm=false;closeM()">Xong</button>`)}
 function cp(){const t=$('#js');t.select();try{navigator.clipboard.writeText(t.value)}catch(e){document.execCommand('copy')}toast('Đã sao chép')}
@@ -344,8 +362,8 @@ function rst(){if(!resetArm){resetArm=true;return pPanel()}resetArm=false;S=fres
 setInterval(()=>{if(!document.hidden)S.learning_stats.play_seconds++;let re=false;
  document.querySelectorAll('[data-end]').forEach(el=>{const r=+el.dataset.end-now();if(r<=0)re=true;else el.textContent='⏳ '+fmt(r)});
  if($('#modal').style.display!=='flex'){
-  if(bug&&Date.now()-bug.t>25000){bug=null;re=true}
-  if(!bug&&tab==='farm'&&Math.random()<.05){bug={x:10+Math.random()*75|0,y:5+Math.random()*60|0,word:pick(unlocked(),1)[0].id,t:Date.now()};re=true}
+  if(bug&&Date.now()-bug.t>40000){bug=null;re=true}else if(bug&&Date.now()-bug.last>10000){bug.last=Date.now();bugSay()}
+  if(!bug&&tab==='farm'&&Math.random()<.05){spawnBug();re=true}
   if(re)render()}
  if(++saveT%5===0)save()},1000);
 setInterval(()=>{pet=[8,38,68][Math.random()*3|0];const e=$('#pet');if(e)e.style.left=pet+'%'},4000);
