@@ -1526,7 +1526,7 @@ function vSync(){
   const v=vget();v.feed=r.feed||[];v.mk=[...v.mk.filter(x=>x.bot),...(r.mk||[])];v.tree=r.tree||v.tree;v.ru=r.players||[];v.bn=r.banned||[];vset(v)
  }finally{vBusy=null}})()}
 /* 2) Vẽ lại sau khi đồng bộ, nhưng không phá khi bé đang chơi hoặc đang gõ */
-function vSafe(){if($("vilBox").classList.contains("hide")||vBusy)return;if(!vBan&&(vtab==="ch"||vnb||document.querySelector("#vgame *")))return;vrender()}
+function vSafe(){if($("vilBox").classList.contains("hide")||vBusy)return;if($("vau")||$("vap")||$("lmx"))return; /* đang mở form đăng nhập quản trị / giới hạn thời gian: không vẽ lại làm mất form */if(!vBan&&(vtab==="ch"||vnb||document.querySelector("#vgame *")))return;vrender()}
 /* 3) Mở Cộng đồng: hiện ngay dữ liệu đã lưu trên máy, cập nhật ngầm phía sau */
 function vilInit(){vtab="nb";vnb=null;show("vilBox");vrender();if(APPS_URL)vSync().then(vSafe)}
 /* 4) Nạp sẵn dữ liệu ngay khi về menu để lúc bấm Cộng đồng đã có sẵn */
