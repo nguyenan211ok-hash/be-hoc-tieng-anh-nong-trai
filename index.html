@@ -125,6 +125,32 @@ h1{overflow-wrap:anywhere;word-break:keep-all}
 .vok{background:var(--ok)!important;color:#fff!important;border-color:var(--ok)!important}
 .vbad{background:var(--bad)!important;color:#fff!important;border-color:var(--bad)!important}
 #vilBox select{max-width:100%}
+/* ===== Nông trại vũ trụ ===== */
+.sp{text-align:left;line-height:1.55;font-weight:400;font-size:.98rem}
+.sp h2{font-size:1.45rem;margin:6px 0 4px;line-height:1.25}
+.sp h3{font-size:1.15rem;margin:22px 0 6px;color:var(--sec);line-height:1.3}
+.sp h4{margin:10px 0 4px;font-size:1rem}
+.sp p{margin:6px 0}.sp ul,.sp ol{margin:6px 0;padding-left:22px}.sp li{margin:3px 0}
+.sp .lead{opacity:.85;font-style:italic}
+.sp .tw{overflow-x:auto;margin:10px 0;border:2px solid var(--line);border-radius:14px}
+.sp table{border-collapse:collapse;width:100%;min-width:640px;font-size:.84rem}
+.sp th,.sp td{border:1px solid var(--line);padding:8px 10px;vertical-align:top;text-align:left}
+.sp th{background:rgba(74,144,226,.18)}
+.sp .g4{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:12px;margin:10px 0}
+.sp .sub{border:2px solid var(--line);border-radius:18px;padding:12px 14px;background:var(--bg)}
+.sp .sub h4{font-size:1.05rem;margin-top:0}
+.sp .note{background:rgba(255,122,61,.13);border-left:5px solid var(--pri);padding:8px 12px;border-radius:10px;margin:10px 0;font-size:.9rem}
+.sp pre{background:var(--bg);border:2px solid var(--line);border-radius:12px;padding:10px;overflow-x:auto;font-size:.78rem;line-height:1.4;user-select:all}
+.sp details{margin:10px 0}.sp summary{cursor:pointer;font-weight:700}
+.sp .lg{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:.85rem;margin:8px 0}
+.sp .lg i{display:inline-block;width:24px;height:4px;border-radius:2px;vertical-align:middle;margin-right:6px}
+.sp sub,.sp sup{line-height:0}
+.sp .dg{overflow-x:auto;border:2px solid var(--line);border-radius:14px;background:var(--bg);padding:6px}
+.sp .dg svg{display:block;min-width:700px;width:100%;height:auto}
+.sp .dg text{fill:var(--text);font-family:inherit}
+.sp .fl{stroke-dasharray:8 5;animation:spdash 1.2s linear infinite}
+@keyframes spdash{to{stroke-dashoffset:-26}}
+@media (prefers-reduced-motion:reduce){.sp .fl{animation:none}}
 </style>
 </head>
 <body>
@@ -204,6 +230,249 @@ h1{overflow-wrap:anywhere;word-break:keep-all}
 <div id="vacBox" class="hide">
  <div class="top"><button class="ghost" id="vBack">⬅ Quay lại</button><b>🌿 Vòng tuần hoàn V.A.C</b></div>
  <iframe id="vFrame" title="Vòng tuần hoàn V.A.C" style="width:100%;height:calc(100vh - 80px);min-height:620px;border:0;border-radius:18px"></iframe>
+</div>
+<div id="spaceBox" class="hide">
+ <div class="top"><button class="ghost" id="spBack">⬅ Quay lại</button><b>🚀 Nông trại vũ trụ</b></div>
+ <div class="card sp">
+<h2>🚀 Nông trại vũ trụ<br><small style="font-size:.85rem;font-weight:600;opacity:.8">(Mô hình VAC – Nhà kính khép kín ngoài không gian)</small></h2>
+<p class="lead">Từ ao cá, vườn rau và chuồng gà của làng quê Việt Nam đến một hệ sinh thái thu nhỏ trên Mặt Trăng, Sao Hỏa hay các vệ tinh của Sao Mộc: cùng một triết lý “chất thải của khâu này là nguyên liệu của khâu kia”, nhưng được tính toán đến từng gam vật chất.</p>
+
+<h3>1. Nguyên lý vận hành</h3>
+<h4>1.1 Từ VAC mặt đất đến hệ hỗ trợ sự sống tái tạo sinh học (BLSS)</h4>
+<p>VAC truyền thống là một hệ <b>bán khép kín</b>: Mặt Trời, mưa, không khí và đất đai miễn phí của Trái Đất âm thầm “bù” cho mọi thất thoát. Ngoài không gian, những thứ đó không còn. Nông trại vũ trụ giữ nguyên ba trụ cột Vườn – Ao – Chuồng nhưng <b>bọc chúng trong một vỏ kín</b>, thêm một trạm tái chế làm “trái tim” và đưa phi hành đoàn vào làm một mắt xích của vòng tuần hoàn.</p>
+<div class="tw"><table>
+<tr><th>Yếu tố</th><th>VAC mặt đất</th><th>Nông trại vũ trụ (BLSS)</th></tr>
+<tr><td>Ranh giới hệ thống</td><td>Mở: nước mưa, khí quyển, đất, sinh vật tự nhiên ra vào</td><td>Kín: cabin có áp suất, mọi nguyên tử đều được kiểm kê</td></tr>
+<tr><td>Nguồn sáng</td><td>Mặt Trời</td><td>Đèn LED quang phổ chọn lọc, cấp điện từ pin mặt trời hoặc lò phản ứng hạt nhân nhỏ</td></tr>
+<tr><td>Nền trồng</td><td>Đất vườn</td><td>Dung dịch dinh dưỡng (thủy canh), sương dinh dưỡng (khí canh)</td></tr>
+<tr><td>Vật nuôi</td><td>Gà, lợn, cá ao</td><td>Cá rô phi/tôm trong bể kín; dế, sâu bột, ruồi lính đen</td></tr>
+<tr><td>Chất thải</td><td>Ủ phân, thải ra môi trường</td><td>Tái chế gần như toàn bộ thành CO<sub>2</sub>, nước và phân khoáng</td></tr>
+<tr><td>Con người</td><td>Đứng ngoài, thu hoạch</td><td>Là một “sinh vật tiêu thụ” bên trong vòng tuần hoàn</td></tr>
+<tr><td>Mức khép kín</td><td>Thấp, phụ thuộc đầu vào bên ngoài</td><td>Mục tiêu thiết kế 95–99% theo khối lượng</td></tr>
+</table></div>
+
+<h4>1.2 Bốn nguyên lý cốt lõi</h4>
+<ul>
+<li><b>Bảo toàn vật chất:</b> mỗi nguyên tố C, H, O, N, P, K đều có “sổ cái”. Cái gì vào hệ thống phải được tính xem sẽ ra ở đâu.</li>
+<li><b>Hai tầng vòng lặp:</b> vòng <i>nhanh</i> (khí O<sub>2</sub>/CO<sub>2</sub> và nước, chu kỳ phút – ngày) và vòng <i>chậm</i> (dinh dưỡng N, P, K qua sinh khối, chu kỳ tuần – tháng).</li>
+<li><b>Dư thừa chức năng:</b> mỗi chức năng quan trọng (tạo O<sub>2</sub>, lọc nước, cấp đạm) được ít nhất hai phân hệ đảm nhận, để một khâu hỏng không làm sập cả hệ.</li>
+<li><b>Năng lượng là đầu vào thật sự duy nhất:</b> vật chất quay vòng, còn năng lượng thì liên tục được bơm vào (ánh sáng LED, nhiệt, bơm, điện phân) và cuối cùng thải ra dưới dạng nhiệt qua bộ tản nhiệt.</li>
+</ul>
+
+<h4>1.3 Cân bằng khí cơ bản</h4>
+<p>Quang hợp và hô hấp là hai nửa của cùng một phương trình:</p>
+<p style="text-align:center"><b>6CO<sub>2</sub> + 6H<sub>2</sub>O + ánh sáng ⇄ C<sub>6</sub>H<sub>12</sub>O<sub>6</sub> + 6O<sub>2</sub></b></p>
+<p>Theo số liệu tham chiếu của NASA, mỗi người trong một ngày cần khoảng 0,8 kg O<sub>2</sub>, thải khoảng 1 kg CO<sub>2</sub> và quay vòng vài lít nước uống. Thực vật, vi tảo và các bể cá phải được định cỡ sao cho lượng O<sub>2</sub> sinh ra khớp với tổng nhu cầu của người, cá và côn trùng. Các con số cụ thể cần tính lại cho từng nhiệm vụ.</p>
+
+<h4>1.4 “Khép kín 95–99%” nghĩa là gì?</h4>
+<ul>
+<li><b>Khí và nước</b> là phần dễ khép kín nhất. Trạm Vũ trụ Quốc tế (ISS) đã công bố đạt khoảng 98% thu hồi nước năm 2023, và O<sub>2</sub> có thể tái sinh gần như hoàn toàn bằng điện phân hoặc quang hợp.</li>
+<li><b>Thực phẩm</b> là phần khó nhất. Các thí nghiệm mặt đất như BIOS-3 (Nga), MELiSSA (châu Âu) và Cung điện Mặt Trăng 1 (Đại học Hàng không Vũ trụ Bắc Kinh, báo cáo mức khép kín khoảng 98% khi có sâu bột làm nguồn đạm) cho thấy hướng đi khả thi, nhưng chưa có hệ thống nào tự cấp 100% thực phẩm dài hạn mà không cần dự trữ.</li>
+<li><b>1–5% còn lại</b> là rò rỉ khí qua vỏ, tro và muối tích tụ không tái chế được, vi chất cần bổ sung. Phần này được bù bằng kho dự trữ và nguồn tài nguyên tại chỗ (ISRU).</li>
+</ul>
+<div class="note">⚠️ Con số 95–99% là <b>mục tiêu thiết kế</b>, đạt thuyết phục nhất với khí và nước. Với thực phẩm, nên coi dự trữ khô 30–60 ngày là lớp an toàn bắt buộc.</div>
+
+<h3>2. Cấu trúc 4 phân hệ tích hợp</h3>
+<div class="g4">
+<div class="sub"><h4>🌱 2.1 Nhà kính (Vườn)</h4>
+<ul>
+<li><b>Thủy canh</b> (màng dinh dưỡng NFT, nuôi trong nước DWC) cho xà lách, cải, rau muống, rau dền, cà chua lùn.</li>
+<li><b>Khí canh</b> (phun sương vào rễ) cho khoai tây, khoai lang, củ quả; tiết kiệm nước và dễ thu hồi dung dịch.</li>
+<li><b>Đèn LED quang phổ:</b> chủ yếu đỏ (~660 nm) và xanh lam (~450 nm), thêm trắng/xanh lục/đỏ xa; cường độ khoảng 200–500 µmol·m<sup>−2</sup>·s<sup>−1</sup>, chu kỳ sáng–tối lập trình theo từng loài.</li>
+<li><b>Vi tảo <i>Spirulina</i> (<i>Arthrospira platensis</i>):</b> lò phản ứng quang sinh dạng tấm/ống, hấp thụ CO<sub>2</sub> nhanh, thải O<sub>2</sub>, khối khô chứa khoảng 55–70% protein. Chỉ dùng vài chục gam khô mỗi ngày làm bổ sung, không thay cả bữa ăn.</li>
+<li><b>Vào:</b> CO<sub>2</sub>, nước, khoáng, điện. <b>Ra:</b> O<sub>2</sub>, rau củ, hơi nước ngưng tụ thu hồi, phụ phẩm thực vật.</li>
+</ul></div>
+
+<div class="sub"><h4>🐟 2.2 Thủy sản tuần hoàn (Ao)</h4>
+<ul>
+<li><b>Loài nuôi:</b> cá rô phi (<i>Oreochromis niloticus</i>; ăn tạp, chịu được chất lượng nước dao động) và tôm càng xanh (<i>Macrobrachium rosenbergii</i>).</li>
+<li><b>Hệ tuần hoàn kín (RAS):</b> lọc cơ học → <b>lọc sinh học nitrat hóa</b> → sục khí/khử khí → trở lại bể.</li>
+<li><b>Nitrat hóa:</b> NH<sub>3</sub>/NH<sub>4</sub><sup>+</sup> (từ cá) → NO<sub>2</sub><sup>−</sup> (<i>Nitrosomonas</i>) → NO<sub>3</sub><sup>−</sup> (<i>Nitrobacter, Nitrospira</i>). Nước giàu nitrat được bơm sang Vườn làm phân bón; rau lọc lại nước rồi trả về ao (aquaponics).</li>
+<li><b>Thức ăn:</b> Spirulina, bèo tấm (<i>Lemna</i>), bèo hoa dâu (<i>Azolla</i>), bột côn trùng, phụ phẩm rau.</li>
+<li><b>Vào:</b> thức ăn, O<sub>2</sub>, điện. <b>Ra:</b> cá/tôm (đạm), nước giàu nitrat, bùn hữu cơ.</li>
+<li>Cần nghiên cứu thêm: hành vi cá khi trọng lực rất thấp, nên bể thiết kế kín, có dòng chảy định hướng và có sẵn bể mồi vi sinh dự phòng.</li>
+</ul></div>
+
+<div class="sub"><h4>🦗 2.3 Sinh vật nhỏ (Chuồng)</h4>
+<ul>
+<li><b>Loài:</b> dế (<i>Acheta domesticus</i>, dế mèn <i>Gryllus bimaculatus</i>), sâu bột (<i>Tenebrio molitor</i>) và ruồi lính đen (<i>Hermetia illucens</i>) để xử lý chất thải hữu cơ.</li>
+<li><b>Vai trò:</b> thay gà, lợn bằng nguồn đạm tốn rất ít diện tích, nước và thức ăn; hàm lượng protein khô thường vào khoảng 50–70%.</li>
+<li><b>Ăn gì:</b> thân, lá, rễ, củ hỏng, rau thừa của Vườn; bã tảo và xác sinh khối.</li>
+<li><b>Thải gì:</b> phân côn trùng (frass) giàu N-P-K, đưa qua trạm tái chế rồi về dung dịch dinh dưỡng của Vườn.</li>
+<li><b>Vào:</b> phụ phẩm thực vật, O<sub>2</sub>. <b>Ra:</b> đạm côn trùng, frass, một ít CO<sub>2</sub>.</li>
+<li>Lưu ý: kiểm soát thoát ra ngoài, dị ứng với chitin, độ ẩm và nhiệt độ ổn định.</li>
+</ul></div>
+
+<div class="sub"><h4>♻️ 2.4 Trạm tái chế khí &amp; chất thải</h4>
+<ul>
+<li><b>Thu gom:</b> nước tiểu, phân, nước xám, xác thực vật/động vật, frass.</li>
+<li><b>Nước:</b> chưng cất/màng lọc rồi lọc sinh học và khử trùng, tương tự dây chuyền thu hồi nước trên ISS, cho nước uống và nước tưới.</li>
+<li><b>Chất rắn:</b> phân hủy kỵ khí (sinh khí CH<sub>4</sub> + CO<sub>2</sub>), ủ hiếu khí nhiệt, hoặc oxy hóa ướt/nước siêu tới hạn, chuyển hóa chất hữu cơ thành CO<sub>2</sub>, nước và <b>tro khoáng</b> (K, P, Ca, Mg, S).</li>
+<li><b>Khí:</b> tách/nén CO<sub>2</sub> và cấp lại cho nhà kính (~1.000–1.200 ppm), điện phân nước tạo O<sub>2</sub>, phản ứng Sabatier (CO<sub>2</sub> + 4H<sub>2</sub> → CH<sub>4</sub> + 2H<sub>2</sub>O) để thu hồi nước, xúc tác phân hủy khí ethylene và VOC làm hại cây.</li>
+<li><b>Phân khoáng:</b> urê/amoni chuyển thành nitrat, cân chỉnh dung dịch dinh dưỡng, theo dõi muối Na<sup>+</sup>/Cl<sup>−</sup> tích tụ.</li>
+<li><b>Ra:</b> CO<sub>2</sub>, nước sạch, dung dịch phân khoáng.</li>
+</ul></div>
+</div>
+
+<h3>3. Bảng phân tích thích nghi môi trường</h3>
+<h4>3.1 Thông số nền (giá trị xấp xỉ)</h4>
+<div class="tw"><table>
+<tr><th>Thông số</th><th>Mặt Trăng</th><th>Sao Hỏa</th><th>Europa</th><th>Ganymede</th></tr>
+<tr><td>Trọng lực</td><td>0,166 g</td><td>0,38 g</td><td>0,134 g</td><td>0,146 g</td></tr>
+<tr><td>Chu kỳ sáng–tối</td><td>~29,5 ngày (khoảng 14,75 ngày sáng và 14,75 ngày tối)</td><td>24 giờ 39 phút</td><td>~3,55 ngày</td><td>~7,15 ngày</td></tr>
+<tr><td>Bức xạ Mặt Trời</td><td>~1.360 W/m²</td><td>~590 W/m² ngoài khí quyển (~43% Trái Đất)</td><td>~50 W/m² (~1/27)</td><td>~50 W/m² (~1/27)</td></tr>
+<tr><td>Nhiệt độ bề mặt</td><td>−170 đến +120 °C (hố cực tối có thể ~−230 °C)</td><td>trung bình ~−60 °C (−125 đến +20 °C)</td><td>khoảng −220 đến −150 °C</td><td>khoảng −200 đến −120 °C</td></tr>
+<tr><td>Liều bức xạ bề mặt</td><td>~1,3 mSv/ngày</td><td>~0,7 mSv/ngày</td><td>cỡ vài Sv/ngày (nguy hiểm chết người)</td><td>cỡ vài chục mSv/ngày</td></tr>
+</table></div>
+<p style="font-size:.85rem;opacity:.8">Để so sánh: bức xạ nền tự nhiên trên Trái Đất chỉ khoảng 0,007 mSv/ngày. Các giá trị trên là số xấp xỉ theo phép đo và mô hình đã công bố, cần kiểm chứng lại khi thiết kế thực tế.</p>
+
+<h4>3.2 Thách thức và giải pháp kỹ thuật</h4>
+<div class="tw"><table style="min-width:820px">
+<tr><th style="width:12%">Yếu tố</th><th>Mặt Trăng</th><th>Sao Hỏa</th><th>Europa / Ganymede</th></tr>
+<tr><td><b>Trọng lực</b></td>
+<td><b>Thách thức:</b> 1/6 g làm nước và dung dịch không chảy tự nhiên, rễ và cá mất định hướng.<br><b>Giải pháp:</b> tưới cưỡng bức bằng bơm, giá thể mao dẫn, bể cá kín có dòng chảy định hướng; thử nghiệm máy ly tâm cỡ nhỏ.</td>
+<td><b>Thách thức:</b> 0,38 g thấp hơn Trái Đất nhưng gần với mức mà cây còn phản ứng ổn.<br><b>Giải pháp:</b> thiết kế gần giống mặt đất, ít phải bù trọng lực; ưu tiên làm nơi đặt các bể cá lớn.</td>
+<td><b>Thách thức:</b> ~0,13–0,15 g, thấp nhất trong ba nơi.<br><b>Giải pháp:</b> mô-đun thủy canh/khí canh bơm cưỡng bức hoàn toàn, tuần hoàn khí bằng quạt, côn trùng nuôi trong khay kín.</td></tr>
+<tr><td><b>Bức xạ</b></td>
+<td><b>Thách thức:</b> không có từ trường và khí quyển; tia vũ trụ và hạt Mặt Trời.<br><b>Giải pháp:</b> chôn nhà kính dưới 2–3 m regolith hoặc đặt trong ống dung nham; phi hành đoàn có hầm trú bão Mặt Trời.</td>
+<td><b>Thách thức:</b> khí quyển mỏng, tia vũ trụ vẫn đáng kể.<br><b>Giải pháp:</b> phủ regolith, bao quanh bằng lớp nước hoặc băng; đặt trong hang/ống dung nham hoặc hố trũng.</td>
+<td><b>Thách thức:</b> vành đai bức xạ của Sao Mộc, Europa chịu rất mạnh, Ganymede nhẹ hơn nhờ từ trường riêng nhưng vẫn cao.<br><b>Giải pháp:</b> đặt dưới nhiều mét băng nước làm lớp chắn, ưu tiên Ganymede; phi hành đoàn và nhà kính ở sâu dưới bề mặt.</td></tr>
+<tr><td><b>Ánh sáng</b></td>
+<td><b>Thách thức:</b> đêm dài ~14 ngày Trái Đất.<br><b>Giải pháp:</b> LED hoàn toàn, nguồn điện từ lò phân hạch nhỏ (loại như Kilopower) hoặc điểm cực có ánh sáng gần như liên tục; ống dẫn sáng/quang học tập trung ánh nắng khi có thể.</td>
+<td><b>Thách thức:</b> ánh sáng yếu hơn ~57%, bão bụi che phủ nhiều tuần.<br><b>Giải pháp:</b> LED bổ sung hoặc thay thế; pin mặt trời kết hợp lò hạt nhân dự phòng; chiếu sáng theo mùa.</td>
+<td><b>Thách thức:</b> Mặt Trời chỉ còn ~1/27, không đủ cho thực vật.<br><b>Giải pháp:</b> 100% LED chạy bằng lò phân hạch; tối ưu quang phổ và chu kỳ chiếu để giảm điện năng.</td></tr>
+<tr><td><b>Nhiệt độ</b></td>
+<td><b>Thách thức:</b> dao động nhiệt cực lớn ngày–đêm.<br><b>Giải pháp:</b> vỏ cách nhiệt nhiều lớp, chôn dưới regolith, bể nước làm “pin nhiệt”, bộ tản nhiệt để thải nhiệt của đèn LED và lò phản ứng.</td>
+<td><b>Thách thức:</b> lạnh ổn định ~−60 °C.<br><b>Giải pháp:</b> cách nhiệt, tận dụng nhiệt thải của LED và lò phản ứng để sưởi nhà kính; chôn một phần dưới đất.</td>
+<td><b>Thách thức:</b> cực lạnh, nhưng băng bao quanh cách nhiệt tốt.<br><b>Giải pháp:</b> tận dụng nhiệt thải từ lò phản ứng để làm tan băng; hệ trao đổi nhiệt kín, cách ly với lớp băng ngoài.</td></tr>
+<tr><td><b>Thổ nhưỡng</b></td>
+<td><b>Thách thức:</b> regolith sắc, bụi tĩnh điện, nghèo chất hữu cơ và đạm.<br><b>Giải pháp:</b> không trồng trực tiếp trong regolith mà dùng thủy canh/khí canh; regolith chủ yếu để chắn bức xạ và khai thác oxy, kim loại; khoang đệm khí (airlock) kèm bộ hút bụi tĩnh điện.</td>
+<td><b>Thách thức:</b> regolith chứa perchlorate độc.<br><b>Giải pháp:</b> rửa regolith hoặc xử lý sinh học bằng vi khuẩn khử perchlorate nếu muốn dùng làm nền trồng; thủy canh vẫn là phương án chính; khai thác CO<sub>2</sub> từ khí quyển (~95% CO<sub>2</sub>) cho nhà kính.</td>
+<td><b>Thách thức:</b> không có đất, bề mặt là băng nước lẫn muối.<br><b>Giải pháp:</b> nguồn nước dồi dào từ băng; toàn bộ dinh dưỡng đi theo vòng tuần hoàn kín, cần đưa khoáng từ Trái Đất hoặc phát hiện từ muối tại chỗ.</td></tr>
+</table></div>
+<div class="note">💡 <b>Tóm lại:</b> Sao Hỏa thuận lợi nhất về trọng lực và CO<sub>2</sub> tại chỗ; Mặt Trăng gần Trái Đất nhất nên là nơi thử nghiệm; Ganymede là ứng viên “có nước” duy nhất ở Sao Mộc nhưng đòi hỏi nguồn điện hạt nhân và chắn bức xạ rất dày.</div>
+
+<h3>4. Sơ đồ dòng chảy vật chất</h3>
+<p>Sơ đồ dưới đây mô tả bốn dòng chảy chính giữa bốn phân hệ và phi hành đoàn (các nét đứt chạy theo chiều dòng vật chất).</p>
+<div class="lg">
+<span><i style="background:#2f7fd8"></i>O<sub>2</sub></span>
+<span><i style="background:#e07b39"></i>CO<sub>2</sub></span>
+<span><i style="background:#14a3a3"></i>Nước</span>
+<span><i style="background:#3ba55c"></i>Dinh dưỡng / thực phẩm</span>
+<span><i style="background:#8d6e63"></i>Chất thải / phụ phẩm</span>
+</div>
+<div class="dg">
+<svg viewBox="0 0 760 560" role="img" aria-label="Sơ đồ dòng chảy O2, CO2, nước và dinh dưỡng giữa Vườn, Ao, Chuồng, Trạm tái chế và phi hành đoàn">
+<defs>
+<marker id="mO" viewBox="0 0 11 11" markerWidth="11" markerHeight="11" refX="9" refY="5.5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0L11 5.5 0 11z" fill="#2f7fd8"/></marker>
+<marker id="mC" viewBox="0 0 11 11" markerWidth="11" markerHeight="11" refX="9" refY="5.5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0L11 5.5 0 11z" fill="#e07b39"/></marker>
+<marker id="mW" viewBox="0 0 11 11" markerWidth="11" markerHeight="11" refX="9" refY="5.5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0L11 5.5 0 11z" fill="#14a3a3"/></marker>
+<marker id="mN" viewBox="0 0 11 11" markerWidth="11" markerHeight="11" refX="9" refY="5.5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0L11 5.5 0 11z" fill="#3ba55c"/></marker>
+<marker id="mX" viewBox="0 0 11 11" markerWidth="11" markerHeight="11" refX="9" refY="5.5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0L11 5.5 0 11z" fill="#8d6e63"/></marker>
+</defs>
+<g fill="none" stroke-width="2.5" stroke-linecap="round">
+<path class="fl" stroke="#3ba55c" marker-end="url(#mN)" d="M210 45H548"/>
+<path class="fl" stroke="#14a3a3" marker-end="url(#mW)" d="M550 80H212"/>
+<path class="fl" stroke="#2f7fd8" marker-end="url(#mO)" d="M140 101L318 240"/>
+<path class="fl" stroke="#3ba55c" marker-end="url(#mN)" d="M170 101L350 240"/>
+<path class="fl" stroke="#e07b39" marker-end="url(#mC)" d="M285 290C230 290 205 200 197 104"/>
+<path class="fl" stroke="#3ba55c" marker-end="url(#mN)" d="M600 101L440 240"/>
+<path class="fl" stroke="#3ba55c" marker-end="url(#mN)" d="M600 459L440 320"/>
+<path class="fl" stroke="#8d6e63" marker-end="url(#mX)" d="M200 98C470 150 650 250 640 456"/>
+<path class="fl" stroke="#8d6e63" marker-end="url(#mX)" d="M330 320L172 458"/>
+<path class="fl" stroke="#14a3a3" marker-end="url(#mW)" d="M195 459L350 322"/>
+<path class="fl" stroke="#8d6e63" marker-end="url(#mX)" d="M550 495H212"/>
+<path class="fl" stroke="#e07b39" marker-end="url(#mC)" d="M40 459V104"/>
+<path class="fl" stroke="#14a3a3" marker-end="url(#mW)" d="M70 459V104"/>
+<path class="fl" stroke="#3ba55c" marker-end="url(#mN)" d="M100 459V104"/>
+</g>
+<g stroke-width="3">
+<rect x="20" y="20" width="190" height="80" rx="16" fill="rgba(59,165,92,.16)" stroke="#3ba55c"/>
+<rect x="550" y="20" width="190" height="80" rx="16" fill="rgba(20,163,163,.16)" stroke="#14a3a3"/>
+<rect x="550" y="460" width="190" height="80" rx="16" fill="rgba(224,123,57,.16)" stroke="#e07b39"/>
+<rect x="20" y="460" width="190" height="80" rx="16" fill="rgba(141,110,99,.18)" stroke="#8d6e63"/>
+<rect x="285" y="240" width="190" height="80" rx="40" fill="rgba(74,144,226,.18)" stroke="#4a90e2"/>
+</g>
+<g text-anchor="middle" font-weight="700" font-size="15">
+<text x="115" y="50">🌱 Nhà kính (Vườn)</text>
+<text x="645" y="50">🐟 Thủy sản (Ao)</text>
+<text x="645" y="490">🦗 Côn trùng (Chuồng)</text>
+<text x="115" y="490">♻️ Trạm tái chế</text>
+<text x="380" y="276">👩‍🚀 Phi hành đoàn</text>
+</g>
+<g text-anchor="middle" font-size="11" opacity=".85">
+<text x="115" y="72">thủy canh · khí canh · LED</text><text x="115" y="88">+ Spirulina</text>
+<text x="645" y="72">cá rô phi · tôm</text><text x="645" y="88">lọc nitrat hóa</text>
+<text x="645" y="512">dế · sâu bột</text><text x="645" y="528">ruồi lính đen</text>
+<text x="115" y="512">khí · nước · chất thải</text><text x="115" y="528">→ CO₂, nước, khoáng</text>
+<text x="380" y="298">ăn · thở · thải</text>
+</g>
+<g font-size="12" font-weight="700">
+<text x="380" y="37" text-anchor="middle" fill="#3ba55c" style="fill:#3ba55c">Tảo · bèo → thức ăn cá</text>
+<text x="380" y="98" text-anchor="middle" style="fill:#14a3a3">Nước giàu nitrat (NO₃⁻)</text>
+<text x="222" y="170" text-anchor="end" style="fill:#2f7fd8">O₂</text>
+<text x="278" y="172" style="fill:#3ba55c">Rau · Spirulina</text>
+<text x="204" y="236" text-anchor="end" style="fill:#e07b39">CO₂ hô hấp</text>
+<text x="536" y="172" style="fill:#3ba55c">Cá · tôm</text>
+<text x="528" y="402" text-anchor="end" style="fill:#3ba55c">Đạm côn trùng</text>
+<text x="668" y="296" style="fill:#8d6e63">Phụ phẩm</text>
+<text x="668" y="312" style="fill:#8d6e63">thực vật</text>
+<text x="232" y="402" text-anchor="end" style="fill:#8d6e63">Chất thải</text>
+<text x="268" y="402" style="fill:#14a3a3">Nước uống</text>
+<text x="380" y="484" text-anchor="middle" style="fill:#8d6e63">Phân côn trùng (frass), xác sinh khối</text>
+</g>
+<g font-size="11" font-weight="700" text-anchor="middle">
+<text transform="translate(32 300) rotate(-90)" style="fill:#e07b39">CO₂</text>
+<text transform="translate(62 300) rotate(-90)" style="fill:#14a3a3">Nước sạch</text>
+<text transform="translate(92 300) rotate(-90)" style="fill:#3ba55c">Phân khoáng</text>
+</g>
+</svg>
+</div>
+
+<h4>Ma trận dòng chảy</h4>
+<div class="tw"><table>
+<tr><th>Dòng</th><th>Từ</th><th>Đến</th><th>Ghi chú</th></tr>
+<tr><td><b style="color:#2f7fd8">O<sub>2</sub></b></td><td>Nhà kính, Spirulina; điện phân từ Trạm</td><td>Phi hành đoàn, cá/tôm, côn trùng</td><td>Điều khiển bằng cảm biến, ưu tiên quang hợp, điện phân là dự phòng.</td></tr>
+<tr><td><b style="color:#e07b39">CO<sub>2</sub></b></td><td>Phi hành đoàn, vật nuôi, Trạm tái chế (đốt/oxy hóa chất thải)</td><td>Nhà kính, Spirulina</td><td>Duy trì ~1.000–1.200 ppm trong khoang cây; dư thì tách và nén.</td></tr>
+<tr><td><b style="color:#14a3a3">Nước</b></td><td>Thoát hơi cây, ngưng tụ khí ẩm, nước tiểu và nước xám qua Trạm; Ao</td><td>Phi hành đoàn, tưới cây, bể cá</td><td>Vòng kín, mục tiêu thu hồi ≥ 98%; phần hụt bù từ băng tại chỗ.</td></tr>
+<tr><td><b style="color:#3ba55c">Dinh dưỡng</b></td><td>Vườn (rau, Spirulina), Ao (cá/tôm), Chuồng (côn trùng)</td><td>Phi hành đoàn; chất thải quay về Trạm rồi trở lại Vườn dưới dạng phân khoáng</td><td>Vòng chậm nhất; cần theo dõi N, P, K, vi chất, muối.</td></tr>
+</table></div>
+
+<details><summary>📋 Mã Mermaid (sao chép để chỉnh sửa)</summary>
+<pre>flowchart LR
+  V["🌱 Nhà kính (Vườn)"]
+  A["🐟 Thủy sản (Ao)"]
+  C["🦗 Côn trùng (Chuồng)"]
+  T["♻️ Trạm tái chế"]
+  P(("👩‍🚀 Phi hành đoàn"))
+  V -- "O₂" --&gt; P
+  V -- "Rau, Spirulina" --&gt; P
+  A -- "Cá, tôm" --&gt; P
+  C -- "Đạm côn trùng" --&gt; P
+  P -- "CO₂" --&gt; V
+  P -- "Chất thải" --&gt; T
+  T -- "Nước uống" --&gt; P
+  V -- "Tảo, bèo (thức ăn cá)" --&gt; A
+  A -- "Nước giàu nitrat" --&gt; V
+  V -- "Phụ phẩm thực vật" --&gt; C
+  C -- "Phân côn trùng" --&gt; T
+  T -- "CO₂" --&gt; V
+  T -- "Nước sạch" --&gt; V
+  T -- "Phân khoáng" --&gt; V</pre></details>
+
+<h3>5. Rủi ro và hướng phát triển</h3>
+<ul>
+<li><b>Sập vi sinh:</b> bể lọc nitrat hóa sụp đổ làm amoniac tăng vọt; cần bể mồi dự phòng và cảm biến NH<sub>4</sub><sup>+</sup>, NO<sub>2</sub><sup>−</sup> liên tục.</li>
+<li><b>Dịch bệnh cây trồng:</b> một mầm bệnh có thể lây khắp nhà kính; chia nhiều khoang độc lập, đa dạng giống, khử trùng dung dịch bằng tia UV.</li>
+<li><b>Tích tụ khí độc và muối:</b> ethylene, VOC, Na<sup>+</sup>, Cl<sup>−</sup>; cần xúc tác lọc khí và xả/lọc định kỳ.</li>
+<li><b>Mất điện:</b> toàn hệ thống phụ thuộc năng lượng; cần ít nhất hai nguồn điện độc lập và kho thực phẩm khô dự trữ.</li>
+<li><b>Lộ trình gợi ý:</b> thử nghiệm quy mô nhỏ trên Mặt Trăng (gần Trái Đất, nhận hỗ trợ nhanh) → mở rộng sang Sao Hỏa → cân nhắc Ganymede khi có năng lượng hạt nhân và chắn bức xạ đủ tin cậy.</li>
+</ul>
+
+<h3>6. Kết luận</h3>
+<p>Nông trại vũ trụ không phải là bản sao của VAC đặt lên tàu, mà là sự <b>nâng cấp lên mức hệ thống</b>: Vườn trồng và tạo O<sub>2</sub>, Ao biến đạm thành cá, Chuồng nhỏ biến phụ phẩm thành đạm côn trùng, còn Trạm tái chế khép vòng bằng cách trả lại CO<sub>2</sub>, nước và phân khoáng. Phi hành đoàn không đứng ngoài mà là một mắt xích. Với năng lượng dồi dào, che chắn bức xạ và dự phòng nhiều lớp, mô hình này là nền móng để con người sống lâu dài ngoài Trái Đất.</p>
+<p style="font-size:.8rem;opacity:.75">Tham khảo: BIOS-3 (Nga), MELiSSA (ESA), Cung điện Mặt Trăng 1 (Beihang), hệ ECLSS của ISS, tài liệu Baseline Values and Assumptions của NASA. Các số liệu mang tính ước lượng để thiết kế ý tưởng, không thay thế tính toán kỹ thuật chi tiết.</p>
+ </div>
 </div>
 <script type="text/plain" id="vacSrc"><!DOCTYPE html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Vòng tuần hoàn V.A.C</title>
 <style>
@@ -355,6 +624,7 @@ addEventListener('pagehide',save);render();
 <div id="farmBox" class="hide">
  <div class="top"><button class="ghost" id="fb">⬅ Quay lại</button><b>🚜 Nông trại nhỏ</b></div>
  <button class="sec" id="vacBtn" style="width:100%;margin:6px 0">🌿 Vòng tuần hoàn V.A.C (Vườn – Ao – Chuồng)</button>
+ <button class="sec" id="spaceBtn" style="width:100%;margin:6px 0;background:#5b4bc4">🚀 Nông trại vũ trụ (VAC – Nhà kính khép kín ngoài không gian)</button>
  <div class="card">
   <div class="top"><b id="flv"></b><span id="fse"></span></div>
   <div style="text-align:right"><label>Mùa: <select id="fsel"><option value="-1">Tự đổi</option><option value="0">🌸 Xuân</option><option value="1">☀️ Hạ</option><option value="2">🍂 Thu</option><option value="3">❄️ Đông</option></select></label></div>
@@ -587,7 +857,7 @@ $("rsf").onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const j=J
  for(const n in inc){if(n==="__proto__"||n==="constructor"||!/^.{2,40}$/.test(n)||typeof inc[n]!=="object"||!inc[n]||!inc[n].h)continue;if(!us[n]||(inc[n]._ts||0)>(us[n]._ts||0)){us[n]=inc[n];k++}}
  save(us);$("authMsg").textContent="";$("stw").textContent="✅ Đã khôi phục "+k+" tài khoản. Hãy đăng nhập nhé!"}catch(x){$("stw").textContent="File sao lưu không đọc được."}e.target.value=""};
 let cur=null,reg=false;
-function show(id){document.querySelector(".app").style.maxWidth="";["auth","menu","vilBox","game","end","colorBox","mixBox","petBox","farmBox","vacBox","cardBox","modeBox","dictBox","friendBox","visitBox","tfBox","famBox","aiBox","musicBox"].forEach(x=>$(x).classList.toggle("hide",x!==id))}
+function show(id){document.querySelector(".app").style.maxWidth="";["auth","menu","vilBox","game","end","colorBox","mixBox","petBox","farmBox","vacBox","spaceBox","cardBox","modeBox","dictBox","friendBox","visitBox","tfBox","famBox","aiBox","musicBox"].forEach(x=>$(x).classList.toggle("hide",x!==id))}
 $("switch").onclick=()=>{reg=!reg;$("authTitle").textContent=$("authBtn").textContent=reg?"Đăng ký":"Đăng nhập";$("switch").textContent=reg?"Đã có tài khoản? Đăng nhập":"Chưa có tài khoản? Đăng ký";$("authMsg").textContent=""};
 $("authBtn").onclick=async()=>{
  const n=$("u").value.trim().toLowerCase(),p=$("p").value,m=$("authMsg");let us=users();
@@ -781,6 +1051,8 @@ $("fb").onclick=menu;
 $("vacBtn").onclick=()=>{$("vFrame").srcdoc=$("vacSrc").textContent.replace(/<\\\/script/g,"</script");show("vacBox")};
 window.__vacHost={who:()=>cur&&users()[cur]?cur:null,load(){const u=users()[cur];return u&&u.vac||null},save(g){const us=users();if(!cur||!us[cur])return;us[cur].vac=g;save(us)}};
 $("vBack").onclick=()=>{try{speechSynthesis.cancel()}catch(e){}$("vFrame").srcdoc="";show("farmBox");farmRender()};
+$("spaceBtn").onclick=()=>{show("spaceBox");document.querySelector(".app").style.maxWidth="960px";window.scrollTo(0,0)};
+$("spBack").onclick=()=>{show("farmBox");farmRender()};
 /* ===== Âm thanh Web Audio ===== */
 let AC;function tone(f,d,t0=0,v=.07,type="sine"){if(!SND)return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();const o=AC.createOscillator(),g=AC.createGain(),t=AC.currentTime+t0;o.type=type;o.frequency.value=f;o.connect(g);g.connect(AC.destination);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.start(t);o.stop(t+d)}catch(e){}}
 const SFX={ok:()=>{tone(660,.18);tone(880,.25,.12)},bad:()=>tone(260,.3,0,.05,"triangle"),pop:()=>tone(520,.1),win:()=>[523,659,784,1047].forEach((f,i)=>tone(f,.25,i*.12))};
