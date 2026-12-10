@@ -212,8 +212,8 @@ h1{overflow-wrap:anywhere;word-break:keep-all}
 <script type="text/plain" id="spaceSrc"><!DOCTYPE html>
 <html lang="vi"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Nông trại vũ trụ</title>
-<meta name="claude:search" content="Game học tiếng Anh về nông trại vũ trụ khép kín (BLSS) theo mô hình Vườn – Ao – Chuồng. Người chơi quản lý bốn khoang và sáu chỉ số sinh tồn tại căn cứ Mặt Trăng, Sao Hỏa, Ganymede, chơi ba mini-game và tra sổ tay từ vựng CEFR A1–B2. Giống game quản lý sinh thái không gian thu nhỏ.">
+<title>Nông trại vũ trụ – Astro-VAC Survival</title>
+<meta name="claude:search" content="Game mô phỏng sinh tồn bằng tiếng Việt: điều hành trạm sinh thái khép kín Vườn – Ao – Chuồng – Tái chế cho phi hành đoàn trên Mặt Trăng, Sao Hỏa và Ganymede. Mỗi ngày chăm sóc cây, cá, côn trùng, xử lý biến cố như bão bụi hay bức xạ. Có chế độ Thư giãn và Sinh tồn, tự lưu tiến độ. Giống game quản lý căn cứ vũ trụ thu nhỏ.">
 <style>
 :root{--bg:#eaf6ee;--card:#fff;--tx:#12301f;--mut:#5b7566;--ln:#cfe4d6;--g:#1fa862;--b:#2f7fd8;--r:#d6453d;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0a1020;--card:#131c30;--tx:#e6f0ff;--mut:#9fb3cc;--ln:#25334f;color-scheme:dark}}
@@ -221,7 +221,7 @@ h1{overflow-wrap:anywhere;word-break:keep-all}
 html{scroll-padding-top:env(safe-area-inset-top,0px)}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.45 system-ui,"Segoe UI",sans-serif}
-.w{max-width:820px;margin:auto;padding:12px}
+.w{max-width:860px;margin:auto;padding:12px}
 h1{font-size:1.3rem;margin:4px 0 8px}
 .row{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
 button{font:inherit;font-weight:600;border:2px solid var(--ln);background:var(--card);color:var(--tx);border-radius:12px;padding:7px 11px;cursor:pointer}
@@ -229,145 +229,102 @@ button.on{background:var(--g);border-color:var(--g);color:#fff}
 button.p{background:var(--b);border-color:var(--b);color:#fff}
 button:disabled{opacity:.45;cursor:not-allowed}
 .card{background:var(--card);border:2px solid var(--ln);border-radius:16px;padding:12px;margin:10px 0}
-.gs{display:grid;grid-template-columns:repeat(auto-fit,minmax(115px,1fr));gap:6px}
+.gs{display:grid;grid-template-columns:repeat(auto-fit,minmax(118px,1fr));gap:6px}
 .gc{background:var(--card);border:2px solid var(--ln);border-radius:12px;padding:5px 8px;font-size:.78rem}
 .bar{height:8px;border-radius:5px;background:var(--ln);overflow:hidden;margin-top:3px}.bar i{display:block;height:100%;transition:width .4s}
-.opt{display:block;width:100%;text-align:left;margin:6px 0}
-.opt.ok{background:var(--g);color:#fff;border-color:var(--g)}.opt.no{background:var(--r);color:#fff;border-color:var(--r)}
-.nodes{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:6px;margin:8px 0}
-.big{font-size:1.15rem;font-weight:600}
-.vc{border-left:6px solid var(--g)}
-.tag{font-size:.7rem;padding:1px 8px;border-radius:9px;background:var(--b);color:#fff;font-weight:700}
+.mods{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:10px}
+.mods .card{margin:0}
 .mut{color:var(--mut);font-size:.85rem}
+.opt{display:block;width:100%;text-align:left;margin:6px 0}
 svg text{fill:var(--tx);font-family:inherit}
 .fl{stroke-dasharray:7 5;animation:d 1s linear infinite}@keyframes d{to{stroke-dashoffset:-24}}
 @media (prefers-reduced-motion:reduce){.fl{animation:none}}
-#toast{position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:#12301f;color:#fff;padding:8px 14px;border-radius:14px;display:none;max-width:90vw;text-align:center;z-index:9}
+.ev{border-color:#e8a317;background:rgba(232,163,23,.12)}
+summary{cursor:pointer;font-weight:700}
 </style></head><body><div class="w">
-<div id="hd"></div><div class="row" id="tabs" style="margin:10px 0"></div><div id="view"></div></div><div id="toast"></div>
+<div id="hd"></div><div id="view"></div></div>
 <script>
-const $=s=>document.querySelector(s),q=s=>String(s).replace(/"/g,'&quot;'),cl=x=>Math.max(0,Math.min(100,x)),sh=a=>a.map(x=>[Math.random(),x]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]),ri=(a,b)=>a+Math.floor(Math.random()*(b-a+1)),fm=x=>String(+x.toFixed(2));
-const K='spacevac1',SS0=()=>({reserve:45,isru:60,salt:10,eth:10,nh4:10,fresh:0,main:1,bk:10,bio:2}),init=()=>({links:[],words:[],base:0,day:1,score:0,g:{o2:70,co2:35,water:70,nut:70,energy:70,health:80},ss:SS0()});
+const $=s=>document.querySelector(s),cl=x=>Math.max(0,Math.min(100,x)),ri=(a,b)=>a+Math.floor(Math.random()*(b-a+1)),sh=a=>a.map(x=>[Math.random(),x]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]);
+const K='astrovac1',AP=m=>m=='relax'?6:4;
+const MP=[{n:'🌙 Mặt Trăng',goal:20,sky:'#8b93a1',note:'Đêm dài 14 ngày · trọng lực 1/6g · trạm trong ống dung nham · tiếp tế mỗi 7 ngày',isru:'🧊 Lấy băng cực'},{n:'🔴 Sao Hỏa',goal:30,sky:'#b4532a',note:'Bão bụi làm yếu pin mặt trời · hút CO₂ khí quyển · đất có perchlorate nên dùng thủy canh',isru:'🌬️ Hút CO₂ khí quyển'},{n:'🧊 Ganymede',goal:40,sky:'#6aa6c8',note:'Bức xạ mạnh · ánh sáng yếu · trạm dưới băng dày · lò hạt nhân mini + 100% đèn LED',isru:'🔥 Nấu băng lấy nước'}];
+const CR={leaf:['🥬','Rau lá',50],pot:['🥔','Khoai/củ',25],bean:['🫘','Đậu',34],spir:['🌀','Spirulina',60]};
+const NM={leaf:'rau lá',pot:'khoai',bean:'đậu',spir:'tảo Spirulina',fish:'cá',ins:'côn trùng'};
+const E=[
+{t:'🌪️ Bão bụi Sao Hỏa',m:[1],storm:1,d:'Bụi phủ kín pin mặt trời. Điện năng sẽ yếu trong nhiều ngày.',c:[{l:'Chuyển đèn LED sang chế độ tiết kiệm',f:{energy:8},r:'Điện được giữ lại.'},{l:'Ra ngoài lau pin mặt trời',f:{health:-15,energy:3},r:'Nguy hiểm! Sức khỏe giảm.'},{l:'Bỏ qua, chờ bão tan',f:{energy:-15},r:'Điện tụt mạnh.'}]},
+{t:'🧫 Sập bộ lọc vi sinh bể cá',d:'Vi khuẩn trong bể lọc chết, amoniac tăng, cá bị stress.',c:[{l:'Ngừng cho ăn, sục khí và cấy lại vi sinh',f:{bio:50},r:'Lọc sinh học hồi phục.'},{l:'Cho cá ăn nhiều hơn',f:{bio:-20,water:-8},r:'Nước bẩn hơn.'},{l:'Đổ nước bể sang vườn',f:{nut:-10,water:-10},r:'Cây bị sốc, mất nước.'}]},
+{t:'☣️ Rò rỉ khí ethylene',d:'Khí ethylene tích tụ trong nhà kính, lá vàng và quả chín quá nhanh.',c:[{l:'Chạy bộ lọc xúc tác, bỏ quả chín quá',f:{o2:6,nut:4},r:'Không khí sạch trở lại.'},{l:'Tăng cường độ đèn LED',f:{energy:-6,nut:-8},r:'Không giúp được gì.'},{l:'Đóng cửa thông gió và chờ',f:{o2:-10,nut:-10},r:'Khí độc ở lại lâu hơn.'}]},
+{t:'☢️ Đợt bức xạ từ Sao Mộc',m:[2],d:'Vành đai bức xạ của Sao Mộc tăng đột ngột ngoài hành lang.',c:[{l:'Cả đội xuống hầm dưới băng, dừng việc ngoài',f:{health:3},r:'Lớp băng che chắn an toàn.'},{l:'Tiếp tục làm việc như bình thường',f:{health:-20},r:'Sức khỏe giảm mạnh.'},{l:'Tắt lò phản ứng cho an toàn',f:{energy:-20,health:-10},r:'Mất điện mà vẫn bị bức xạ.'}]},
+{t:'🧂 Muối khoáng tích tụ',d:'Muối tăng trong dung dịch dinh dưỡng, rễ cây bắt đầu héo.',c:[{l:'Xả lọc muối và bù khoáng',f:{salt:-40,nut:6},r:'Rễ khỏe lại.'},{l:'Thêm phân bón cho cây',f:{salt:15,nut:-8},r:'Muối còn tăng thêm.'},{l:'Chờ xem sao',f:{salt:10},r:'Muối tiếp tục tăng.'}]},
+{t:'🔴 Perchlorate lẫn vào dung dịch',m:[1],d:'Bụi đất Sao Hỏa chứa perchlorate lọt vào hệ thủy canh.',c:[{l:'Rửa lọc bằng nước, giữ thủy canh kín',f:{salt:-20,water:-5},r:'Độc tố được loại bỏ.'},{l:'Trồng thẳng cây vào đất Sao Hỏa',f:{health:-10,nut:-10},r:'Cây hấp thụ chất độc.'},{l:'Không làm gì',f:{health:-6,nut:-6},r:'Cây yếu dần.'}]}];
+function init(map,mode,won){return{map,mode,won:won||[0,0,0],day:1,ap:AP(mode),g:{o2:75,co2:35,water:75,nut:70,energy:75,health:90},c:{leaf:0,pot:0,bean:0,spir:0},fish:0,ins:0,st:{leaf:0,pot:0,bean:0,spir:0,fish:0,ins:0,waste:2},salt:10,bio:90,res:mode=='relax'?45:30,meal:0,storm:0,shield:0,ev:-1,eo:[0,1,2],over:'',log:['Chào mừng! Chăm sóc vườn, ao, chuồng rồi bấm “Kết thúc ngày”.']}}
 let S;try{S=JSON.parse(localStorage.getItem(K))}catch(e){}
-if(!S||!S.g)S=init();S.ss=Object.assign(SS0(),S.ss||{});if(!Array.isArray(S.words))S.words=[];
+if(!S||!S.g||!S.st)S=init(0,'relax');
 const save=()=>{try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}};
-const BASES=[{n:'🌙 Lunar Base',lv:'A1–A2',d:'Lava tube · supply ship every 5 days',need:0},{n:'🔴 Mars Outpost',lv:'A2–B1',d:'Low-pressure dome · dust storms · perchlorate',need:3},{n:'🧊 Ganymede',lv:'B1–B2',d:'Under thick ice · reactor + LED · strong radiation',need:6}];
-const G={o2:['O₂','🫁',1],co2:['CO₂','☁️',0],water:['Water','💧',1],nut:['Nutrients','🌿',1],energy:['Energy','⚡',1],health:['Crew Health','❤️',1]};
-const ND={gh:['🌱','Greenhouse'],tk:['🐟','Aquaculture'],in:['🦗','Insectarium'],rc:['♻️','Recycling'],cr:['👩‍🚀','Crew']};
-const POS={gh:[80,45],tk:[300,45],in:[300,215],rc:[80,215],cr:[190,130]};
-// vocab: word, IPA, Vietnamese, level, example
-const V=[
-['oxygen','/ˈɒksɪdʒən/','khí ô-xi','A1','We breathe oxygen.'],['water','/ˈwɔːtə/','nước','A1','We need clean water.'],['plant','/plɑːnt/','cây trồng','A1','The plant grows under LED light.'],['fish','/fɪʃ/','con cá','A1','The fish live in the tank.'],['food','/fuːd/','thức ăn','A1','We grow our own food.'],
-['crew','/kruː/','phi hành đoàn','A2','The crew works together.'],['waste','/weɪst/','chất thải','A2','We recycle all waste.'],['energy','/ˈenədʒi/','năng lượng','A2','The reactor gives us energy.'],['grow','/ɡrəʊ/','trồng, phát triển','A2','Lettuce grows fast.'],['breathe','/briːð/','thở','A2','We breathe fresh air.'],['carbon dioxide','/ˌkɑːbən daɪˈɒksaɪd/','khí CO₂','A2','Plants take in carbon dioxide.'],['tilapia','/tɪˈlɑːpiə/','cá rô phi','A2','Tilapia is easy to farm.'],
-['nutrient','/ˈnjuːtriənt/','chất dinh dưỡng','B1','Roots absorb nutrients.'],['algae','/ˈældʒiː/','tảo','B1','Spirulina is a kind of algae.'],['protein','/ˈprəʊtiːn/','chất đạm','B1','Crickets are rich in protein.'],['frass','/fræs/','phân côn trùng','B1','Frass is a good fertilizer.'],['nitrate','/ˈnaɪtreɪt/','nitrat','B1','Plants use nitrate as food.'],['recycle','/ˌriːˈsaɪkl/','tái chế','B1','We recycle urine into water.'],['radiation','/ˌreɪdiˈeɪʃn/','bức xạ','B1','Radiation is dangerous.'],['shortage','/ˈʃɔːtɪdʒ/','sự thiếu hụt','B1','There is a water shortage.'],['harvest','/ˈhɑːvɪst/','thu hoạch','B1','We harvest lettuce weekly.'],['dust storm','/dʌst stɔːm/','bão bụi','B1','A dust storm blocks the sun.'],
-['ethylene','/ˈeθəliːn/','khí etylen','B2','Ethylene makes fruit ripen too fast.'],['ammonia','/əˈməʊniə/','amoniac','B2','Ammonia is toxic to fish.'],['nitrification','/ˌnaɪtrɪfɪˈkeɪʃn/','quá trình nitrat hóa','B2','Nitrification happens in the biofilter.'],['perchlorate','/pəˈklɔːreɪt/','perchlorat','B2','Martian soil contains perchlorate.'],['regolith','/ˈreɡəlɪθ/','đất đá bụi (regolith)','B2','Regolith shields us from radiation.'],['photosynthesis','/ˌfəʊtəʊˈsɪnθəsɪs/','quang hợp','B2','Photosynthesis restores oxygen.'],['redundancy','/rɪˈdʌndənsi/','sự dự phòng','B2','Redundancy keeps the system safe.'],['closed-loop','/kləʊzd luːp/','vòng khép kín','B2','A closed-loop system wastes little.'],['shielding','/ˈʃiːldɪŋ/','lớp chắn','B2','Ice provides natural shielding.'],
-['crew meal','/kruː miːl/','bữa ăn phi hành đoàn','A2','Prepare a crew meal from fresh food.'],['bio-filter','/ˈbaɪəʊ ˈfɪltə/','bể lọc sinh học','B1','The backup bio-filter cleans the tank water.'],['life support','/laɪf səˈpɔːt/','hệ hỗ trợ sự sống','B1','Life support keeps the crew alive.'],['reserve rations','/rɪˈzɜːv ˈræʃnz/','lương khô dự trữ','B1','Reserve rations last for sixty days.'],['water recovery','/ˈwɔːtə rɪˈkʌvəri/','thu hồi nước','B1','Water recovery saves 98% of our water.'],['backup reactor','/ˈbækʌp riˈæktə/','lò phản ứng dự phòng','B1','Start the backup reactor now.'],['self-sufficiency','/ˌself səˈfɪʃnsi/','tự cung tự cấp','B2','Self-sufficiency means we make what we need.'],['electrolysis','/ɪˌlekˈtrɒləsɪs/','điện phân','B2','Electrolysis splits water into oxygen and hydrogen.'],['salt buildup','/sɔːlt ˈbɪldʌp/','tích tụ muối','B2','Salt buildup can kill the roots.']];
-const P=[['A','How much water is left?','Còn lại bao nhiêu nước?'],['A','The air is fresh today.','Hôm nay không khí trong lành.'],['A','We need more food.','Chúng ta cần thêm thức ăn.'],['B1','The oxygen level is dropping. Please check the greenhouse.','Mức ô-xi đang giảm. Hãy kiểm tra nhà kính.'],['B1','Could you switch to backup power?','Bạn có thể chuyển sang điện dự phòng không?'],['B2','If the nitrate level keeps rising, we should increase the water exchange.','Nếu nitrat cứ tăng, ta nên thay nước nhiều hơn.'],['B2','We must reinforce the shielding before the next radiation spike.','Ta phải gia cố lớp chắn trước đợt bức xạ tới.'],['A','Let’s prepare a crew meal.','Cùng chuẩn bị bữa ăn nhé.'],['B1','We have thirty days of reserve rations.','Chúng ta còn lương khô cho ba mươi ngày.'],['B1','Please start the backup reactor.','Hãy khởi động lò phản ứng dự phòng.'],['B2','Self-sufficiency depends on recycling water and minerals, not on supplies from Earth.','Tự cung tự cấp dựa vào tái chế nước và khoáng, không dựa vào tiếp tế từ Trái Đất.'],['B2','Flush the salt before the roots start to wilt.','Hãy xả muối trước khi rễ bắt đầu héo.']];
-// flow links: from, to, gauge effect per day, texts by base level, vocab word
-const L=[
-{f:'gh',t:'cr',g:['o2',3],w:'oxygen',tx:['Plants make oxygen. The crew breathes it.','The greenhouse releases oxygen and fresh vegetables for the crew.','Photosynthesis in the greenhouse replenishes breathable oxygen and supplies edible biomass to the crew.']},
-{f:'cr',t:'gh',g:['co2',-3],w:'carbon dioxide',tx:['The crew breathes out CO₂. Plants need it.','Astronauts exhale carbon dioxide, which feeds the plants.','Exhaled carbon dioxide is piped back to the greenhouse to sustain photosynthesis.']},
-{f:'gh',t:'in',g:['nut',1],w:'waste',tx:['Old leaves go to the crickets.','Stems and leaves that people cannot eat become insect feed.','Plant by-products that humans cannot eat are converted into insect biomass.']},
-{f:'in',t:'rc',g:['water',1],w:'frass',tx:['Insect waste goes to the recycling core.','Cricket droppings, called frass, are sent for recycling.','Frass and dead insects are routed to the recycling core for mineralization.']},
-{f:'rc',t:'gh',g:['nut',3],w:'nutrient',tx:['The recycling core gives food to the plants.','The recycling core returns mineral nutrients to the plant roots.','Mineralized waste is dosed into the nutrient solution to feed the hydroponic crops.']},
-{f:'tk',t:'gh',g:['water',3],w:'nitrate',tx:['Fish water feeds the plants.','Nitrate-rich water from the fish tank fertilizes the vegetables.','Nitrifying bacteria turn ammonia into nitrate, so the tank effluent becomes fertilizer.']},
-{f:'gh',t:'tk',g:['water',1],w:'algae',tx:['Algae is food for the fish.','Spirulina and duckweed grow in the greenhouse to feed the fish.','Surplus algae and duckweed are harvested as feed for the tilapia and prawns.']},
-{f:'in',t:'cr',g:['health',1],w:'protein',tx:['Crickets give protein to the crew.','Insects supply protein for the astronauts’ meals.','Insect flour offers a compact, protein-rich supplement to the crew’s diet.']},
-{f:'tk',t:'cr',g:['health',1],w:'tilapia',tx:['The crew eats fish.','Tilapia from the tank provide fresh meat for the crew.','Recirculating aquaculture delivers high-quality animal protein to the crew.']}];
-const I=[
-{t:'🌪️ Dust storm',w:'dust storm',s:'Commander: “Warning! A dust storm is covering the solar panels. Light is dropping and our energy reserve is falling fast.”',o:['Switch the LED lights to power-saving mode and start the backup reactor.','Open the airlock to clean the panels by hand.','Stop recycling water to save time.'],vi:'Bão bụi che pin mặt trời: giảm tiêu thụ điện, dùng nguồn dự phòng; ra ngoài lúc này rất nguy hiểm.',q:'What is the main problem?',qo:['Not enough sunlight reaches the panels.','The fish are sick.','The CO₂ level is too low.'],ok:{energy:18},bad:{energy:-15,health:-8}},
-{t:'🐟 Biofilter crash',w:'ammonia',s:'Technician: “The ammonia level in the fish tank is rising because the nitrifying bacteria have died.”',o:['Stop feeding for two days, add aerated water and seed the filter with spare bacteria.','Feed the fish more so they grow faster.','Pour all the tank water into the greenhouse.'],vi:'Ngừng cho ăn, sục khí và cấy lại vi sinh để khôi phục quá trình nitrat hóa.',q:'Why is ammonia dangerous?',qo:['It is toxic to fish.','It makes the water too cold.','It blocks the light.'],ok:{water:15,nut:8},bad:{water:-15,health:-6}},
-{t:'☣️ Ethylene leak',w:'ethylene',s:'Botanist: “Ethylene gas is building up in the greenhouse. The leaves are turning yellow and the fruit is ripening too fast.”',o:['Run the catalytic air scrubber and remove the overripe fruit.','Increase the light intensity.','Close all vents and wait.'],vi:'Dùng bộ lọc xúc tác phân hủy etylen và loại bỏ quả chín quá.',q:'What is happening to the leaves?',qo:['They are turning yellow.','They are growing very fast.','They are freezing.'],ok:{o2:10,nut:10},bad:{o2:-10,nut:-12}},
-{t:'☢️ Radiation spike',w:'radiation',s:'Safety officer: “Jupiter’s radiation belts have caused a dangerous spike. Everyone must leave the outer corridor.”',o:['Move everyone to the shelter under the ice and pause all outdoor work.','Keep working but wear a thicker jacket.','Turn off the reactor to be safe.'],vi:'Vào hầm trú dưới lớp băng: băng là lớp chắn tự nhiên.',q:'Where does the radiation come from?',qo:['From Jupiter’s radiation belts.','From the greenhouse lamps.','From the fish tank.'],ok:{health:12},bad:{health:-20}},
-{t:'🧂 Salt & Mineral Buildup',w:'salt buildup',s:'Botanist: “Salt is building up in the nutrient solution. The roots are turning brown and the plants are wilting.”',o:['Flush the salt out, then rebalance the minerals with fresh water and NPK.','Add more fertilizer to the tank.','Turn off the pumps and wait.'],vi:'Xả lọc muối rồi cân bằng lại khoáng (NPK); thêm phân bón sẽ làm muối tăng thêm.',q:'What is wrong with the plants?',qo:['Their roots are turning brown and they are wilting.','They are growing too tall.','They have too much light.'],ok:{salt:-30,nut:8},bad:{salt:15,nut:-12}},
-{t:'🥫 Low Dry Food Reserve',w:'reserve rations',s:'Logistics officer: “Our dry food reserve is almost empty. We must raise fish and algae production right away.”',o:['Harvest more tilapia and Spirulina, and cook crew meals from fresh food.','Eat the seeds we saved for planting.','Give the crew less water.'],vi:'Tăng thu hoạch cá rô phi và tảo, nấu bữa ăn từ thực phẩm tươi để bớt dùng kho dự trữ.',q:'What is running low?',qo:['The dry food reserve.','The oxygen tank.','The solar panels.'],ok:{reserve:6,nut:6},bad:{reserve:-10,health:-8}}];
-const HOME=[2,0,3];
-let T='farm',F=null,A={st:0},R=null,LF='all',RC=0;
-function toast(m){const e=$('#toast');e.textContent=m;e.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.display='none',2600)}
-function say(t){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='en-US';u.rate=.9;const v=speechSynthesis.getVoices().find(x=>/^en/i.test(x.lang));if(v)u.voice=v;speechSynthesis.speak(u)}catch(e){toast('Speech is not available on this device')}}
-const sp=t=>`<button data-a="say" data-v="${q(t)}" title="Listen">🔊</button>`;
-function learn(w){if(!S.words.includes(w))S.words.push(w)}
-function ap(o){for(const k in o){if(k in S.ss)S.ss[k]=Math.max(0,Math.min(k=='reserve'?60:100,S.ss[k]+o[k]));else S.g[k]=cl(S.g[k]+o[k])}}
-function tick(){const g=S.g,b=S.base;S.day++;g.o2-=4;g.co2+=4;g.water-=3;g.nut-=3;g.energy-=[1,3,2][b];let hb=0;
- S.links.forEach(i=>{const[k,d]=L[i].g;if(k=='health')hb+=d;else g[k]+=d});
- if(b==0&&S.day%5==0){g.energy+=15;g.water+=10;toast('📦 Supply ship arrived: +energy, +water')}
- const s=S.ss;s.salt=Math.min(100,s.salt+[2,3,2][b]);s.eth=Math.min(100,s.eth+2);s.nh4=Math.min(100,s.nh4+(S.links.includes(5)?1:3));s.isru=Math.min(100,s.isru+4);if(S.day%8==0)s.bio=Math.min(2,s.bio+1);if(S.day%3==0)s.bk=Math.min(10,s.bk+1);if(b==0&&S.day%5==0)s.reserve=Math.min(60,s.reserve+3);
- if(s.fresh>0)s.fresh--;else s.reserve=Math.max(0,s.reserve-1);
- if(s.salt>70)g.nut-=3;if(s.nh4>70)g.water-=3;if(s.eth>70)g.o2-=3;
- if(g.energy<12&&s.main){s.main=0;toast('⚡ Main power failed! Open the Life tab and use backup power')}
- if(!s.main)g.energy-=6;
- const ex=(s.main?0:2)+(s.reserve<=0?5:0);
- const bad=g.o2<30||g.co2>70||g.water<25||g.nut<25||g.energy<15||s.salt>70||s.nh4>70||s.eth>70||s.reserve<=0;
- g.health+=(bad?-6:1)+hb-[0,1,2][b]-ex;for(const k in g)g[k]=cl(g[k]);if(bad)toast('⚠️ A gauge is in the danger zone!');save()}
-function card(w){const v=V.find(x=>x[0]==w);if(!v)return'';return `<div class="card vc"><span class="tag">${v[3]}</span> <b class="big">${v[0]}</b> <span class="mut">${v[1]}</span> ${sp(v[0])}<br>🇻🇳 ${v[2]}<br><i>${v[4]}</i> ${sp(v[4])}</div>`}
-function gauges(){return Object.entries(G).map(([k,[n,i,good]])=>{const v=Math.round(S.g[k]),c=good?(v<25?'#d6453d':v<45?'#e8a317':'#1fa862'):(v>75?'#d6453d':v>60?'#e8a317':'#1fa862');return `<div class="gc">${i} ${n}<b style="float:right">${v}</b><div class="bar"><i style="width:${v}%;background:${c}"></i></div></div>`}).join('')}
-const TABS=[['farm','🛰️ Farm'],['flow','🔧 Flow'],['alert','🚨 Alerts'],['ration','🧮 Rations'],['life','🛟 Life'],['log','📒 Logbook']];
-function head(){$('#hd').innerHTML=`<h1>🚀 Nông trại vũ trụ</h1><div class="row">${BASES.map((b,i)=>{const lk=S.links.length<b.need;return `<button class="${S.base==i?'on':''}" data-a="base" data-v="${i}" ${lk?'disabled title="Connect '+b.need+' links to unlock"':''}>${lk?'🔒 ':''}${b.n} <small>${b.lv}</small></button>`}).join('')}</div><div class="row mut" style="margin:6px 0"><span>📅 Day ${S.day}</span><span>⭐ ${S.score}</span><span>🔗 ${S.links.length}/9 links</span><span>🛟 ${ssi().all}%</span><span>${BASES[S.base].d}</span></div><div class="gs">${gauges()}</div>`;
- $('#tabs').innerHTML=TABS.map(([k,n])=>`<button class="${T==k?'on':''}" data-a="tab" data-v="${k}">${n}</button>`).join('')}
-function ed(n,ux,uy){return n=='cr'?34:Math.min(65/Math.max(Math.abs(ux),1e-6),26/Math.max(Math.abs(uy),1e-6))}
-function diag(){let s='<svg viewBox="0 0 380 260" style="width:100%;height:auto" role="img" aria-label="Closed-loop flow between four modules and the crew"><defs><marker id="ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="9" markerHeight="9" orient="auto"><path d="M0 0L10 5 0 10z" fill="#1fa862"/></marker><marker id="ad" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="9" markerHeight="9" orient="auto"><path d="M0 0L10 5 0 10z" fill="#8a9aa8"/></marker></defs>';
- L.forEach((l,i)=>{const on=S.links.includes(i),[x1,y1]=POS[l.f],[x2,y2]=POS[l.t],dx=x2-x1,dy=y2-y1,n=Math.hypot(dx,dy),ux=dx/n,uy=dy/n,a=ed(l.f,ux,uy)+4,b=ed(l.t,ux,uy)+6,px=-uy*6,py=ux*6;
-  s+=`<line class="${on?'fl':''}" x1="${x1+ux*a+px}" y1="${y1+uy*a+py}" x2="${x2-ux*b+px}" y2="${y2-uy*b+py}" stroke="${on?'#1fa862':'#8a9aa8'}" stroke-opacity="${on?1:.4}" stroke-width="2.5" marker-end="url(#${on?'ar':'ad'})"/>`});
- for(const k in ND){const[x,y]=POS[k],c=k=='cr'?'#2f7fd8':'#1fa862';s+=(k=='cr'?`<circle cx="${x}" cy="${y}" r="34" fill="rgba(47,127,216,.18)" stroke="${c}" stroke-width="3"/>`:`<rect x="${x-65}" y="${y-26}" width="130" height="52" rx="12" fill="rgba(31,168,98,.16)" stroke="${c}" stroke-width="3"/>`)+`<text x="${x}" y="${y-3}" text-anchor="middle" font-size="17">${ND[k][0]}</text><text x="${x}" y="${y+15}" text-anchor="middle" font-size="11" font-weight="700">${ND[k][1]}</text>`}
+const log=t=>{S.log.unshift(t);S.log.length=Math.min(S.log.length,5)};
+const recv=()=>Math.round((98-Math.max(0,S.salt-30)*.08-(S.bio<30?4:0))*10)/10;
+function fx(o,half){for(const k in o){let v=o[k];if(half&&v<0)v*=.5;if(k=='salt')S.salt=Math.max(0,Math.min(100,S.salt+v));else if(k=='bio')S.bio=Math.max(0,Math.min(100,S.bio+v));else S.g[k]=cl(S.g[k]+v)}}
+function go(e,w,n){if(S.ap<1){log('Hết lượt hôm nay. Hãy bấm Kết thúc ngày.');return 0}const f=S.mode=='relax'?.6:1,g=S.g;e=Math.ceil(e*f);w=Math.ceil(w*f);n=Math.ceil(n*f);if(g.energy<e||g.water<w||g.nut<n){log('Không đủ điện, nước hoặc khoáng cho việc này.');return 0}g.energy-=e;g.water-=w;g.nut-=n;S.ap--;return 1}
+function act(a,v){if(S.over||S.ev>=0)return;const g=S.g,st=S.st,m=S.map;
+ if(a=='care'){if(S.c[v]>=100)log(CR[v][1]+' đã chín, hãy thu hoạch.');else if(go(2,3,2)){S.c[v]=Math.min(100,S.c[v]+CR[v][2]*(g.co2<10?.5:1));fx({o2:3,co2:-3});log(CR[v][0]+' Đã tưới và chiếu sáng '+CR[v][1]+'.')}}
+ else if(a=='harv'){let n=0;for(const k in S.c)if(S.c[k]>=100){st[k]+=k=='spir'?2:3;st.waste+=2;S.c[k]=0;n++}if(S.fish>=100){st.fish+=2;S.fish=0;n++}if(S.ins>=100){st.ins+=3;fx({nut:4});S.ins=0;n++}log(n?'🧺 Thu hoạch '+n+' loại. Phụ phẩm thực vật đã vào kho.':'Chưa có gì chín để thu hoạch.')}
+ else if(a=='fish'){if(st.spir<1&&st.waste<1)log('Cần tảo hoặc phụ phẩm làm thức ăn cho cá.');else if(S.fish>=100)log('Cá đã đủ lớn, hãy thu hoạch.');else if(go(1,0,0)){st.spir>0?st.spir--:st.waste--;S.fish=Math.min(100,S.fish+40);S.bio=Math.max(0,S.bio-5);fx({nut:3});log('🐟 Cho cá ăn. Nước giàu dinh dưỡng chảy sang vườn.')}}
+ else if(a=='ins'){if(st.waste<2)log('Cần ít nhất 2 phần phụ phẩm thực vật.');else if(S.ins>=100)log('Côn trùng đã đủ lớn, hãy thu hoạch.');else if(go(1,0,0)){st.waste-=2;S.ins=Math.min(100,S.ins+50);log('🦗 Côn trùng ăn phụ phẩm của vườn.')}}
+ else if(a=='water'){if(go(2,0,0)){fx({water:12});log('💧 Đã thu hồi nước từ nước tiểu, nước xám và hơi ẩm.')}}
+ else if(a=='air'){if(go(3,0,0)){fx({o2:10,co2:-6});log('🫁 Điện phân và lọc khí: thêm O₂, bớt CO₂.')}}
+ else if(a=='salt'){if(go(2,4,0)){S.salt=Math.max(0,S.salt-40);fx({nut:6});log('🧂 Đã xả lọc muối và bù khoáng.')}}
+ else if(a=='bio'){if(go(1,0,0)){S.bio=Math.min(100,S.bio+40);log('🧫 Đã làm sạch lọc sinh học.')}}
+ else if(a=='meal'){const ks=['leaf','pot','bean','spir','fish','ins'].filter(k=>st[k]>0);if(S.meal)log('Hôm nay đã có bữa ăn rồi.');else if(ks.length<2)log('Cần ít nhất 2 loại thực phẩm khác nhau trong kho.');else if(go(1,0,0)){const pl=ks.find(k=>CR[k]),pr=ks.find(k=>!CR[k]),a1=pl&&pr?[pl,pr]:ks.slice(0,2);a1.forEach(k=>st[k]--);S.meal=1;fx({health:pl&&pr?12:8});log('🍲 Bữa ăn phi hành đoàn xong, giữ được kho lương khô.')}}
+ else if(a=='isru'){if(m==1){if(go(2,0,0)){fx({co2:10,nut:3});log('🌬️ Hút CO₂ khí quyển Sao Hỏa cho cây.')}}else if(go(m?5:2,0,0)){fx({water:14});log('🧊 Khai thác băng tại chỗ: +nước.')}}
+ else if(a=='shield'){if(go(2,0,0)){S.shield=3;log('🛡️ Gia cố che chắn bức xạ 3 ngày.')}}
+ save()}
+function endDay(){if(S.over||S.ev>=0)return;const g=S.g,m=S.map,k=S.mode=='relax'?.6:1,L=[];
+ if(!S.meal){if(S.res>0)S.res--;else{g.health-=8*k;L.push('Hết lương khô, phi hành đoàn bị đói!')}}S.meal=0;
+ const gr=Object.values(S.c).filter(x=>x>0&&x<100).length;
+ g.o2+=-3*k+gr*1.2-(S.fish>0?.5:0);g.co2+=3*k-gr*1.2;g.water-=40*(1-recv()/100)*k+k;g.nut-=2*k;
+ for(const x in S.c)if(S.c[x]>0&&S.c[x]<100)S.c[x]=Math.min(100,S.c[x]+8);
+ if(S.fish>0&&S.fish<100)S.fish=Math.min(100,S.fish+6);if(S.ins>0&&S.ins<100)S.ins=Math.min(100,S.ins+6);
+ S.salt=Math.min(100,S.salt+[4,6,4][m]*k);S.bio=Math.max(0,S.bio-3*k);
+ if(S.salt>70){g.nut-=4;L.push('🧂 Muối cao làm rễ cây yếu!')}
+ if(S.bio<30&&S.fish>0){S.fish=0;g.water-=3;L.push('🧫 Lọc sinh học yếu: mất lứa cá!')}
+ const night=m==0&&(S.day-1)%28>=14;g.energy+=[night?4:10,S.storm>0?2:8,7][m]-2*k;if(S.storm>0)S.storm--;
+ if(m==0&&S.day%28==14)L.push('🌑 Đêm dài 14 ngày bắt đầu: điện mặt trời yếu đi.');
+ if(m==2){if(S.shield>0)S.shield--;else{g.health-=3*k;L.push('☢️ Bức xạ làm giảm sức khỏe. Hãy gia cố che chắn.')}}
+ if(m==0&&S.day%7==0){S.res+=5;fx({water:10,energy:10});L.push('📦 Tàu tiếp tế đến: +5 ngày lương khô, +nước, +điện.')}
+ const bad=(g.o2<25)+(g.co2>75)+(g.water<20)+(g.nut<20)+(g.energy<10);g.health+=bad?-4*bad*k:2;
+ for(const x in g)g[x]=cl(g[x]);S.day++;S.ap=AP(S.mode);L.forEach(log);
+ if(g.health<=0||g.o2<=0)S.over='lose';else if(S.day>MP[m].goal){S.over='win';S.won[m]=1}
+ else if(Math.random()<(S.mode=='relax'?.25:.4)){const p=E.map((x,i)=>i).filter(i=>!E[i].m||E[i].m.includes(m));S.ev=p[ri(0,p.length-1)];S.eo=sh([0,1,2])}
+ save()}
+function bar(l,v,t,c){v=Math.round(cl(v));return `<div style="margin:5px 0;font-size:.85rem">${l}<b style="float:right">${t||v+'%'}</b><div class="bar"><i style="width:${v}%;background:${c||'#1fa862'}"></i></div></div>`}
+function gauges(){const G={o2:['🫁 O₂',1],co2:['☁️ CO₂',0],water:['💧 Nước sạch',1],nut:['🌿 Dinh dưỡng',1],energy:['⚡ Điện năng',1],health:['❤️ Sức khỏe',1]};return Object.entries(G).map(([k,[n,hi]])=>{const v=Math.round(S.g[k]),c=hi?(v<25?'#d6453d':v<45?'#e8a317':'#1fa862'):(v>75?'#d6453d':v>60?'#e8a317':'#1fa862');return `<div class="gc">${n}<b style="float:right">${v}</b><div class="bar"><i style="width:${v}%;background:${c}"></i></div></div>`}).join('')}
+const POS={v:[80,80],a:[300,80],c:[300,210],r:[80,210],p:[190,145]},ND={v:['🌱','Vườn'],a:['🐟','Ao'],c:['🦗','Chuồng'],r:['♻️','Tái chế'],p:['👩‍🚀','Phi hành đoàn']};
+const FL=[['v','p','#2f7fd8'],['p','v','#e07b39'],['v','c','#8d6e63'],['c','r','#8d6e63'],['r','v','#14a3a3'],['a','v','#14a3a3'],['v','a','#3ba55c'],['a','p','#3ba55c'],['c','p','#3ba55c'],['p','r','#8d6e63']];
+function ed(n,ux,uy){return n=='p'?32:Math.min(60/Math.max(Math.abs(ux),1e-6),23/Math.max(Math.abs(uy),1e-6))}
+function diag(){const cols=[...new Set(FL.map(f=>f[2]))],rd={v:Object.values(S.c).some(x=>x>=100),a:S.fish>=100,c:S.ins>=100};
+ let s=`<svg viewBox="0 0 380 250" style="width:100%;height:auto" role="img" aria-label="Mặt cắt trạm: dòng chảy giữa Vườn, Ao, Chuồng, Tái chế và phi hành đoàn"><defs>${cols.map(c=>`<marker id="m${c.slice(1)}" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="9" markerHeight="9" orient="auto"><path d="M0 0L10 5 0 10z" fill="${c}"/></marker>`).join('')}</defs><rect x="0" y="0" width="380" height="26" rx="6" fill="${MP[S.map].sky}"/><text x="190" y="17" text-anchor="middle" font-size="11" font-weight="700" style="fill:#fff">${MP[S.map].n} · bề mặt (trạm nằm bên dưới lớp che chắn)</text>`;
+ FL.forEach(([f,t,c])=>{const[x1,y1]=POS[f],[x2,y2]=POS[t],dx=x2-x1,dy=y2-y1,n=Math.hypot(dx,dy),ux=dx/n,uy=dy/n,a=ed(f,ux,uy)+4,b=ed(t,ux,uy)+6,px=-uy*6,py=ux*6;s+=`<line class="fl" x1="${x1+ux*a+px}" y1="${y1+uy*a+py}" x2="${x2-ux*b+px}" y2="${y2-uy*b+py}" stroke="${c}" stroke-width="2.5" marker-end="url(#m${c.slice(1)})"/>`});
+ for(const k in ND){const[x,y]=POS[k];s+=(k=='p'?`<circle cx="${x}" cy="${y}" r="32" fill="rgba(47,127,216,.18)" stroke="#2f7fd8" stroke-width="3"/>`:`<rect x="${x-60}" y="${y-23}" width="120" height="46" rx="12" fill="rgba(31,168,98,.16)" stroke="${rd[k]?'#e8a317':'#1fa862'}" stroke-width="3"/>`)+`<text x="${x}" y="${y-2}" text-anchor="middle" font-size="16">${ND[k][0]}</text><text x="${x}" y="${y+14}" text-anchor="middle" font-size="11" font-weight="700">${ND[k][1]}${rd[k]?' ✅':''}</text>`}
  return s+'</svg>'}
-function vFarm(){return `<div class="card">${diag()}<p class="mut">Moving green pipes are unlocked flows. Solve Matter Flow puzzles to close the loop. Every answer you give lets one day pass.</p><div class="row"><button class="p" data-a="next">⏭ Next day</button><button data-a="reset">${RC?'Tap again to confirm':'↺ Restart'}</button></div></div><div class="card mut">🌙 Moon: supply ship every 5 days · 🔴 Mars: dust storms drain energy, perchlorate stays out of the plants’ roots · 🧊 Ganymede: radiation slowly harms the crew.</div>`}
-function newFlow(){const lk=L.map((_,i)=>i).filter(i=>!S.links.includes(i)),p=lk.length?lk:L.map((_,i)=>i);F={i:p[ri(0,p.length-1)],from:null,res:null}}
-function vFlow(){if(!F)newFlow();const l=L[F.i],t=l.tx[S.base];
- return `<div class="card"><span class="tag">${['A1–A2','A2–B1','B1–B2'][S.base]}</span> <b>Matter Flow Puzzle</b><p class="mut">Read the sentence, then tap the SOURCE module and the TARGET module to draw the arrow.</p><p class="big">${t} ${sp(t)}</p><div class="nodes">${Object.keys(ND).map(k=>`<button class="${F.from==k?'on':''}" data-a="node" data-v="${k}" ${F.res?'disabled':''}>${ND[k][0]} ${ND[k][1]}</button>`).join('')}</div>${F.from&&!F.res?`<div class="mut">From: ${ND[F.from][1]} → choose the target…</div>`:''}${F.res?`<div class="card" style="border-color:${F.res=='ok'?'var(--g)':'var(--r)'}">${F.res=='ok'?'✅ Connected! +8 ⚡ energy':'❌ The correct arrow is '+ND[l.f][1]+' → '+ND[l.t][1]+'.'}</div>${card(l.w)}<button class="p" data-a="nf">Next puzzle ▶</button>`:''}</div>`}
-function vAlert(){const a=A;if(a.st==0)return `<div class="card"><b>Space Emergency Alerts</b> <span class="tag">B1–B2</span><p class="mut">An incident starts. Choose the best technical action in English, then answer a reading question.</p><button class="p" data-a="alert">⚠️ Trigger an alert</button></div>`;
- const c=I[a.i];if(a.st==1)return `<div class="card"><b>${c.t}</b><p class="big">${c.s} ${sp(c.s)}</p><p>What should the crew do?</p>${a.o.map((o,k)=>`<button class="opt" data-a="act" data-v="${k}">${o[0]}</button>`).join('')}</div>`;
- if(a.st==2)return `<div class="card"><b>${c.t}</b><p class="mut">${a.ac?'✅ Good decision!':'❌ That made things worse.'}</p><p class="big">${c.q}</p>${a.qo.map((o,k)=>`<button class="opt" data-a="cq" data-v="${k}">${o[0]}</button>`).join('')}</div>`;
- return `<div class="card"><b>${c.t}</b><p>${a.ac?'✅ Action correct':'❌ Action wrong'} · ${a.qc?'✅ Reading correct':'❌ Reading wrong'}</p><p>💡 ${c.vi}</p></div>${card(c.w)}<button class="p" data-a="alert">⚠️ Next alert</button>`}
-function newR(){const n=ri(3,6),d=ri(4,9);let T=[()=>({q:`Each astronaut needs 0.84 kg of oxygen per day. How many kilograms of oxygen do ${n} astronauts need for ${d} days?`,a:.84*n*d,u:' kg',e:`0.84 × ${n} × ${d} = ${fm(.84*n*d)}`}),
- ()=>({q:`Each crew member eats 30 g of dried Spirulina every day. How many grams does a crew of ${n} eat in ${d} days?`,a:30*n*d,u:' g',e:`30 × ${n} × ${d} = ${30*n*d}`}),
- ()=>({q:`The crew of ${n} eats 150 g of tilapia each per day. How many kilograms of fish are needed for ${d} days?`,a:.15*n*d,u:' kg',e:`0.15 × ${n} × ${d} = ${fm(.15*n*d)}`}),
- ()=>{const p=[30,45,60,90][ri(0,3)];return{q:`Cricket powder is 60% protein. One astronaut needs ${p} g of protein a day from crickets. How many grams of powder is that?`,a:p/.6,u:' g',e:`${p} ÷ 0.6 = ${fm(p/.6)}`}}][ri(0,3)]();
- const a=T.a,ds=[...new Set([a*2,a/2,a*1.5,a+10].map(fm))].filter(x=>x!=fm(a)).slice(0,3);R={q:T.q,a:fm(a),u:T.u,e:T.e,o:sh([fm(a),...ds]),pick:null}}
-function vRation(){if(!R)newR();return `<div class="card"><b>Crew Ration &amp; Math</b> <span class="tag">Life English</span><p class="big">${R.q} ${sp(R.q)}</p>${R.o.map(o=>`<button class="opt ${R.pick!=null?(o==R.a?'ok':o==R.pick?'no':''):''}" data-a="rq" data-v="${o}" ${R.pick!=null?'disabled':''}>${o}${R.u}</button>`).join('')}${R.pick!=null?`<p>${R.pick==R.a?'✅ Correct! +6 ❤️ health, +5 🌿 nutrients':'❌ Not quite. Crew health drops.'}</p><p class="mut">Solution: ${R.e}${R.u}</p><button class="p" data-a="nr">Next problem ▶</button>`:''}</div>`}
-function vLog(){const f=v=>LF=='all'||(LF=='A'?v=='A1'||v=='A2':v==LF),W=V.filter(v=>f(v[3])),Ph=P.filter(p=>f(p[0]=='A'?'A1':p[0]));
- return `<div class="card"><b>Astro-Bio Logbook</b><div class="row" style="margin:8px 0">${[['all','All'],['A','A1–A2'],['B1','B1'],['B2','B2']].map(([k,n])=>`<button class="${LF==k?'on':''}" data-a="lf" data-v="${k}">${n}</button>`).join('')}</div><p class="mut">📖 ${S.words.length}/${V.length} words learned · 🔗 ${S.links.length}/9 cycle links unlocked</p><div class="row mut">${L.map((l,i)=>`<span>${S.links.includes(i)?'✅':'🔒'} ${ND[l.f][1]} → ${ND[l.t][1]}</span>`).join(' · ')}</div></div>`+
- W.map(v=>`<div class="card vc" style="${S.words.includes(v[0])?'':'border-left-color:var(--ln)'}"><span class="tag">${v[3]}</span> <b class="big">${v[0]}</b> <span class="mut">${v[1]}</span> ${sp(v[0])}<br>🇻🇳 ${v[2]} · <i>${v[4]}</i> ${sp(v[4])}<br><button data-a="know" data-v="${q(v[0])}">${S.words.includes(v[0])?'✅ Learned':'☐ Mark as learned'}</button></div>`).join('')+
- `<div class="card"><b>Useful sentences</b>${Ph.map(p=>`<p><span class="tag">${p[0]}</span> ${p[1]} ${sp(p[1])}<br><span class="mut">🇻🇳 ${p[2]}</span></p>`).join('')}</div>`}
-const FOOD=[0,2,6,7,8],recv=()=>Math.round((91+S.links.length*.9-S.ss.salt*.05)*10)/10;
-function ssi(){const s=S.ss,g=S.g,rec=recv(),fl=FOOD.filter(i=>S.links.includes(i)).length;
- const p={air:cl(100-Math.max(0,50-g.o2)*1.5-Math.max(0,g.co2-55)*1.2-s.eth*.3),water:cl(rec-Math.max(0,30-g.water)),food:cl(fl*16+Math.min(20,s.reserve/60*20)),min:cl(100-s.salt*.8-s.nh4*.2),pow:s.main?cl(g.energy*1.2):30};
- return{p,rec,all:Math.round(p.air*.25+p.water*.25+p.food*.25+p.min*.125+p.pow*.125)}}
-function mb(n,v,hi,t){v=Math.round(cl(v));const c=hi?(v<50?'#d6453d':v<80?'#e8a317':'#1fa862'):(v>60?'#d6453d':v>35?'#e8a317':'#1fa862');return `<div class="gc" style="margin:4px 0">${n}<b style="float:right">${t||v+'%'}</b><div class="bar"><i style="width:${v}%;background:${c}"></i></div></div>`}
-function vLife(){const s=S.ss,d=ssi(),p=d.p,b=S.base,M=['☀️ Solar panels','☀️ Solar panels','⚛️ Nuclear reactor'][b],B=['⚛️ Mini reactor','⚛️ Mini reactor','⚛️ Backup reactor'][b],I2=['⛏️ Mine ice (ISRU)','🌬️ Capture Mars CO₂ (ISRU)','⛏️ Melt ice (ISRU)'][b],bt=(k,t,x)=>`<button data-a="ss" data-v="${k}" ${x?'disabled':''}>${t}</button>`;
- return `<div class="card"><b>🛟 Self-Sufficiency Dashboard</b><div class="big" style="font-size:2.2rem">${d.all}%</div><p class="mut">Goal: air and water 95–99%. Food = farm + reserve rations. ISRU tops up the last 1–5%. Each action costs a little energy.</p>${mb('🌬️ Air (O₂/CO₂)',p.air,1)}${mb('💧 Water',p.water,1)}${mb('🍲 Food',p.food,1)}${mb('🧂 Minerals',p.min,1)}${mb('⚡ Power',p.pow,1)}</div>
-<div class="card"><b>Stores &amp; hazards</b>${mb('🥫 Dry Food Reserve',s.reserve/60*100,1,Math.round(s.reserve)+' / 60 days')}${mb('⛏️ ISRU stock',s.isru,1)}${mb('🧂 Salt',s.salt,0)}${mb('🧪 Ethylene',s.eth,0)}${mb('🐟 NH₄⁺ (ammonium)',s.nh4,0)}${s.salt>70||s.eth>70||s.nh4>70?'<p style="color:var(--r)"><b>⚠️ Toxic buildup! Flush, scrub or use the bio-filter.</b></p>':''}</div>
-<div class="card"><b>🌬️ Atmosphere</b><div class="row" style="margin:6px 0">${bt('photo','🌿 Boost photosynthesis')}${bt('elec','⚡ Electrolysis backup')}${bt('scrub','🧪 Filter toxic gas')}</div>
-<b>💧 Water loop: ${d.rec}% recovered</b><p class="mut">🚽 urine → 🛁 grey water → 🌱 plant vapor → 💧 clean water → 🧑‍🚀 crew &amp; plants</p><div class="row">${bt('isru',I2)}</div>
-<p><b>🍲 Food tiers:</b> <span class="mut">veg &amp; potato · Spirulina · tilapia &amp; prawns · insect protein → fresh meals ready: ${s.fresh}</span></p><div class="row">${bt('meal','🍲 Prepare Crew Meal <small>(Chuẩn bị bữa ăn)</small>')}</div>
-<p><b>🧂 Minerals</b></p><div class="row">${bt('flush','🚿 Flush Salt &amp; Balance NPK')}</div>
-<p><b>⚡ Power:</b> Main ${M} ${s.main?'🟢 online':'🔴 DOWN'} · Backup ${B} fuel ${s.bk}/10 · 🧫 Backup bio-filter ×${s.bio}</p><div class="row">${bt('bk','⚛️ Switch to backup power',s.bk<3)}${bt('bio','🧫 Activate backup bio-filter',s.bio<1)}</div></div>`}
-function ssAct(k){const s=S.ss,g=S.g,m=toast,cost=e=>g.energy<e?(m('⚡ Not enough energy'),0):(g.energy-=e,1),z=(x,n)=>Math.max(0,x-n);
- if(k=='photo'){if(cost(3)){ap({co2:-8,o2:6});m('🌿 More oxygen, less CO₂')}}
- else if(k=='elec'){if(cost(6)){ap({o2:14,water:-4});learn('electrolysis');m('⚡ Electrolysis: water → oxygen')}}
- else if(k=='scrub'){if(cost(3)){s.eth=z(s.eth,35);m('🧪 Toxic gas filtered')}}
- else if(k=='isru'){if(s.isru<15)m('⛏️ ISRU is recharging');else if(cost(4)){s.isru-=15;S.base==1?ap({o2:8,water:4}):ap({water:14});learn('water recovery');m('⛏️ ISRU top-up added')}}
- else if(k=='meal'){if(!FOOD.some(i=>S.links.includes(i)))m('🔗 Connect food links first');else if(g.nut<12)m('🌿 Not enough nutrients');else{g.nut-=8;ap({health:8,water:-2});s.fresh=Math.min(6,s.fresh+2);learn('crew meal');learn('reserve rations');m('🍲 Meal ready: +health, saves reserve rations')}}
- else if(k=='flush'){if(cost(4)){s.salt=z(s.salt,40);s.nh4=z(s.nh4,10);ap({water:-5,nut:4});learn('salt buildup');m('🚿 Salt flushed, minerals balanced')}}
- else if(k=='bk'){if(s.bk<3)m('⚛️ Backup fuel is low');else{s.bk-=3;s.main=1;ap({energy:20});learn('backup reactor');m('⚛️ Backup power online')}}
- else if(k=='bio'){if(s.bio<1)m('🧫 Bio-filter is recharging');else{s.bio--;s.nh4=z(s.nh4,40);learn('bio-filter');m('🧫 Backup bio-filter cleaned the tank')}}}
-function draw(){head();let h;if(S.g.health<=0)h=`<div class="card"><h2>💀 Mission failed</h2><p>The crew did not survive. Review the logbook and try again.</p><button class="p" data-a="restart">↺ New mission</button></div>`;else h={farm:vFarm,flow:vFlow,alert:vAlert,ration:vRation,life:vLife,log:vLog}[T]();$('#view').innerHTML=h}
-$('#view').onclick=$('#tabs').onclick=$('#hd').onclick=e=>{const b=e.target.closest('[data-a]');if(!b||b.disabled)return;const a=b.dataset.a,v=b.dataset.v;
- if(a=='say'){say(v);return}
- if(a=='tab'){T=v;if(v=='life'){learn('life support');learn('self-sufficiency')}}else if(a=='ss')ssAct(v);else if(a=='base'){S.base=+v;save()}
- else if(a=='next')tick();
- else if(a=='reset'){if(RC){S=init();RC=0;F=R=null;A={st:0};save()}else{RC=1;setTimeout(()=>{RC=0;draw()},3000)}}
- else if(a=='restart'){S=init();F=R=null;A={st:0};save()}
- else if(a=='node'){if(!F.from)F.from=v;else{const l=L[F.i];if(F.from==l.f&&v==l.t){F.res='ok';if(!S.links.includes(F.i))S.links.push(F.i);learn(l.w);ap({energy:8});S.score+=10}else{F.res='no';ap({energy:-4})}tick()}}
- else if(a=='nf')newFlow();
- else if(a=='alert'){const i=Math.random()<.5?HOME[S.base]:ri(0,5);A={st:1,i,o:sh(I[i].o.map((x,k)=>[x,k==0]))}}
- else if(a=='act'){const c=I[A.i];A.ac=A.o[v][1];ap(A.ac?c.ok:c.bad);A.qo=sh(c.qo.map((x,k)=>[x,k==0]));A.st=2}
- else if(a=='cq'){A.qc=A.qo[v][1];A.st=3;learn(I[A.i].w);S.score+=(A.ac?10:0)+(A.qc?5:0);tick()}
- else if(a=='rq'){R.pick=v;if(v==R.a){ap({health:6,nut:5});S.score+=10}else ap({health:-8});tick()}
- else if(a=='nr')newR();
- else if(a=='lf')LF=v;
- else if(a=='know'){S.words.includes(v)?S.words.splice(S.words.indexOf(v),1):learn(v);save()}
- save();draw()};
-draw();
+const bt=(a,v,t,x)=>`<button data-a="${a}" data-v="${v||''}" ${x?'disabled':''}>${t}</button>`;
+function render(){const m=S.map,M=MP[m],lock=i=>!(i==0||S.won[i-1]||S.mode=='relax'),ev=S.ev>=0,off=S.over||ev;
+ $('#hd').innerHTML=`<h1>🚀 Nông trại vũ trụ <small style="font-size:.8rem;font-weight:600;color:var(--mut)">Astro-VAC Survival</small></h1><div class="row">${MP.map((x,i)=>`<button class="${m==i?'on':''}" data-a="map" data-v="${i}" ${lock(i)?'disabled title="Hoàn thành bản đồ trước để mở"':''}>${lock(i)?'🔒 ':''}${x.n}</button>`).join('')}</div><div class="row" style="margin:6px 0"><button class="${S.mode=='relax'?'on':''}" data-a="mode" data-v="relax">😌 Thư giãn</button><button class="${S.mode=='surv'?'on':''}" data-a="mode" data-v="surv">💀 Sinh tồn</button><span class="mut">📅 Ngày ${Math.min(S.day,M.goal)}/${M.goal} · 🎯 Lượt còn: <b>${S.ap}</b></span></div><p class="mut" style="margin:4px 0">${M.note}</p><div class="gs">${gauges()}</div>`;
+ const st=S.st,ready=Object.values(S.c).some(x=>x>=100)||S.fish>=100||S.ins>=100,item=k=>st[k]>0?`${CR[k]?CR[k][0]:k=='fish'?'🐟':'🦗'}${st[k]} `:'';
+ let h='';
+ if(S.over)h=`<div class="card ev"><h2>${S.over=='win'?'🎉 Chúc mừng! Phi hành đoàn đã sống sót '+M.goal+' ngày':'💀 Nhiệm vụ thất bại'}</h2><p>${S.over=='win'?(m<2?'Bản đồ tiếp theo đã được mở.':'Bạn đã làm chủ cả ba môi trường!'):'Hãy cân bằng O₂, nước, điện và đừng bỏ qua biến cố.'}</p><div class="row">${S.over=='win'&&m<2?bt('map',m+1,'➡️ Bản đồ tiếp theo'):''}${bt('map',m,'↺ Chơi lại bản đồ này')}</div></div>`;
+ if(ev){const e=E[S.ev];h+=`<div class="card ev"><b>⚠️ ${e.t}</b><p>${e.d}</p>${S.eo.map(i=>`<button class="opt" data-a="ev" data-v="${i}">${S.mode=='relax'&&i==0?'✨ ':''}${e.c[i].l}</button>`).join('')}${S.mode=='relax'?'<p class="mut">✨ là gợi ý của chuyên gia. Chế độ Thư giãn giảm một nửa thiệt hại.</p>':''}</div>`}
+ h+=`<div class="card">${diag()}<div class="row mut"><span style="color:#2f7fd8">■ O₂</span><span style="color:#e07b39">■ CO₂</span><span style="color:#14a3a3">■ Nước</span><span style="color:#3ba55c">■ Dinh dưỡng</span><span style="color:#8d6e63">■ Chất thải</span></div></div>
+<div class="mods"><div class="card"><b>🌱 Vườn</b> <span class="mut">(tưới và chiếu sáng LED)</span>${Object.keys(CR).map(k=>bar(CR[k][0]+' '+CR[k][1],S.c[k],S.c[k]>=100?'Chín!':null,S.c[k]>=100?'#e8a317':'')).join('')}<div class="row">${Object.keys(CR).map(k=>bt('care',k,CR[k][0],off)).join('')}</div></div>
+<div class="card"><b>🐟 Ao</b> <span class="mut">(cá rô phi, tôm)</span>${bar('Cá lớn lên',S.fish,S.fish>=100?'Chín!':null)}${bar('🧫 Lọc sinh học',S.bio,null,S.bio<30?'#d6453d':'')}<div class="row">${bt('fish','','🍽️ Cho cá ăn',off)}${bt('bio','','🧫 Làm sạch lọc',off)}</div></div>
+<div class="card"><b>🦗 Chuồng</b> <span class="mut">(dế, sâu bột, ruồi lính đen)</span>${bar('Côn trùng lớn lên',S.ins,S.ins>=100?'Chín!':null)}<p class="mut">Ăn phụ phẩm của vườn, cho đạm và phân hữu cơ.</p><div class="row">${bt('ins','','🍽️ Cho ăn phụ phẩm',off)}</div></div>
+<div class="card"><b>♻️ Tái chế &amp; Dự trữ</b>${bar('💧 Thu hồi nước',recv(),recv()+'%')}${bar('🧂 Muối khoáng',S.salt,null,S.salt>60?'#d6453d':'#e8a317')}${bar('🥫 Kho lương khô',S.res/60*100,S.res+' ngày')}<p class="mut">Kho tươi: ${['leaf','pot','bean','spir','fish','ins'].map(item).join('')||'trống'} · 🌾 phụ phẩm ${st.waste}${S.shield>0?' · 🛡️ che chắn '+S.shield+' ngày':''}${S.storm>0?' · 🌪️ bão bụi '+S.storm+' ngày':''}</p><div class="row">${bt('water','','💧 Thu hồi nước',off)}${bt('air','','🫁 Điện phân &amp; lọc khí',off)}${bt('salt','','🧂 Xả muối, bù khoáng',off)}${bt('isru','',M.isru,off)}${m==2?bt('shield','','🛡️ Che chắn bức xạ',off):''}</div></div></div>
+<div class="card"><div class="row">${bt('harv','','🧺 Thu hoạch tất cả (miễn phí)',off||!ready)}${bt('meal','','🍲 Chế biến bữa ăn',off||S.meal)}<button class="p" data-a="end" ${off?'disabled':''}>🌙 Kết thúc ngày ▶</button></div><p class="mut">${S.log.join('<br>')}</p></div>
+<details class="card"><summary>📖 Hướng dẫn nhanh</summary><ul><li>Mỗi ngày bạn có vài <b>lượt</b>: chăm cây, cho cá và côn trùng ăn, tái chế, nấu ăn. Xong thì bấm <b>Kết thúc ngày</b>.</li><li>Vòng tuần hoàn: Vườn cho rau và phụ phẩm → phụ phẩm nuôi cá và côn trùng → cá, côn trùng cho đạm → chất thải về Trạm tái chế → trả lại nước, khí và khoáng cho Vườn.</li><li>Giữ O₂, nước, điện và dinh dưỡng đủ; CO₂ đừng quá cao. Muối và lọc sinh học cũng cần chăm.</li><li>Bữa ăn tươi giúp tiết kiệm kho lương khô và hồi sức khỏe.</li><li>Biến cố xuất hiện ngẫu nhiên: chọn cách ứng phó đúng. Sống sót đủ số ngày để mở bản đồ mới.</li><li>😌 Thư giãn: nhiều lượt, ít hao hụt, có gợi ý. 💀 Sinh tồn: khó hơn. Tiến độ tự lưu trên trình duyệt.</li></ul>${bt('map',m,'↺ Bắt đầu lại bản đồ này')}</details>`;
+ $('#view').innerHTML=h}
+document.body.onclick=e=>{const b=e.target.closest('[data-a]');if(!b||b.disabled)return;const a=b.dataset.a,v=b.dataset.v;
+ if(a=='map'){S=init(+v,S.mode,S.won)}else if(a=='mode'){S.mode=v;S.ap=Math.min(S.ap,AP(v))}else if(a=='end')endDay();
+ else if(a=='ev'){const ev=E[S.ev],c=ev.c[v];fx(c.f,S.mode=='relax');if(ev.storm)S.storm=4;log(ev.t+': '+c.r);S.ev=-1}
+ else act(a,v);save();render()};
+render();
 <\/script></body></html>
 </script>
 <script type="text/plain" id="vacSrc"><!DOCTYPE html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Vòng tuần hoàn V.A.C</title>
