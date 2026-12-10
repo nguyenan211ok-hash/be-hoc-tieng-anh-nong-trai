@@ -155,226 +155,6 @@ h1{overflow-wrap:anywhere;word-break:keep-all}
   <div class="card" style="padding:12px"><button class="sec" id="cSaveNow2">💾 Lưu dữ liệu</button><div class="msg" id="cMsg2"></div></div>
 </div>
 
-<div id="gardenBox" class="hide">
- <div class="top"><button class="ghost" id="gBack">⬅ Quay lại</button><b>☁️ Khu vườn Tiếng Anh</b></div>
- <iframe id="gFrame" title="Khu vườn Tiếng Anh" allow="autoplay" style="width:100%;height:calc(100vh - 80px);min-height:560px;border:0;border-radius:18px"></iframe>
-</div>
-<script type="text/plain" id="gardenSrc"><!DOCTYPE html>
-<html lang="vi">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Khu Vườn Trên Mây – Bé Học Tiếng Anh</title>
-<meta name="claude:search" content="Trò chơi nông trại trên mây giúp trẻ 3–8 tuổi học tiếng Anh: gieo hạt từ vựng, thu hoạch bằng cách nghe và chọn, ghép chữ cái và câu ngắn, giao đơn hàng. Có góc phụ huynh, tự lưu tiến trình, xuất nhập JSON. Giống các game nông trại như Cloud Garden.">
-<style>
-:root{--sky1:#bfe6ff;--sky2:#fdf6ff;--card:#fff;--text:#2b2b44;--pri:#ff7a3d;--sec:#4a90e2;--ok:#2eb872;--line:#e4d6f5;--soil:#8a5a3a;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--sky1:#1b2342;--sky2:#241c3a;--card:#2e2a4c;--text:#f3f0ff;--line:#4a4575;color-scheme:dark}}
-:root[data-theme="dark"]{--sky1:#1b2342;--sky2:#241c3a;--card:#2e2a4c;--text:#f3f0ff;--line:#4a4575;color-scheme:dark}
-*{box-sizing:border-box}html,body{margin:0;height:auto}
-body{background:linear-gradient(var(--sky1),var(--sky2));color:var(--text);font-family:"Baloo 2","Comic Sans MS","Segoe UI",system-ui,sans-serif;min-height:100vh;display:flex;justify-content:center}
-.app{width:100%;max-width:600px;padding:10px 12px 30px}
-button{font:inherit;font-weight:700;cursor:pointer;border:0;border-radius:16px;padding:10px 14px;color:#fff;background:var(--pri);font-size:1.05rem;min-height:54px}
-button:active{transform:scale(.95)}button:disabled{opacity:.45}
-button.g{background:var(--card);color:var(--text);border:2px solid var(--line)}button.on{background:var(--sec);color:#fff;border-color:var(--sec)}
-button small{display:block;font-weight:500;font-size:.7rem}
-.top,.card{background:var(--card);border:3px solid var(--line);border-radius:22px;padding:10px;margin-bottom:10px}
-.row{display:flex;gap:6px;flex-wrap:wrap;align-items:center;justify-content:center;margin:4px 0}
-.row>button{flex:1 1 auto}
-.stats{display:flex;gap:10px;align-items:center;font-size:1.1rem}
-.xp{flex:1;height:12px;background:var(--line);border-radius:9px;overflow:hidden}.xp i,.hb i{display:block;height:100%;background:var(--ok)}
-.tabs{display:flex;gap:6px;margin-bottom:8px}.tabs button{flex:1;padding:8px 2px}
-.stage{position:relative;background:linear-gradient(#9fd8ff,#e6f6ff);border-radius:28px;padding:14px 10px 26px;border:3px solid #fff;overflow:hidden}
-.plots{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
-.plot{background:var(--soil);border:6px solid var(--tc);border-radius:20px;min-height:150px;color:#fff;display:flex;flex-direction:column;align-items:stretch;padding:4px;gap:2px;text-align:center;box-shadow:0 4px 0 rgba(0,0,0,.2)}
-.plot .arow{height:38px;display:flex;justify-content:center;align-items:center}
-.plot .main{flex:1;background:none;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:0;min-height:62px}
-.plot .hb{align-self:center}
-.animal{background:rgba(255,255,255,.25);border-radius:14px;font-size:1.7rem;min-height:36px;padding:0 10px}.hop{animation:hop .7s forwards}@keyframes hop{50%{transform:translateY(-12px) rotate(12deg)}to{transform:translateY(-34px);opacity:0}}
-.plot .em{font-size:2.5rem;line-height:1.1}.bounce{animation:b .7s infinite alternate}@keyframes b{to{transform:translateY(-7px) scale(1.1)}}
-.lb{font-size:.8rem;font-weight:700}.hb{width:90%;height:8px;background:rgba(0,0,0,.35);border-radius:6px;overflow:hidden}
-#pet,#chest{position:absolute;font-size:2.2rem;transition:left 2.5s ease;border:0;background:none;padding:0;min-height:0}
-#pet{bottom:2px}
-#chest{right:8px;top:2px;font-size:2.8rem;animation:b .6s infinite alternate}
-.opts button.hint{border-color:var(--ok);box-shadow:0 0 0 5px #9be8bf;animation:b .6s infinite alternate}
-.badge{text-align:center;font-weight:700;margin:6px 0;color:var(--text)}
-.grid2{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:8px}
-.item{background:var(--card);border:3px solid var(--line);color:var(--text);border-radius:18px;font-size:1rem}.item .big{font-size:2.2rem;display:block}
-.item.weak{border-color:#ffb020;box-shadow:0 0 0 3px #ffe29a}
-#modal{position:fixed;inset:0;background:rgba(20,15,50,.55);display:none;align-items:center;justify-content:center;z-index:9;padding:14px}
-#modal .box{background:var(--card);border-radius:26px;padding:18px;width:100%;max-width:480px;max-height:90vh;overflow:auto;text-align:center}
-.huge{font-size:4rem;line-height:1.1}.opts{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0}
-.opts button,.tile{background:var(--card);color:var(--text);border:3px solid var(--line);font-size:1.3rem;min-height:70px}
-.tile{padding:10px 14px;margin:4px;min-height:50px}.slot{display:inline-block;min-width:34px;border-bottom:4px solid var(--sec);margin:3px;font-size:1.6rem;font-weight:800}
-.shy{opacity:.35}
-textarea,input{width:100%;font:inherit;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--text);padding:8px}
-textarea{height:110px;font-size:.75rem}
-#toast{position:fixed;left:50%;top:14px;transform:translateX(-50%);background:#2b2b44;color:#fff;padding:10px 16px;border-radius:20px;z-index:20;display:none;max-width:90%;text-align:center}
-</style>
-</head>
-<body>
-<div class="app"><div id="main"></div></div>
-<div id="modal"><div class="box" id="mbox"></div></div>
-<div id="toast"></div>
-<script>
-const $=s=>document.querySelector(s);
-const W=[['apple','🍎','táo','fruit'],['banana','🍌','chuối','fruit'],['strawberry','🍓','dâu tây','fruit'],['carrot','🥕','cà rốt','veg'],['corn','🌽','ngô','veg'],['chick','🐥','gà con','animal'],['orange','🍊','cam','fruit'],['grapes','🍇','nho','fruit'],['tomato','🍅','cà chua','veg'],['bunny','🐰','con thỏ','animal'],['red','🔴','màu đỏ','color'],['yellow','🟡','màu vàng','color'],['watermelon','🍉','dưa hấu','fruit'],['sheep','🐑','con cừu','animal'],['blue','🔵','màu xanh dương','color'],['green','🟢','màu xanh lá','color'],['juice','🧃','nước ép','product'],['popcorn','🍿','bỏng ngô','product'],['jam','🍯','mứt','product']].map(([id,e,vi,th])=>({id,e,vi,th}));
-const WM=Object.fromEntries(W.map(w=>[w.id,w]));
-const CROPS=W.filter(w=>w.th!=='product');
-const TH={fruit:'Trái cây',veg:'Rau củ',animal:'Con vật',color:'Màu sắc'};
-const TIERS=[{n:'Gốm',c:'#c9a98a',g:1,d:.05,t:0},{n:'Đồng',c:'#cd7f32',g:1.2,d:.12,t:.1},{n:'Bạc',c:'#aab4c4',g:1.5,d:.2,t:.2},{n:'Vàng',c:'#ffc933',g:2,d:.3,t:.3}];
-const MACH={juicer:{n:'Máy ép nước',e:'🫙',in:'apple',q:2,out:'juice',dur:45},oven:{n:'Lò nướng',e:'🔥',in:'corn',q:2,out:'popcorn',dur:60},jam:{n:'Xưởng mứt',e:'🍯',in:'strawberry',q:2,out:'jam',dur:60}};
-const ANI=Object.fromEntries(Object.entries({apple:['hedgehog','🦔','nhím'],banana:['monkey','🐵','khỉ'],strawberry:['squirrel','🐿️','sóc'],carrot:['rabbit','🐰','thỏ'],corn:['chick','🐥','gà con'],chick:['cat','🐱','mèo'],orange:['bear','🐻','gấu'],grapes:['fox','🦊','cáo'],tomato:['mouse','🐭','chuột'],bunny:['dog','🐶','chó'],red:['ladybug','🐞','bọ rùa'],yellow:['bee','🐝','ong'],watermelon:['elephant','🐘','voi'],sheep:['cow','🐮','bò'],blue:['butterfly','🦋','bướm'],green:['frog','🐸','ếch']}).map(([k,[id,e,vi]])=>[k,{id,e,vi}]));
-const KEY='cloud_garden_v1';
-const fresh=()=>({schema_version:1,updated_at:'',age_group:'3-5',settings:{sound:true,subtitle:true,slow:false},skew:0,
- audio_mode:false,minigame_progress:{harvest:{played:0,correct:0},animal:{played:0,correct:0},craft:{played:0,correct:0},chest:{played:0,correct:0,progress:0,ready:false}},
- learning_stats:{play_seconds:0,words:{}},player:{name:'Bé',gold:20,exp:0,level:1},
- clouds:[0,1,2].map(i=>({id:i,slots:Array.from({length:6},()=>({tier:0,harvest_count:0,seed:null,start:0,dur:0,visiting_animal:null}))})),
- inventory:{},machines:{juicer:null,oven:null,jam:null},orders:[]});
-let S=fresh();
-let host=null;try{host=window.parent!==window&&parent.__gardenHost&&parent.__gardenHost.who()?parent.__gardenHost:null}catch(e){}
-try{const r=host?host.load():JSON.parse(localStorage.getItem(KEY)||'null');if(r&&r.schema_version===1)S=Object.assign(fresh(),r)}catch(e){}
-function star(n){try{host&&host.stars(n)}catch(e){}}
-function norm(){S.clouds.forEach((c,i)=>{if(!c.slots)c.slots=c.plots||fresh().clouds[i%3].slots;delete c.plots;c.slots.forEach(p=>{if(p.visiting_animal===undefined)p.visiting_animal=null})});const m=S.minigame_progress;if(!m.animal)m.animal={played:0,correct:0};delete m.bug}norm();
-let tab='farm',cloud=0,pet=8,saveT=0,resetArm=false;
-const now=()=>Date.now()+S.skew;
-function save(){S.updated_at=new Date().toISOString();try{if(host)host.save(S);else localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
-const lvl=()=>1+Math.floor(S.player.exp/60);
-const fmt=ms=>{const s=Math.max(0,Math.ceil(ms/1000));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
-function toast(m){const t=$('#toast');t.textContent=m;t.style.display='block';clearTimeout(toast.h);toast.h=setTimeout(()=>t.style.display='none',2200)}
-let ac;function beep(){try{ac=ac||new AudioContext();const o=ac.createOscillator(),g=ac.createGain();o.connect(g);g.connect(ac.destination);o.frequency.value=660;g.gain.value=.08;o.start();o.stop(ac.currentTime+.15)}catch(e){}}
-let lastSay='';function speak(t,slow){lastSay=t;if(!S.settings.sound)return;try{if(!('speechSynthesis' in window))return beep();speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='en-US';u.rate=(slow||S.settings.slow)?.5:.8;u.pitch=1.15;u.onerror=beep;speechSynthesis.speak(u)}catch(e){beep()}}
-const ws=id=>S.learning_stats.words[id]||(S.learning_stats.words[id]={seen:0,correct:0,wrong:0,last:0});
-function mark(id,ok){const w=ws(id);w.seen++;ok?w.correct++:w.wrong++;w.last=now()}
-function weak(id){const w=ws(id);return Math.max(0,w.wrong*2-w.correct*.7)+(w.seen?Math.min(2,(now()-w.last)/6e5):1.5)}
-function pick(pool,n){pool=pool.slice();const out=[];while(out.length<n&&pool.length){const ws_=pool.map(x=>1+weak(x.id));let r=Math.random()*ws_.reduce((a,b)=>a+b,0),i=0;while(r>ws_[i]&&i<pool.length-1){r-=ws_[i];i++}out.push(pool.splice(i,1)[0])}return out}
-const unlocked=()=>CROPS.slice(0,Math.min(CROPS.length,6+(lvl()-1)*3));
-function addExp(x){const o=lvl();S.player.exp+=x;if(lvl()>o)toast('🎉 Lên cấp '+lvl()+'! Có thêm hạt mới và tầng mây mới!')}
-function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a}
-const resBonus=c=>{const p=S.clouds[c].slots;return p.every(x=>x.tier===p[0].tier)&&p[0].tier>0?1.1:1};
-const growDur=p=>Math.max(8,30*(1-TIERS[p.tier].t))*1000;
-function modal(h){$('#mbox').innerHTML=h;$('#modal').style.display='flex'}
-function closeM(){$('#modal').style.display='none'}
-function cele(id,extra,cb){const w=WM[id];speak(id);modal(`<div class="huge">${w.e}</div><h2>${w.id}</h2>${S.settings.subtitle?`<p>${w.vi}</p>`:''}<p>${extra}</p><button onclick="closeM();${cb||''}">Tuyệt vời! 🌟</button>`);render()}
-
-/* ---------- render ---------- */
-function render(){
- const lv=lvl(),ex=S.player.exp%60,a=S.age_group;
- let h=`<div class="top"><div class="stats"><b>🪙 ${S.player.gold}</b><b>⭐ Cấp ${lv}</b><div class="xp"><i style="width:${ex/60*100}%"></i></div></div>
- <div class="row"><button class="g" onclick="tg('sound')">${S.settings.sound?'🔊':'🔇'}</button><button class="g" onclick="speak(lastSay)">🔁</button><button class="${S.settings.slow?'on':'g'}" onclick="tg('slow')">🐢</button><button class="${S.audio_mode?'on':'g'}" onclick="amStart()">👂</button><button class="g" onclick="tg('subtitle')">${S.settings.subtitle?'💬':'🚫'}</button><button class="g" onclick="ff(30000)">⏩30s</button><button class="g" onclick="ff(300000)">⏩5m</button><button class="g" onclick="pGate()">👨‍👩‍👧</button></div></div>
- <div class="tabs">${[['farm','🌱 Vườn'],['mach','⚙️ Máy'],['ord','📦 Đơn'],['inv','🎒 Kho']].map(([k,n])=>`<button class="${tab===k?'on':'g'}" onclick="goTab('${k}')">${n}</button>`).join('')}</div>`;
- if(tab==='farm')h+=farmV();else if(tab==='mach')h+=machV();else if(tab==='ord')h+=ordV();else h+=invV();
- $('#main').innerHTML=h;
-}
-function farmV(){
- const c=S.clouds[cloud],rb=resBonus(cloud);
- let h=`<div class="tabs">${[0,1,2].map(i=>`<button class="${cloud===i?'on':'g'}" onclick="goCloud(${i})">${lvl()>=i+1?'☁️':'🔒'} Tầng ${i+1}</button>`).join('')}</div><div class="stage"><div class="plots">`;
- c.slots.forEach((p,i)=>{const t=TIERS[p.tier],va=p.visiting_animal;let inner;
-  if(!p.seed)inner=`<div class="em">➕</div><div class="lb">Gieo hạt</div>`;
-  else{const rem=p.start+p.dur-now();inner=rem>0?`<div class="em">🌱</div><div class="lb" data-end="${p.start+p.dur}"></div>`:`<div class="em ${va?'':'bounce'}">${WM[p.seed].e}</div><div class="lb">${va?'👆🐾':'Thu hoạch!'}</div>`}
-  h+=`<div class="plot" style="--tc:${t.c}"><div class="arow">${va?`<button class="animal ${va.leaving?'hop':''}" onclick="animalTap(${i})">${ANI[va.crop].e}</button>`:''}</div><button class="main" onclick="plotTap(${i})">${inner}</button><div class="hb"><i style="width:${p.harvest_count*10}%"></i></div><div class="lb">${t.n} · ${p.harvest_count}/10</div></div>`});
- h+=`</div><button id="pet" style="left:${pet}%" onclick="speak('cat');toast('🐱 cat = con mèo')">🐱</button>`;
- if(S.minigame_progress.chest.ready)h+=`<button id="chest" onclick="chest()">🎁</button>`;
- return h+`</div>${rb>1?'<div class="badge">✨ Cộng hưởng tầng mây: +10% vàng, EXP và bội thu!</div>':''}`}
-function machV(){return Object.entries(MACH).map(([k,m])=>{const s=S.machines[k],o=WM[m.out],i=WM[m.in],have=S.inventory[m.in]||0;let b;
- if(!s)b=`<p>Cần ${i.e}×${m.q} (có ${have})</p><button ${have<m.q?'disabled':''} onclick="startM('${k}')">▶️ Khởi động</button>`;
- else if(s.start+s.dur>now())b=`<p class="lb" data-end="${s.start+s.dur}"></p>`;
- else b=`<button onclick="collect('${k}')">🎁 Nhận ${o.e} ${o.id}</button>`;
- return `<div class="card"><h3>${m.e} ${m.n} → ${o.e}</h3>${b}</div>`}).join('')}
-function ordV(){while(S.orders.length<3)S.orders.push(genOrder());
- return S.orders.map((o,i)=>{const w=WM[o.item],have=S.inventory[o.item]||0;return `<div class="card"><div class="huge">${w.e}×${o.qty}</div><b>${w.id}</b>${S.settings.subtitle?` · ${w.vi}`:''}<p>Thưởng: 🪙${o.gold} · ⭐${o.exp} · (có ${have})</p><div class="row"><button class="g" onclick="speak('${w.id}')">🔊</button><button ${have<o.qty?'disabled':''} onclick="deliver(${i})">🚚 Giao hàng</button></div></div>`}).join('')}
-function invV(){const ids=Object.keys(S.inventory).filter(k=>S.inventory[k]>0);
- const wk=Object.keys(S.learning_stats.words).filter(k=>WM[k]&&ws(k).wrong>ws(k).correct*.7);
- return `<div class="grid2">${ids.map(k=>`<button class="item ${wk.includes(k)?'weak':''}" onclick="say('${k}')"><span class="big">${WM[k].e}</span>${k} ×${S.inventory[k]}</button>`).join('')||'<p class="card">Kho còn trống. Hãy gieo hạt nhé! 🌱</p>'}</div>${wk.length?`<p class="badge">⭐ Từ cần ôn nhẹ nhàng: ${wk.map(k=>WM[k].e+' '+k).join(', ')}</p>`:''}`}
-function say(k){speak(k);toast(WM[k].e+' '+k+(S.settings.subtitle?' = '+WM[k].vi:''))}
-function setAge(a){S.age_group=a;save();render()}
-function tg(k){S.settings[k]=!S.settings[k];save();render()}
-function ff(ms){S.skew+=ms;save();toast('⏩ Đã tua '+(ms/1000)+' giây');render()}
-function goCloud(i){if(lvl()<i+1)return toast('🔒 Đạt cấp '+(i+1)+' để mở tầng này');cloud=i;render();speak('Cloud '+(i+1))}
-function goTab(k){tab=k;render();if(k==='ord'&&S.orders[0]){const o=S.orders[0];speak(o.qty+' '+o.item)}}
-
-/* ---------- farm ---------- */
-function plotTap(i){const p=S.clouds[cloud].slots[i];if(p.visiting_animal&&!p.visiting_animal.leaving){speak(animalLine(p.seed));return toast('Chạm bạn thú để tiễn nhé 🐾')}
- if(!p.seed){const g={};unlocked().forEach(w=>(g[w.th]=g[w.th]||[]).push(w));
-  const un=unlocked().map(w=>w.id);
-  modal(`<h3>Chọn hạt giống 🌰</h3>${Object.keys(g).map(t=>`<p><b>${TH[t]}</b></p><div class="grid2">${g[t].sort((a,b)=>weak(b.id)-weak(a.id)).map(w=>`<button class="item ${weak(w.id)>2?'weak':''}" onclick="plant(${i},'${w.id}')"><span class="big">${w.e}</span>${S.age_group==='6-8'?w.id:''}${weak(w.id)>2?'<small>⭐ ôn lại nhé!</small>':''}</button>`).join('')}</div>`).join('')}<p><button class="g" onclick="closeM()">Đóng</button></p>`);
- }else if(p.start+p.dur>now())toast('🌱 Cây đang lớn, chờ chút nhé!');
- else quiz(p.seed,()=>harvest(i),{mg:'harvest'})}
-function plant(i,id){const p=S.clouds[cloud].slots[i];p.seed=id;p.start=now();p.dur=growDur(p);closeM();speak(id);toast(WM[id].e+' '+id+(S.settings.subtitle?' = '+WM[id].vi:''));save();render()}
-function quiz(id,cb,o){o=o||{};const w=WM[id],txt=S.age_group==='6-8'&&!o.skin,pool=w.th==='product'?W.filter(x=>x.th==='product'):unlocked();
- const opts=shuffle([w,...pick(pool.filter(x=>x.id!==id),2)]);
- window._q={id,cb,mg:o.mg,tries:0};setTimeout(()=>speak(id),300);
- const face=x=>o.skin==='chest'?`<span class="huge" style="font-size:2.2rem">🎁</span><small>${x.e}</small>`:txt?x.id:`<span class="huge" style="font-size:2.6rem">${x.e}</span>`;
- modal(`<h3>${o.title||(txt?'Chữ nào đúng?':'Nghe và chạm nhé!')}</h3>${txt?`<div class="huge">${w.e}</div><p>Bắt đầu bằng chữ “${id[0].toUpperCase()}”</p>`:''}<div class="row"><button onclick="speak('${id}')">🔊</button><button class="g" onclick="speak('${id}',1)">🐢</button></div><div class="opts">${opts.map(x=>`<button data-id="${x.id}" onclick="ans('${x.id}',this)">${face(x)}</button>`).join('')}</div><p id="fb"></p>`)}
-function ans(id,el){const q=window._q;if(id===q.id){mark(id,true);if(q.mg)mg(q.mg,q.tries===0);closeM();q.cb()}else{mark(q.id,false);q.tries++;el.classList.add('shy');el.disabled=true;document.querySelector('[data-id="'+q.id+'"]').classList.add('hint');$('#fb').textContent='Gần đúng rồi! Nghe lại nhé 🌈';speak(q.id,1)}}
-function mg(k,ok){const m=S.minigame_progress[k];if(!m)return;m.played++;if(ok)m.correct++}
-function chest(){const c=S.minigame_progress.chest;if(!c.ready)return;const id=pick(unlocked(),1)[0].id;quiz(id,()=>{c.ready=false;c.progress=0;S.player.gold+=15;addExp(8);star(1);save();cele(id,'🎁 Rương mây mở ra! 🪙15 • ⭐8')},{mg:'chest',skin:'chest',title:'Nghe và chọn rương 🎁'})}
-function harvest(i){const p=S.clouds[cloud].slots[i],t=TIERS[p.tier],rb=resBonus(cloud),id=p.seed;
- const x2=Math.random()<t.d*rb,q=x2?2:1,gold=Math.round(4*t.g*rb*q),exp=Math.round(5*t.g*rb);
- S.inventory[id]=(S.inventory[id]||0)+q;S.player.gold+=gold;addExp(exp);p.seed=null;p.visiting_animal=null;p.harvest_count++;let up='';const cp=S.minigame_progress.chest;if(++cp.progress>=4&&!cp.ready){cp.ready=true;up+='<br>🎁 Có rương mây!'}
- if(p.harvest_count>=10){if(p.tier<3){p.tier++;p.harvest_count=0;star(2);up+=`<br>🎖️ Ô đất lên bậc ${TIERS[p.tier].n}!`}else p.harvest_count=10}
- save();cele(id,`${x2?'🌟 Bội thu x2! ':''}+${q} • 🪙${gold} • ⭐${exp}${up}`)}
-
-/* ---------- tile game (spelling & phrases) ---------- */
-function tiles(o){window._t={...o,cur:[],used:[]};drawT()}
-function drawT(){const t=window._t,w=WM[t.id];
- modal(`<h3>${t.title}</h3><div class="huge">${w.e}</div>${S.settings.subtitle?`<p>${w.vi}</p>`:''}<button onclick="speak('${t.say}')">🔊 Nghe</button><p onclick="tClear()">${t.answer.split(t.sep).map((_,i)=>`<span class="slot">${t.cur[i]||'&nbsp;&nbsp;'}</span>`).join(t.sep)}</p><div>${t.tokens.map((k,i)=>`<button class="tile ${t.used.includes(i)?'shy':''}" ${t.used.includes(i)?'disabled':''} onclick="tTap(${i})">${k}</button>`).join('')}</div><p><button class="g" onclick="tClear()">↩️ Làm lại</button> <button class="g" onclick="closeM()">Đóng</button></p>`)}
-function tTap(i){const t=window._t;t.cur.push(t.tokens[i]);t.used.push(i);
- if(t.cur.length===t.answer.split(t.sep).length){if(t.cur.join(t.sep)===t.answer){mark(t.id,true);speak(t.say);drawT();setTimeout(()=>{closeM();t.cb()},900)}else{mark(t.id,false);toast('Thử lại nhé, bé giỏi lắm! 🌈');t.cur=[];t.used=[];drawT()}}else drawT()}
-function tClear(){window._t.cur=[];window._t.used=[];drawT()}
-function phrase(id){const w=WM[id];if(id==='grapes')return['I','like','grapes'];if(w.th==='product')return['I','like',id];if(w.th==='color')return['It','is',id];return['I','see',/^[aeiou]/.test(id)?'an':'a',id]}
-function spell(id,cb){let l=id.split('');let s=shuffle(l);if(s.join('')===id&&l.length>1)s=l.slice().reverse();tiles({id,tokens:s,sep:'',answer:id,say:id,title:'Ghép chữ cái ✏️',cb})}
-function sentence(id,cb){const p=phrase(id);tiles({id,tokens:shuffle(p),sep:' ',answer:p.join(' '),say:p.join(' '),title:'Ghép câu 🧩',cb})}
-
-/* ---------- machines & orders ---------- */
-function startM(k){const m=MACH[k],go=()=>{if((S.inventory[m.in]||0)<m.q)return;S.inventory[m.in]-=m.q;S.machines[k]={start:now(),dur:m.dur*1000};save();render()};
- quiz(m.out,()=>S.age_group==='6-8'?spell(m.out,go):go(),{mg:'craft',title:'Nghe món cần làm 🍳'})}
-function collect(k){const m=MACH[k];S.machines[k]=null;S.inventory[m.out]=(S.inventory[m.out]||0)+1;mark(m.out,true);addExp(10);save();cele(m.out,'+1 • ⭐10')}
-function genOrder(){const pool=unlocked().concat(lvl()>=2?W.filter(w=>w.th==='product'):[]).filter(w=>!S.orders.some(o=>o.item===w.id));
- const cand=pool.filter(w=>(S.inventory[w.id]||0)<=1),w=pick(cand.length?cand:pool,1)[0]||CROPS[0],qty=1+(Math.random()*2|0);
- return{item:w.id,qty,gold:qty*(w.th==='product'?14:8)+(Math.random()*5|0),exp:qty*6}}
-function deliver(i){const o=S.orders[i];if((S.inventory[o.item]||0)<o.qty)return;
- const go=()=>{S.inventory[o.item]-=o.qty;S.player.gold+=o.gold;addExp(o.exp);S.orders.splice(i,1);star(1);save();cele(o.item,`Giao xong! 🪙${o.gold} • ⭐${o.exp}`)};
- S.age_group==='6-8'?sentence(o.item,go):quiz(o.item,go,{mg:'harvest'})}
-
-/* ---------- visiting animals ---------- */
-function animalLine(crop){const a=ANI[crop].id;return S.age_group==='6-8'?'The '+a+' likes '+crop:a+'. '+crop}
-function visit(){const sl=S.clouds[cloud].slots;if(sl.some(p=>p.visiting_animal))return;const c=sl.map((p,i)=>i).filter(i=>sl[i].seed);if(!c.length)return;const p=sl[c[Math.random()*c.length|0]],a=ANI[p.seed];p.visiting_animal={animal:a.id,crop:p.seed,since:now()};save();speak(animalLine(p.seed));if(S.settings.subtitle)toast(`${a.e} ${a.vi} muốn ăn ${WM[p.seed].vi}`);render()}
-function animalTap(i){const p=S.clouds[cloud].slots[i],v=p.visiting_animal;if(!v||v.leaving)return;const a=ANI[v.crop];v.leaving=true;mark(a.id,true);mark(v.crop,true);mg('animal',true);S.player.gold+=3;addExp(2);speak(S.age_group==='6-8'?animalLine(v.crop):a.id);toast(`${a.e} ${a.id}${S.settings.subtitle?' = '+a.vi:''} • Yum! 🪙3`);render();setTimeout(()=>{p.visiting_animal=null;save();render()},700)}
-
-/* ---------- audio mode ---------- */
-let am=null,amL=[],amI=0;
-function amStart(){S.audio_mode=true;save();amL=unlocked().sort((a,b)=>weak(b.id)-weak(a.id));amI=0;
- modal(`<div style="background:#1b1b2e;color:#fff;border-radius:18px;padding:16px"><h3>👂 Nghe là chính</h3><div class="huge" id="amE">🎧</div><p id="amT"></p><button onclick="amStop()">👀 Quay lại vườn</button></div>`);amNext();clearInterval(am);am=setInterval(amNext,8000)}
-function amNext(){if(amI>=amL.length)amI=0;const w=amL[amI++],p=phrase(w.id).join(' '),h=ws(w.id);h.heard=(h.heard||0)+1;$('#amE').textContent=w.e;$('#amT').textContent=S.settings.subtitle?w.id+' = '+w.vi:'';speak(w.id);setTimeout(()=>{if(am)speak(p)},2600)}
-function amStop(){clearInterval(am);am=null;S.audio_mode=false;try{speechSynthesis.cancel()}catch(e){}save();closeM()}
-
-/* ---------- parent corner ---------- */
-function pGate(){const a=2+Math.random()*7|0,b=2+Math.random()*7|0;window._pa=a+b;
- modal(`<h3>👨‍👩‍👧 Góc phụ huynh</h3><p>Dành cho người lớn: ${a} + ${b} = ?</p><input id="pin" inputmode="numeric"><p><button onclick="pOpen()">Vào</button> <button class="g" onclick="closeM()">Đóng</button></p>`)}
-function pOpen(){if(+$('#pin').value!==window._pa)return toast('Chưa đúng');pPanel()}
-function pPanel(){const ws_=S.learning_stats.words,ids=Object.keys(ws_),learned=ids.filter(k=>ws_[k].correct>=2).length,wk=ids.filter(k=>WM[k]).sort((a,b)=>weak(b)-weak(a)).slice(0,5);
- modal(`<h3>👨‍👩‍👧 Góc phụ huynh</h3><p>📚 Từ đã thuộc: <b>${learned}</b> / ${W.length} · Đã gặp: ${ids.length}<br>⏱️ Thời gian học: <b>${Math.round(S.learning_stats.play_seconds/60)}</b> phút<br>⭐ Cần ôn: ${wk.map(k=>WM[k].e+k).join(' ')||'—'}<br>🎮 Minigame (đúng/lượt): ${Object.entries(S.minigame_progress).map(([k,v])=>k+' '+v.correct+'/'+v.played).join(' · ')}</p>
- <div class="row"><button class="${S.age_group==='3-5'?'on':'g'}" onclick="setAge('3-5');pPanel()">3–5 tuổi: Nghe &amp; gọi tên</button><button class="${S.age_group==='6-8'?'on':'g'}" onclick="setAge('6-8');pPanel()">6–8 tuổi: Nghe Phonics, từ &amp; câu</button><button class="g" onclick="tg('sound');pPanel()">${S.settings.sound?'🔊 Bật':'🔇 Tắt'}</button><button class="g" onclick="tg('subtitle');pPanel()">${S.settings.subtitle?'💬 Có Việt':'💬 Không'}</button></div>
- <p><b>Dữ liệu JSON</b> (sao chép lưu vào Google Drive)</p><textarea id="js">${JSON.stringify(S,null,1).replace(/</g,'&lt;')}</textarea>
- <div class="row"><button class="g" onclick="cp()">📋 Sao chép</button><button class="g" onclick="imp()">📥 Nhập JSON</button><button style="background:#e5484d" onclick="rst()">${resetArm?'Bấm lần nữa để xóa':'🗑️ Reset'}</button></div><button onclick="resetArm=false;closeM()">Xong</button>`)}
-function cp(){const t=$('#js');t.select();try{navigator.clipboard.writeText(t.value)}catch(e){document.execCommand('copy')}toast('Đã sao chép')}
-function imp(){try{const o=JSON.parse($('#js').value);if(o.schema_version!==1||!o.player||!o.clouds||!o.inventory)throw 0;S=Object.assign(fresh(),o);norm();save();closeM();render();toast('Đã nhập dữ liệu ✅')}catch(e){toast('JSON không hợp lệ')}}
-function rst(){if(!resetArm){resetArm=true;return pPanel()}resetArm=false;S=fresh();save();closeM();render();toast('Đã reset')}
-
-/* ---------- loop ---------- */
-setInterval(()=>{if(!document.hidden)S.learning_stats.play_seconds++;let re=false;
- document.querySelectorAll('[data-end]').forEach(el=>{const r=+el.dataset.end-now();if(r<=0)re=true;else el.textContent='⏳ '+fmt(r)});
- if($('#modal').style.display!=='flex'){
-  S.clouds.forEach(c=>c.slots.forEach(p=>{const v=p.visiting_animal;if(!v||v.leaving)return;if(now()-v.since>60000){p.visiting_animal=null;re=true}else if(c.id===cloud&&tab==='farm'&&now()-(v.said||v.since)>15000){v.said=now();speak(animalLine(v.crop))}}));
-  if(tab==='farm'&&Math.random()<.06)visit();
-  if(re)render()}
- if(++saveT%5===0)save()},1000);
-setInterval(()=>{pet=[8,38,68][Math.random()*3|0];const e=$('#pet');if(e)e.style.left=pet+'%'},4000);
-render();
-<\/script>
-</body>
-</html>
-</script>
 
 <!-- Trò chơi -->
 <div id="game" class="hide">
@@ -554,7 +334,7 @@ const DATA={
  "Con số":["1️⃣,One,Số 1","2️⃣,Two,Số 2","3️⃣,Three,Số 3","4️⃣,Four,Số 4","5️⃣,Five,Số 5","6️⃣,Six,Số 6","7️⃣,Seven,Số 7","8️⃣,Eight,Số 8","9️⃣,Nine,Số 9","🔟,Ten,Số 10"],
  "Trái cây":["🍎,Apple,Quả táo","🍌,Banana,Quả chuối","🍇,Grapes,Nho","🍊,Orange,Quả cam","🍓,Strawberry,Dâu tây","🍉,Watermelon,Dưa hấu","🍍,Pineapple,Quả dứa","🥭,Mango,Xoài"]
 };
-const ICON={"Con vật":"🐶","Màu sắc":"🎨","Con số":"🔢","Trái cây":"🍎","Tuổi con vật":"🎂","Thú ăn gì":"🐵","Tô màu":"🖍️","Pha màu":"🧪","Nuôi thú":"🐾","Nông trại":"🚜","Khu vườn Tiếng Anh":"☁️","Khám phá từ":"🔍","Cộng đồng":"🏘️"};
+const ICON={"Con vật":"🐶","Màu sắc":"🎨","Con số":"🔢","Trái cây":"🍎","Tuổi con vật":"🎂","Thú ăn gì":"🐵","Tô màu":"🖍️","Pha màu":"🧪","Nuôi thú":"🐾","Nông trại":"🚜","Khám phá từ":"🔍","Cộng đồng":"🏘️"};
 Object.assign(DATA,{
  "Tuổi con vật":["🐶,Twelve,Con chó sống khoảng mấy tuổi?,Chó sống khoảng 12 tuổi","🐱,Fifteen,Con mèo sống khoảng mấy tuổi?,Mèo sống khoảng 15 tuổi","🐰,Eight,Con thỏ sống khoảng mấy tuổi?,Thỏ sống khoảng 8 tuổi","🐹,Two,Chuột hamster sống khoảng mấy tuổi?,Hamster sống khoảng 2 tuổi","🐴,Thirty,Con ngựa sống khoảng mấy tuổi?,Ngựa sống khoảng 30 tuổi","🐘,Seventy,Con voi sống khoảng mấy tuổi?,Voi sống khoảng 70 tuổi","🐢,One hundred,Con rùa sống khoảng mấy tuổi?,Rùa có thể sống tới 100 tuổi","🦜,Fifty,Con vẹt lớn sống khoảng mấy tuổi?,Vẹt lớn sống khoảng 50 tuổi"],
  "Thú ăn gì":["🐵,Banana,Con khỉ thích ăn trái gì?,Khỉ thích ăn chuối","🐴,Apple,Con ngựa thích ăn trái gì?,Ngựa thích ăn táo","🐦,Cherry,Chú chim thích ăn trái gì?,Chim thích ăn cherry","🐻,Blueberry,Con gấu thích ăn trái gì?,Gấu thích ăn việt quất","🐘,Watermelon,Con voi thích ăn trái gì?,Voi thích ăn dưa hấu","🐢,Strawberry,Con rùa thích ăn trái gì?,Rùa thích ăn dâu tây","🦊,Grapes,Con cáo thích ăn trái gì?,Cáo thích ăn nho","🐹,Pear,Chuột hamster thích ăn trái gì?,Hamster thích ăn lê"]
@@ -655,7 +435,7 @@ $("rsf").onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const j=J
  for(const n in inc){if(n==="__proto__"||n==="constructor"||!/^.{2,40}$/.test(n)||typeof inc[n]!=="object"||!inc[n]||!inc[n].h)continue;if(!us[n]||(inc[n]._ts||0)>(us[n]._ts||0)){us[n]=inc[n];k++}}
  save(us);$("authMsg").textContent="";$("stw").textContent="✅ Đã khôi phục "+k+" tài khoản. Hãy đăng nhập nhé!"}catch(x){$("stw").textContent="File sao lưu không đọc được."}e.target.value=""};
 let cur=null,reg=false;
-function show(id){document.querySelector(".app").style.maxWidth="";["auth","menu","vilBox","game","end","colorBox","mixBox","petBox","farmBox","gardenBox","cardBox","modeBox","dictBox","friendBox","visitBox","tfBox","famBox","aiBox","musicBox"].forEach(x=>$(x).classList.toggle("hide",x!==id))}
+function show(id){document.querySelector(".app").style.maxWidth="";["auth","menu","vilBox","game","end","colorBox","mixBox","petBox","farmBox","cardBox","modeBox","dictBox","friendBox","visitBox","tfBox","famBox","aiBox","musicBox"].forEach(x=>$(x).classList.toggle("hide",x!==id))}
 $("switch").onclick=()=>{reg=!reg;$("authTitle").textContent=$("authBtn").textContent=reg?"Đăng ký":"Đăng nhập";$("switch").textContent=reg?"Đã có tài khoản? Đăng nhập":"Chưa có tài khoản? Đăng ký";$("authMsg").textContent=""};
 $("authBtn").onclick=async()=>{
  const n=$("u").value.trim().toLowerCase(),p=$("p").value,m=$("authMsg");let us=users();
@@ -679,7 +459,7 @@ $("authBtn").onclick=async()=>{
 };
 $("out").onclick=async()=>{if(CLOUD.on&&CS){clearTimeout(cTm);await cloudPush()}CS=null;store.set("ela_ct","");cur=null;store.set("ela_cur","");show("auth")};
 function menu(){$("who").textContent=cur;$("stars").textContent=users()[cur].stars;
- $("cats").innerHTML=[...Object.keys(DATA),"Tô màu","Pha màu","Nuôi thú","Nông trại","Khu vườn Tiếng Anh","Khám phá từ","Music","Cộng đồng","Trợ lý AI","Bảo mật tài khoản"].map(k=>`<button class="cat" data-k="${k}"><span>${ICON[k]||"✨"}</span>${k}</button>`).join("");
+ $("cats").innerHTML=[...Object.keys(DATA),"Tô màu","Pha màu","Nuôi thú","Nông trại","Khám phá từ","Music","Cộng đồng","Trợ lý AI","Bảo mật tài khoản"].map(k=>`<button class="cat" data-k="${k}"><span>${ICON[k]||"✨"}</span>${k}</button>`).join("");
  $("cats").querySelectorAll("button").forEach(b=>b.onclick=()=>go(b.dataset.k));show("menu")}
 let SND=store.get("ela_snd")!=="0";function speak(t){if(!SND)return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang="en-US";u.rate=.8;u.pitch=1.2;speechSynthesis.speak(u)}catch(e){}}
 let cat,qs,qi,score,ans;
@@ -706,7 +486,7 @@ $("spk").onclick=()=>speak(ans);
 $("back").onclick=()=>{qs=null;menu()};
 $("again").onclick=()=>start(cat);
 $("home").onclick=menu;
-function go(k){if(k==="Tô màu")colorInit();else if(k==="Pha màu")mixInit();else if(k==="Nuôi thú")petInit();else if(k==="Nông trại")farmInit();else if(k==="Khu vườn Tiếng Anh")gardenInit();else if(k==="Khám phá từ")dictInit();else if(k==="Music")musicInit();else if(k==="Bạn bè")friendInit();else if(k==="Bảo mật tài khoản")famInit();else if(k==="Trợ lý AI")aiInit();else if(k==="Cộng đồng")vilInit();else if(VOC.includes(k))modeInit(k);else{mode="see";start(k)}}
+function go(k){if(k==="Tô màu")colorInit();else if(k==="Pha màu")mixInit();else if(k==="Nuôi thú")petInit();else if(k==="Nông trại")farmInit();else if(k==="Khám phá từ")dictInit();else if(k==="Music")musicInit();else if(k==="Bạn bè")friendInit();else if(k==="Bảo mật tài khoản")famInit();else if(k==="Trợ lý AI")aiInit();else if(k==="Cộng đồng")vilInit();else if(VOC.includes(k))modeInit(k);else{mode="see";start(k)}}
 const E="fill='#333'";
 const PETS={
 "🐟 Cá":'<path class="p" d="M20 80Q60 20 130 50Q160 65 160 80Q160 95 130 110Q60 140 20 80Z"/><path class="p" d="M150 80L190 50L190 110Z"/><path class="p" d="M70 40Q90 15 110 45Z"/><circle cx="55" cy="72" r="6" fill="#333"/>',
@@ -791,9 +571,6 @@ const LT=[["🥭","Mango"],["🥥","Coconut"],["🍑","Peach"],["🍐","Pear"]],
 function syncFR(f){FR.length=6;LT.forEach((x,i)=>{if(f.lvl>=(i+1)*10)FR.push(x)});if(!FR[f.cr])f.cr=0}
 function buildCrops(){$("crops").innerHTML=FR.map((f,i)=>`<button class="fr" data-i="${i}" aria-label="${f[1]}"${LTE.includes(f[0])?' title="Cây sống trên 10 năm"':""}>${f[0]}${LTE.includes(f[0])?"<small style='font-size:.7rem'>🌳</small>":""}</button>`).join("")}
 function FG(){const us=users(),u=us[cur];if(!u.farm)u.farm={lvl:1,se:1,fr:3,mn:1,hv:0,fd:0,cr:0,pl:Array.from({length:8},()=>({t:"",s:0}))};if(!u.farm.un)u.farm.un=[true,false,false,false];while(u.farm.un.length<AN.length)u.farm.un.push(false);return[us,u.farm]}
-window.__gardenHost={who:()=>cur&&users()[cur]?cur:null,load(){const u=users()[cur];return u&&u.garden||null},save(g){const us=users();if(!cur||!us[cur])return;us[cur].garden=g;save(us)},stars(n){const us=users();if(!cur||!us[cur])return;us[cur].stars=(us[cur].stars||0)+n;save(us);const e=$("stars");if(e)e.textContent=us[cur].stars}};
-function gardenInit(){$("gFrame").srcdoc=$("gardenSrc").textContent.replace(/<\\\/script/g,"</script");show("gardenBox")}
-$("gBack").onclick=()=>{try{$("gFrame").contentWindow.save()}catch(e){}try{speechSynthesis.cancel()}catch(e){}show("menu")};
 function farmInit(){syncFR(FG()[1]);
  $("crops").innerHTML=FR.map((f,i)=>`<button class="fr" data-i="${i}" aria-label="${f[1]}">${f[0]}</button>`).join("");
  show("farmBox");farmRender("Chào mừng bé đến nông trại! 🌾")}
