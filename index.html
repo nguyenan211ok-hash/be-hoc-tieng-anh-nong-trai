@@ -125,6 +125,9 @@ h1{overflow-wrap:anywhere;word-break:keep-all}
 .vok{background:var(--ok)!important;color:#fff!important;border-color:var(--ok)!important}
 .vbad{background:var(--bad)!important;color:#fff!important;border-color:var(--bad)!important}
 #vilBox select{max-width:100%}
+.pk{padding:16px 8px;font-size:1.1rem}.pk.sel{background:var(--ok);box-shadow:0 0 0 4px var(--text)}
+.kl{padding:10px 12px;margin:6px 0;border-radius:14px;border:2px solid var(--line);background:var(--bg);text-align:left;font-size:1.15rem;font-weight:700;transition:transform .2s,background .2s}.kl.on{background:#ffe08a;color:#2b2b44;transform:scale(1.03);border-color:var(--pri)}.kl small{display:block;font-weight:400;opacity:.75;font-size:.85rem}
+#mcomp textarea{width:100%;font:inherit;padding:10px 14px;margin:6px 0;border-radius:14px;border:2px solid var(--line);background:var(--bg);color:var(--text);resize:vertical}
 </style>
 </head>
 <body>
@@ -694,6 +697,9 @@ addEventListener('pagehide',save);render();
   <div class="pets" id="aiChips" style="margin:8px 0"></div>
   <input id="aiIn" maxlength="120" placeholder="Hỏi Buddy bằng tiếng Anh hoặc tiếng Việt..."><button id="aiSend">Gửi ➤</button><div class="msg" id="aiMsg"></div></div></div>
 <div id="musicBox" class="hide"><div class="top"><button class="ghost" id="mbk">⬅ Quay lại</button><b>🎵 Music</b></div>
+ <h2 style="text-align:center;margin:8px 0 4px">🎨 Sáng tạo âm nhạc</h2>
+ <div class="pets"><button id="mtS">🎶 Bài hát</button><button class="ghost" id="mtC">🎼 Sáng tác nhạc</button></div>
+ <div id="mcomp" class="hide"></div>
  <div class="tiles" id="mlist"></div>
  <div class="card hide" id="mview"><h2 id="mt" style="margin:4px 0"></h2><div id="mtv" style="opacity:.8;margin-bottom:8px"></div>
   <div class="pets"><button id="mplay">▶️ Hát cả bài</button><button class="sec" id="mmel">🎹 Chỉ nghe nhạc</button></div>
@@ -1785,7 +1791,7 @@ function msync(){const c=SONGS[SG]&&SONGS[SG][4],a=$("maud");if(c&&c.times){cons
  if(!a.paused&&!a.ended)MRAF=requestAnimationFrame(msync)}
 function stopSong(keep){SPLAY++;try{speechSynthesis.cancel()}catch(e){}if(AUM){try{AUM.gain.value=0;AUM.disconnect()}catch(e){}AUM=null}
  if(!keep){try{$("maud").pause()}catch(e){}try{$("fsPrev").pause()}catch(e){}}document.querySelectorAll("#mlines .ml.lit").forEach(x=>x.classList.remove("lit"));MK=-1;$("mplay").textContent="▶️ Hát cả bài";$("mmel").textContent="🎹 Chỉ nghe nhạc"}
-function musicInit(){stopSong();$("mlist").innerHTML=SONGS.map((x,i)=>`<button class="cat" data-i="${i}"><span>${x[0]}</span>${esc(x[1])}<br><small>${esc(x[2])}</small></button>`).join("");
+function musicInit(){stopSong();$("mcomp").classList.add("hide");cpStop();cpTabs(0);$("mlist").innerHTML=SONGS.map((x,i)=>`<button class="cat" data-i="${i}"><span>${x[0]}</span>${esc(x[1])}<br><small>${esc(x[2])}</small></button>`).join("");
  ["mview","mform","mgate","mspBox"].forEach(i=>$(i).classList.add("hide"));$("mlist").classList.remove("hide");$("madd").classList.remove("hide");$("msp").classList.remove("hide");show("musicBox")}
 function songOpen(i){stopSong();SG=i;MK=-1;const x=SONGS[i],c=x[4],a=$("maud");$("mt").textContent=x[0]+" "+x[1];$("mtv").textContent=x[2]?"🇻🇳 "+x[2]:"";
  $("mlines").innerHTML=x[3].map((l,j)=>`<div class="ml" data-j="${j}"><div style="flex:1"><b>${esc(l[0])}</b><br><span style="opacity:.85">🇻🇳 ${esc(l[1])}</span></div><button class="sec" data-j="${j}" aria-label="Nghe dòng này">🔊</button></div>`).join("");
@@ -1797,7 +1803,7 @@ $("mo1").onclick=()=>{MOFF-=.5;$("moff").textContent=MOFF.toFixed(1)+"s";msync()
 $("mlines").addEventListener("click",e=>{if(e.target.closest("button"))return;const r=e.target.closest(".ml"),c=SONGS[SG][4];if(r&&c&&c.audio&&c.times&&c.times[+r.dataset.j]!=null){const a=$("maud");a.currentTime=Math.max(0,c.times[+r.dataset.j]-MOFF);a.play().catch(()=>{})}});
 $("mdel").onclick=()=>{const b=$("mdel");if(!b.dataset.s){b.dataset.s=1;b.textContent="Bấm lần nữa để xóa";setTimeout(()=>{delete b.dataset.s;b.textContent="🗑 Xóa bài này"},3000);return}
  const id=SONGS[SG][4].id;IDB.set("aud_"+id,null);let a=[];try{a=JSON.parse(store.get("ela_songs")||"[]")}catch(e){}store.set("ela_songs",JSON.stringify(a.filter(x=>x.id!==id)));songsLoad();musicInit()};
-$("mbk").onclick=()=>{if(!$("mview").classList.contains("hide")||!$("mform").classList.contains("hide")||!$("mgate").classList.contains("hide")||!$("mspBox").classList.contains("hide")){musicInit()}else{stopSong();menu()}};
+$("mbk").onclick=()=>{if(!$("mcomp").classList.contains("hide"))return cpBack();if(!$("mview").classList.contains("hide")||!$("mform").classList.contains("hide")||!$("mgate").classList.contains("hide")||!$("mspBox").classList.contains("hide")){musicInit()}else{stopSong();menu()}};
 /* form */
 const fsm=t=>{$("fsMsg").textContent=t};
 function fsOpen(){["mlist","madd","msp","mgate","mspBox"].forEach(i=>$(i).classList.add("hide"));$("mform").classList.remove("hide");fsm("")}
@@ -1918,6 +1924,104 @@ $("spNew").onclick=()=>window.open(ZU,"_blank","noopener");
  try{localStorage.setItem("ela_t","1");localStorage.removeItem("ela_t")}catch(e){$("stw").textContent="⚠️ Trình duyệt đang chặn lưu dữ liệu (chế độ ẩn danh hoặc khung xem trước). Hãy mở trang bằng địa chỉ web riêng và dùng nút 💾 Sao lưu."}
  const s=store.get("ela_cur");
  if(s&&users()[s]){cur=s;try{const c=JSON.parse(store.get("ela_ct")||"null");if(CLOUD.on&&c&&c.n===s)CS={n:s,uid:c.uid,rt:c.rt,tok:"",exp:0}}catch(e){}menu()}else show("auth")})();
+
+/* ===== Sáng tác nhạc: Cha/Mẹ & Con cùng sáng tạo (Web Audio tự tạo nhạc, không cần file ngoài) ===== */
+const CPM={
+ happy:{n:"Happy Stars",vi:"Sao vui nhộn",e:"⭐",root:60,sc:[0,2,4,7,9],prog:[[0,4,7],[5,9,12],[7,11,14],[0,4,7]],den:.7,dr:1},
+ sleepy:{n:"Sleepy Moon",vi:"Trăng đi ngủ",e:"🌙",root:57,sc:[0,3,5,7,10],prog:[[0,3,7],[-4,0,3],[3,7,10],[-2,2,5]],den:.45,dr:0},
+ adventure:{n:"Space Adventure",vi:"Phiêu lưu vũ trụ",e:"🚀",root:62,sc:[0,3,5,7,10],prog:[[0,3,7],[-4,0,3],[-2,2,5],[0,3,7]],den:.65,dr:1.2},
+ alien:{n:"Funny Alien",vi:"Người ngoài hành tinh ngộ nghĩnh",e:"👽",root:64,sc:[0,2,4,6,8,10],prog:[[0,4,8],[2,6,10],[0,4,8],[-2,2,6]],den:.6,dr:.8}};
+const CPI={piano:{n:"Synth/Piano",e:"🎹"},drum:{n:"Space Drum",e:"🥁"},bell:{n:"Marimba/Bell",e:"🔔"},bass:{n:"Bass",e:"🎸"}};
+const CPT={slow:{n:"Chậm thư giãn",e:"🐢",bpm:72},mid:{n:"Vừa phải",e:"🚶",bpm:100},fast:{n:"Vui tươi",e:"🐇",bpm:128}};
+const CPS={
+ happy:[["Look at the shining stars","Nhìn những ngôi sao lấp lánh"],["We are happy today","Hôm nay chúng ta vui"],["Dance, dance, little star","Nhảy múa nào, ngôi sao nhỏ"],["Shine, shine, shine with me","Cùng tỏa sáng với con nào"],["Stars are my friends","Các vì sao là bạn của con"],["Clap your hands, one, two, three","Vỗ tay nào, một, hai, ba"]],
+ sleepy:[["Good night, little rocket","Chúc ngủ ngon, tên lửa nhỏ"],["The moon is sleeping","Mặt trăng đang ngủ"],["Close your eyes, my dear","Nhắm mắt lại nào, con yêu"],["Sweet dreams in the sky","Mơ đẹp trên bầu trời nhé"],["Mom and Dad are here","Bố mẹ ở đây rồi"],["Soft stars, soft night","Sao dịu dàng, đêm êm đềm"]],
+ adventure:[["We build a home on the moon","Chúng ta xây ngôi nhà trên mặt trăng"],["Three, two, one, blast off","Ba, hai, một, phóng!"],["Fly to Mars with me","Bay đến sao Hỏa cùng con"],["Our rocket is so fast","Tên lửa của chúng ta nhanh quá"],["Let us explore the galaxy","Cùng khám phá dải ngân hà"],["We go together, hand in hand","Chúng ta cùng đi, tay trong tay"]],
+ alien:[["Hello, funny alien","Xin chào, người ngoài hành tinh ngộ nghĩnh"],["Green friend, green friend","Bạn xanh ơi, bạn xanh ơi"],["Boop, beep, boop","Bíp, bíp, bíp"],["The alien likes bananas","Người ngoài hành tinh thích chuối"],["Wiggle your three eyes","Ngoáy ba con mắt nào"],["Take me to your rocket","Đưa tôi đến tên lửa của bạn"]]};
+let CP={step:1,view:"wiz",mood:"happy",ins:"piano",tempo:"mid",raw:"",title:"",lines:[],sug:0,seed:1+Math.floor(Math.random()*1e9),playing:0,muted:0};
+let CA2=null,CM=null,CPtimer=0,CPraf=0,CPn=0,CPnext=0,CPkq=[],CPmel=[],CPnoise=null;
+const cpF=m=>440*Math.pow(2,(m-69)/12);
+const cpRng=a=>()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+const cpLib=()=>{try{const a=JSON.parse(store.get("space_comp")||"[]");return Array.isArray(a)?a:[]}catch(e){return[]}};
+const cpVi=en=>{for(const k in CPS){const f=CPS[k].find(x=>x[0]===en);if(f)return f[1]}return""};
+const cpMsg=t=>{const e=$("cmsg");if(e)e.textContent=t};
+function cpTabs(c){$("mtS").className=c?"ghost":"";$("mtC").className=c?"":"ghost"}
+function cpOpen(){stopSong();cpStop();["mlist","mview","mform","mgate","mspBox","madd","msp"].forEach(i=>$(i).classList.add("hide"));$("mcomp").classList.remove("hide");cpTabs(1);CP.view="wiz";show("musicBox");cpRender()}
+function cpHead(){return `<div class="pets" style="justify-content:space-between"><b>${CP.view==="lib"?"📚 Thư viện nhạc gia đình":"Bước "+CP.step+"/3"}</b><button class="sec" data-a="lib" style="padding:6px 12px;font-size:.95rem">📚 Thư viện (<span id="clibn">${cpLib().length}</span>)</button></div>`}
+function cpS1(){return `<div class="card"><h3 style="margin:4px 0">🧒 Con chọn Mood &amp; chủ đề vũ trụ</h3><p style="margin:4px 0 10px;opacity:.8">Hôm nay bài hát của con thế nào? Chạm để nghe tên.</p>
+ <div class="grid">${Object.keys(CPM).map(k=>`<button class="cat pk ${CP.mood===k?"sel":""}" data-a="mood" data-v="${k}"><span>${CPM[k].e}</span>${CPM[k].n}<br><small>${CPM[k].vi}</small></button>`).join("")}</div>
+ <h3 style="margin:16px 0 8px">🎛️ Nhạc cụ chủ đạo</h3>
+ <div class="grid">${Object.keys(CPI).map(k=>`<button class="cat pk ${CP.ins===k?"sel":""}" data-a="ins" data-v="${k}"><span>${CPI[k].e}</span>${CPI[k].n}</button>`).join("")}</div>
+ <button data-a="go2" style="width:100%;margin-top:14px">Tiếp theo: Cha/Mẹ gửi ý tưởng ➡️</button></div>`}
+function cpS2(){const sg=CPS[CP.mood];return `<div class="card" style="text-align:left"><h3 style="margin:4px 0">👨‍👩‍👧 Cha/Mẹ gửi ý tưởng &amp; lời tiếng Anh</h3>
+ <input id="ctitle" placeholder="Tên bài hát (tùy chọn), ví dụ: Moon Home" value="${esc(CP.title)}">
+ <textarea id="clyr" rows="4" placeholder="Mỗi dòng là một câu hát tiếng Anh ngắn. Ví dụ: We build a home on the moon">${esc(CP.raw)}</textarea>
+ <button class="sec" data-a="sug" style="width:100%">💡 Gợi ý câu tiếng Anh theo chủ đề ${CPM[CP.mood].e}</button>
+ ${CP.sug?`<div style="margin-top:8px">${sg.map((x,i)=>`<button class="ghost" data-a="addl" data-v="${i}" style="display:block;width:100%;text-align:left;margin:4px 0;padding:8px 12px;font-size:1rem"><b>${esc(x[0])}</b><br><small style="opacity:.8">🇻🇳 ${esc(x[1])}</small></button>`).join("")}</div>`:""}
+ <h3 style="margin:14px 0 6px">🥁 Nhịp điệu (Tempo)</h3>
+ <div class="pets">${Object.keys(CPT).map(k=>`<button data-a="tempo" data-v="${k}" class="${CP.tempo===k?"":"ghost"}" style="font-size:1rem">${CPT[k].e} ${CPT[k].n}</button>`).join("")}</div>
+ <div class="pets"><button class="ghost" data-a="go1">⬅ Quay lại</button><button data-a="go3">Tiếp theo: Trộn &amp; Chơi 🎶</button></div></div>`}
+function cpS3(){const m=CPM[CP.mood],pill=t=>`<span style="border:2px solid var(--line);border-radius:999px;padding:2px 10px">${t}</span>`;return `<div class="card"><h3 style="margin:4px 0">🎧 Cả nhà cùng Trộn &amp; Chơi nhạc</h3>
+ <h2 style="margin:6px 0">${esc(CP.title||m.n+" Song")}</h2>
+ <div class="pets" style="font-size:.95rem">${pill(m.e+" "+m.n)}${pill(CPI[CP.ins].e+" "+CPI[CP.ins].n)}${pill(CPT[CP.tempo].e+" "+CPT[CP.tempo].n)}</div>
+ <div id="kar">${CP.lines.map((l,i)=>`<div class="kl" data-i="${i}">${esc(l)}${cpVi(l)?`<small>🇻🇳 ${esc(cpVi(l))}</small>`:""}</div>`).join("")}</div>
+ <div class="pets" style="margin-top:10px"><button id="cplay" data-a="play">▶️ Phát nhạc</button><button class="ghost" data-a="stop">⏹ Dừng</button><button class="ghost" id="cmute" data-a="mute">🔇 Tắt tiếng</button></div>
+ <div class="pets"><button class="sec" data-a="say">🗣️ Đọc lời</button><button class="sec" data-a="shuffle">🎲 Trộn lại giai điệu</button></div>
+ <button data-a="save" style="width:100%;margin-top:6px;background:var(--ok)">💾 Lưu vào Thư viện nhạc gia đình</button>
+ <div class="msg" id="cmsg"></div>
+ <button class="ghost" data-a="back2" style="margin-top:4px">⬅ Sửa ý tưởng</button></div>`}
+function cpLibView(){const L=cpLib();return `<div class="card">${L.length?L.map((x,i)=>`<div class="fcard"><span class="fav">${(CPM[x.mood]||CPM.happy).e}</span><div style="flex:1"><b>${esc(x.title)}</b><br><small>${(CPI[x.ins]||CPI.piano).e} ${(CPT[x.tempo]||CPT.mid).n} · ${x.lines.length} câu · ${esc(x.d||"")}</small></div><button data-a="load" data-v="${i}" aria-label="Nghe bài này">▶️</button><button class="ghost" data-a="del" data-v="${i}" aria-label="Xóa bài này">🗑</button></div>`).join(""):"<p>Chưa có bài nào. Hãy sáng tác bài đầu tiên của cả nhà nhé! 🌟</p>"}<button class="ghost" data-a="newc" style="width:100%;margin-top:8px">🎼 Sáng tác bài mới</button></div>`}
+function cpRender(){$("mcomp").innerHTML=cpHead()+(CP.view==="lib"?cpLibView():CP.step===1?cpS1():CP.step===2?cpS2():cpS3());cpBtn()}
+function cpBtn(){const p=$("cplay"),u=$("cmute");if(p)p.textContent=CP.playing?"🔁 Đang phát…":"▶️ Phát nhạc";if(u)u.textContent=CP.muted?"🔊 Bật tiếng":"🔇 Tắt tiếng"}
+function cpKar(i){document.querySelectorAll("#mcomp .kl").forEach((e,j)=>e.classList.toggle("on",j===i))}
+function cpRead(){const t=$("ctitle"),y=$("clyr");if(t)CP.title=t.value;if(y)CP.raw=y.value}
+function cpLines(){return CP.raw.split(/\n/).map(x=>x.trim()).filter(Boolean).slice(0,6)}
+/* --- bộ phối nhạc --- */
+function cpTone(type,f,t,dur,v,o){o=o||{};const g=CA2.createGain(),os=CA2.createOscillator();os.type=type;os.frequency.setValueAtTime(o.f0||f,t);if(o.f0)os.frequency.exponentialRampToValueAtTime(f,t+(o.sw||.08));g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v,t+.01);g.gain.exponentialRampToValueAtTime(.0001,t+dur);let n=os;if(o.lp){const fl=CA2.createBiquadFilter();fl.type="lowpass";fl.frequency.value=o.lp;os.connect(fl);n=fl}n.connect(g);g.connect(CM);os.start(t);os.stop(t+dur+.05)}
+function cpNoise(t,dur,v,hp){const s=CA2.createBufferSource();s.buffer=CPnoise;const fl=CA2.createBiquadFilter();fl.type="highpass";fl.frequency.value=hp;const g=CA2.createGain();g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0001,t+dur);s.connect(fl);fl.connect(g);g.connect(CM);s.start(t);s.stop(t+dur+.02)}
+function cpLead(f,t,d){const i=CP.ins;if(i==="piano"){cpTone("triangle",f,t,d*1.6,.2);cpTone("sine",f*2,t,d,.05)}else if(i==="drum"){cpTone("sine",f/2,t,.28,.3,{f0:f,sw:.1})}else if(i==="bell"){cpTone("sine",f,t,.7,.18);cpTone("sine",f*2.76,t,.3,.05);cpTone("sine",f*4,t,.15,.03)}else{cpTone("sawtooth",f/2,t,d*1.2,.2,{lp:800})}}
+function cpGen(){const m=CPM[CP.mood],r=cpRng(CP.seed),L=m.sc.length;let i=L;CPmel=[];for(let k=0;k<32;k++){const s=k%8,on=s===0||r()<(s%2===0?m.den+.2:m.den-.15);if(on){i=Math.max(0,Math.min(2*L-1,i+Math.floor(r()*5)-2));CPmel.push(i)}else CPmel.push(-1)}CPmel[24]=L;CPmel[31]=-1}
+function cpStep(n,t){const m=CPM[CP.mood],bar=Math.floor(n/8),s=n%8,ch=m.prog[bar%4],e=30/CPT[CP.tempo].bpm,dk=CP.ins==="drum"?1.5:1;
+ if(s===0)CPkq.push({t,bar});
+ if(s===0||s===4)cpTone("triangle",cpF(m.root+ch[0]-12),t,e*3.5,CP.ins==="bass"?.3:.2);
+ if(s%2===0)cpTone("sine",cpF(m.root+ch[(s/2)%3]+(s>=4?12:0)),t,e*1.8,.05);
+ if(m.dr){if(s===0||s===4)cpTone("sine",45,t,.18,.35*m.dr*dk,{f0:150,sw:.1});if(m.dr>.5&&(s===2||s===6))cpNoise(t,.12,.16*m.dr*dk,1500);cpNoise(t,.04,(s%2?.05:.03)*dk,7000)}
+ const mi=CPmel[n%32];if(mi>=0){const L=m.sc.length;cpLead(cpF(m.root+m.sc[mi%L]+12*Math.floor(mi/L)),t,e*1.8)}}
+function cpPlay(){if(CP.playing)return;
+ try{CA2=CA2||new(window.AudioContext||window.webkitAudioContext)();if(CA2.state==="suspended")CA2.resume()}catch(e){return cpMsg("Trình duyệt này chưa hỗ trợ âm thanh 🔇")}
+ if(!CPnoise){CPnoise=CA2.createBuffer(1,Math.floor(CA2.sampleRate*.3),CA2.sampleRate);const d=CPnoise.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1}
+ try{speechSynthesis.cancel()}catch(e){}
+ CM=CA2.createGain();CM.gain.value=CP.muted?0:.9;CM.connect(CA2.destination);
+ cpGen();CPn=0;CPkq=[];CPnext=CA2.currentTime+.12;CP.playing=1;
+ CPtimer=setInterval(()=>{while(CPnext<CA2.currentTime+.15){cpStep(CPn,CPnext);CPnext+=30/CPT[CP.tempo].bpm;CPn++}},25);
+ const loop=()=>{if(!CP.playing)return;while(CPkq.length&&CPkq[0].t<=CA2.currentTime)cpKar(Math.floor(CPkq.shift().bar/2)%Math.max(1,CP.lines.length));CPraf=requestAnimationFrame(loop)};loop();cpBtn();cpMsg("")}
+function cpStop(){clearInterval(CPtimer);cancelAnimationFrame(CPraf);CP.playing=0;CPkq=[];try{if(CM){CM.disconnect();CM=null}}catch(e){}try{speechSynthesis.cancel()}catch(e){}cpKar(-1);cpBtn()}
+function cpSay(){if(!("speechSynthesis"in window))return cpMsg("Trình duyệt chưa hỗ trợ đọc mẫu 🔇");cpStop();const n=CP.lines.length;CP.lines.forEach((l,i)=>{const u=new SpeechSynthesisUtterance(l);u.lang="en-US";u.rate=.8;u.onstart=()=>cpKar(i);u.onend=()=>{if(i===n-1)cpKar(-1)};speechSynthesis.speak(u)})}
+function cpSave(){const L=cpLib(),m=CPM[CP.mood];L.unshift({id:Date.now(),title:(CP.title||"").trim()||m.n+" Song",mood:CP.mood,ins:CP.ins,tempo:CP.tempo,lines:CP.lines.slice(),seed:CP.seed,d:new Date().toLocaleDateString("vi-VN")});store.set("space_comp",JSON.stringify(L.slice(0,40)));SFX.win();const c=$("clibn");if(c)c.textContent=Math.min(L.length,40);cpMsg("💾 Đã lưu vào Thư viện nhạc gia đình!")}
+function cpBack(){cpStop();if(CP.view==="lib"){CP.view="wiz";return cpRender()}if(CP.step>1){CP.step--;return cpRender()}menu()}
+function cpAct(a,v){
+ if(a==="mood"){CP.mood=v;SFX.pop();speak(CPM[v].n);cpRender()}
+ else if(a==="ins"){CP.ins=v;SFX.pop();speak(CPI[v].n);cpRender()}
+ else if(a==="go1"){cpRead();CP.step=1;cpRender()}
+ else if(a==="go2"){CP.step=2;SFX.pop();cpRender()}
+ else if(a==="sug"){cpRead();CP.sug=CP.sug?0:1;cpRender()}
+ else if(a==="addl"){cpRead();const x=CPS[CP.mood][+v];if(cpLines().length>=6)return;CP.raw=(CP.raw.trim()?CP.raw.replace(/\s+$/,"")+"\n":"")+x[0];SFX.pop();speak(x[0]);cpRender()}
+ else if(a==="tempo"){cpRead();CP.tempo=v;SFX.pop();cpRender()}
+ else if(a==="go3"){cpRead();let L=cpLines();if(!L.length){L=CPS[CP.mood].slice(0,2).map(x=>x[0]);CP.raw=L.join("\n")}CP.lines=L;CP.step=3;CP.seed=1+Math.floor(Math.random()*1e9);SFX.pop();cpRender()}
+ else if(a==="back2"){cpStop();CP.step=2;cpRender()}
+ else if(a==="play")cpPlay();
+ else if(a==="stop")cpStop();
+ else if(a==="mute"){CP.muted=CP.muted?0:1;if(CM)CM.gain.value=CP.muted?0:.9;cpBtn()}
+ else if(a==="say")cpSay();
+ else if(a==="shuffle"){const w=CP.playing;cpStop();CP.seed=1+Math.floor(Math.random()*1e9);SFX.pop();if(w)cpPlay();else cpMsg("🎲 Đã trộn giai điệu mới! Bấm Phát nhạc nhé.")}
+ else if(a==="save")cpSave();
+ else if(a==="lib"){cpStop();CP.view="lib";cpRender()}
+ else if(a==="newc"){CP.view="wiz";cpRender()}
+ else if(a==="del"){const L=cpLib();L.splice(+v,1);store.set("space_comp",JSON.stringify(L));cpRender()}
+ else if(a==="load"){const x=cpLib()[+v];if(!x)return;cpStop();Object.assign(CP,{mood:CPM[x.mood]?x.mood:"happy",ins:CPI[x.ins]?x.ins:"piano",tempo:CPT[x.tempo]?x.tempo:"mid",title:x.title,lines:x.lines,raw:x.lines.join("\n"),seed:x.seed,step:3,view:"wiz"});cpRender();cpPlay()}}
+$("mcomp").onclick=e=>{const b=e.target.closest("[data-a]");if(b)cpAct(b.dataset.a,b.dataset.v)};
+$("mtS").onclick=()=>{cpStop();musicInit()};
+$("mtC").onclick=cpOpen;
 </script>
 <script>
 /* ===== Cộng đồng nhanh hơn + chat tự xóa khi quá 10 tin ===== */
