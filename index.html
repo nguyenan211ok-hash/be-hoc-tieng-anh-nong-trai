@@ -357,11 +357,11 @@ function openM(h){$('#box').innerHTML=h;$('#modal').classList.remove('hidden');$
 function closeM(){$('#modal').classList.add('hidden');try{speechSynthesis.cancel()}catch(e){}cur=null}
 const X='<button class="float-right text-2xl leading-none text-white/70" onclick="closeM()">✕</button>';
 
-function top(){
+function renderTop(){
   $('#lv').textContent=1+Math.floor(count()/3);$('#o').textContent=S.o;$('#e').textContent=S.e;$('#s').textContent=S.s;
   $('#mem').innerHTML=MEM.map((m,i)=>`<button onclick="setMem(${i})" class="btn !py-1 !px-3 text-sm ${S.m===i?'bg-white text-slate-900':'bg-white/10'}">${m.e} ${m.n} · ${m.lv}</button>`).join('');
 }
-function setMem(i){S.m=i;save();sfx.click();top();toast('Người chơi: '+MEM[i].n+' (Level '+MEM[i].lv+')')}
+function setMem(i){S.m=i;save();sfx.click();renderTop();toast('Người chơi: '+MEM[i].n+' (Level '+MEM[i].lv+')')}
 
 function city(){
   $('#city').innerHTML=Object.keys(Z).map(k=>{
@@ -423,7 +423,7 @@ function next(){
 function finish(){
   const i=cur.i,m=M[i],first=!S.done[i];
   if(first){S.done[i]=1;S.o+=10;S.e+=10;S.s+=3;save()}
-  sfx.win();top();city();
+  sfx.win();renderTop();city();
   const lvUp=first&&count()%3===0;
   openM(`<div class="text-center">
    <div class="text-7xl bob">${m.r[0]}</div>
@@ -461,7 +461,7 @@ function openLog(){
 }
 
 if('speechSynthesis' in window)speechSynthesis.getVoices();
-top();city();
+renderTop();city();
 <\/script>
 </body>
 </html>
