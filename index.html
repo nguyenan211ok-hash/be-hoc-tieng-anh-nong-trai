@@ -206,126 +206,265 @@ h1{overflow-wrap:anywhere;word-break:keep-all}
  <iframe id="vFrame" title="Vòng tuần hoàn V.A.C" style="width:100%;height:calc(100vh - 80px);min-height:620px;border:0;border-radius:18px"></iframe>
 </div>
 <div id="spaceBox" class="hide">
- <div class="top"><button class="ghost" id="spBack">⬅ Quay lại</button><b>🚀 Nông trại vũ trụ</b></div>
- <iframe id="spFrame" title="Nông trại vũ trụ" style="width:100%;height:calc(100vh - 80px);min-height:680px;border:0;border-radius:18px"></iframe>
+ <div class="top"><button class="ghost" id="spBack">⬅ Quay lại</button><b>🚀 Space Home: Gia Đình Vũ Trụ</b></div>
+ <iframe id="spFrame" title="Space Home: Gia Đình Vũ Trụ" style="width:100%;height:calc(100vh - 80px);min-height:680px;border:0;border-radius:18px"></iframe>
 </div>
 <script type="text/plain" id="spaceSrc"><!DOCTYPE html>
-<html lang="vi"><head><meta charset="utf-8">
+<html lang="vi">
+<head>
+<meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Nông trại vũ trụ – Astro-VAC Survival</title>
-<meta name="claude:search" content="Game mô phỏng sinh tồn bằng tiếng Việt: điều hành trạm sinh thái khép kín Vườn – Ao – Chuồng – Tái chế cho phi hành đoàn trên Mặt Trăng, Sao Hỏa và Ganymede. Mỗi ngày chăm sóc cây, cá, côn trùng, xử lý biến cố như bão bụi hay bức xạ. Có chế độ Thư giãn và Sinh tồn, tự lưu tiến độ. Giống game quản lý căn cứ vũ trụ thu nhỏ.">
+<title>Space Home: Gia Đình Vũ Trụ</title>
+<meta name="claude:search" content="Trò chơi xây dựng thành phố vũ trụ 2D để cả gia đình (bố mẹ và con) luyện nói tiếng Anh. Hoàn thành 12 nhiệm vụ hội thoại để xây 4 trạm không gian, có đọc mẫu, nhận diện giọng nói, nhật ký gia đình. Giống game mô phỏng xây dựng kết hợp học ngoại ngữ.">
+<script src="https://cdn.tailwindcss.com/3.4.17"><\/script>
 <style>
-:root{--bg:#eaf6ee;--card:#fff;--tx:#12301f;--mut:#5b7566;--ln:#cfe4d6;--g:#1fa862;--b:#2f7fd8;--r:#d6453d;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0a1020;--card:#131c30;--tx:#e6f0ff;--mut:#9fb3cc;--ln:#25334f;color-scheme:dark}}
-:root[data-theme="dark"]{--bg:#0a1020;--card:#131c30;--tx:#e6f0ff;--mut:#9fb3cc;--ln:#25334f;color-scheme:dark}
-html{scroll-padding-top:env(safe-area-inset-top,0px)}
-*{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.45 system-ui,"Segoe UI",sans-serif}
-.w{max-width:860px;margin:auto;padding:12px}
-h1{font-size:1.3rem;margin:4px 0 8px}
-.row{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
-button{font:inherit;font-weight:600;border:2px solid var(--ln);background:var(--card);color:var(--tx);border-radius:12px;padding:7px 11px;cursor:pointer}
-button.on{background:var(--g);border-color:var(--g);color:#fff}
-button.p{background:var(--b);border-color:var(--b);color:#fff}
-button:disabled{opacity:.45;cursor:not-allowed}
-.card{background:var(--card);border:2px solid var(--ln);border-radius:16px;padding:12px;margin:10px 0}
-.gs{display:grid;grid-template-columns:repeat(auto-fit,minmax(118px,1fr));gap:6px}
-.gc{background:var(--card);border:2px solid var(--ln);border-radius:12px;padding:5px 8px;font-size:.78rem}
-.bar{height:8px;border-radius:5px;background:var(--ln);overflow:hidden;margin-top:3px}.bar i{display:block;height:100%;transition:width .4s}
-.mods{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:10px}
-.mods .card{margin:0}
-.mut{color:var(--mut);font-size:.85rem}
-.opt{display:block;width:100%;text-align:left;margin:6px 0}
-svg text{fill:var(--tx);font-family:inherit}
-.fl{stroke-dasharray:7 5;animation:d 1s linear infinite}@keyframes d{to{stroke-dashoffset:-24}}
-@media (prefers-reduced-motion:reduce){.fl{animation:none}}
-.ev{border-color:#e8a317;background:rgba(232,163,23,.12)}
-summary{cursor:pointer;font-weight:700}
-</style></head><body><div class="w">
-<div id="hd"></div><div id="view"></div></div>
+:root{--bg:#0b1033;--card:#171d4d;--ink:#f4f6ff;--mute:#a9b3e8;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root{--bg:#0b1033;--card:#171d4d;--ink:#f4f6ff;--mute:#a9b3e8}}
+html,body{min-height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font-family:'Nunito','Segoe UI',system-ui,sans-serif;padding-bottom:96px}
+.stars{background-image:radial-gradient(2px 2px at 20px 30px,#fff,transparent),radial-gradient(1.5px 1.5px at 90px 80px,#ffe9a8,transparent),radial-gradient(2px 2px at 160px 20px,#fff,transparent),radial-gradient(1px 1px at 60px 140px,#bde,transparent),radial-gradient(2px 2px at 130px 120px,#fff,transparent);background-size:200px 170px;animation:tw 4s ease-in-out infinite alternate}
+@keyframes tw{from{opacity:.65}to{opacity:1}}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+@keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+@keyframes pop{from{transform:scale(.85);opacity:0}to{transform:scale(1);opacity:1}}
+.bob{animation:bob 2.4s ease-in-out infinite}.shake{animation:shake .3s}.pop{animation:pop .25s}
+.dome{border-radius:50% 50% 0 0/80% 80% 0 0;box-shadow:inset 0 0 30px rgba(255,255,255,.35),0 0 24px var(--c)}
+.chip{background:rgba(255,255,255,.1);border-radius:999px;padding:4px 12px;font-weight:800;white-space:nowrap}
+.btn{border-radius:16px;font-weight:800;padding:10px 16px;transition:transform .1s}.btn:active{transform:scale(.95)}
+</style>
+</head>
+<body>
+<header class="sticky top-0 z-20 bg-[#0b1033]/95 backdrop-blur px-3 py-2 flex flex-wrap items-center gap-2 border-b border-white/10" style="top:env(safe-area-inset-top,0px)">
+  <div class="font-extrabold text-lg">🚀 Space Home</div>
+  <div class="chip">🏙️ Cấp <span id="lv">1</span></div>
+  <div class="chip">💨 <span id="o">0</span></div>
+  <div class="chip">⚡ <span id="e">0</span></div>
+  <div class="chip">⭐ <span id="s">0</span></div>
+  <div class="ml-auto flex gap-1" id="mem"></div>
+</header>
+
+<main class="max-w-4xl mx-auto p-3">
+  <div class="text-center text-sm text-[color:var(--mute)] mb-2">Chạm vào một trạm để bắt đầu nhiệm vụ hội thoại tiếng Anh. Hoàn thành để xây thêm công trình!</div>
+  <div class="stars rounded-3xl border border-white/10 p-3 grid grid-cols-2 gap-3 sm:gap-6" id="city" style="background-color:#070b28"></div>
+</main>
+
+<nav class="fixed bottom-0 inset-x-0 z-20 bg-[#10164a]/95 backdrop-blur border-t border-white/10 flex justify-center gap-2 p-2" style="padding-bottom:calc(8px + env(safe-area-inset-bottom,0px))">
+  <button class="btn bg-amber-400 text-slate-900" onclick="openMissions()">🎯 Nhiệm vụ</button>
+  <button class="btn bg-emerald-400 text-slate-900" onclick="openBuild()">🧰 Kho công trình</button>
+  <button class="btn bg-pink-400 text-slate-900" onclick="openLog()">📖 Nhật ký</button>
+</nav>
+
+<div id="modal" class="hidden fixed inset-0 z-50 bg-black/70 flex items-end sm:items-center justify-center p-2" onclick="if(event.target===this)closeM()">
+  <div id="box" class="pop w-full max-w-xl max-h-[92vh] overflow-y-auto rounded-3xl bg-[#171d4d] border border-white/15 p-4"></div>
+</div>
+<div id="toast" class="hidden fixed left-1/2 -translate-x-1/2 top-16 z-[60] bg-white text-slate-900 font-bold rounded-2xl px-4 py-2 shadow-lg max-w-[90vw] text-center"></div>
+
 <script>
-const $=s=>document.querySelector(s),cl=x=>Math.max(0,Math.min(100,x)),ri=(a,b)=>a+Math.floor(Math.random()*(b-a+1)),sh=a=>a.map(x=>[Math.random(),x]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]);
-const K='astrovac1',AP=m=>m=='relax'?6:4;
-const MP=[{n:'🌙 Mặt Trăng',goal:20,sky:'#8b93a1',note:'Đêm dài 14 ngày · trọng lực 1/6g · trạm trong ống dung nham · tiếp tế mỗi 7 ngày',isru:'🧊 Lấy băng cực'},{n:'🔴 Sao Hỏa',goal:30,sky:'#b4532a',note:'Bão bụi làm yếu pin mặt trời · hút CO₂ khí quyển · đất có perchlorate nên dùng thủy canh',isru:'🌬️ Hút CO₂ khí quyển'},{n:'🧊 Ganymede',goal:40,sky:'#6aa6c8',note:'Bức xạ mạnh · ánh sáng yếu · trạm dưới băng dày · lò hạt nhân mini + 100% đèn LED',isru:'🔥 Nấu băng lấy nước'}];
-const CR={leaf:['🥬','Rau lá',50],pot:['🥔','Khoai/củ',25],bean:['🫘','Đậu',34],spir:['🌀','Spirulina',60]};
-const NM={leaf:'rau lá',pot:'khoai',bean:'đậu',spir:'tảo Spirulina',fish:'cá',ins:'côn trùng'};
-const E=[
-{t:'🌪️ Bão bụi Sao Hỏa',m:[1],storm:1,d:'Bụi phủ kín pin mặt trời. Điện năng sẽ yếu trong nhiều ngày.',c:[{l:'Chuyển đèn LED sang chế độ tiết kiệm',f:{energy:8},r:'Điện được giữ lại.'},{l:'Ra ngoài lau pin mặt trời',f:{health:-15,energy:3},r:'Nguy hiểm! Sức khỏe giảm.'},{l:'Bỏ qua, chờ bão tan',f:{energy:-15},r:'Điện tụt mạnh.'}]},
-{t:'🧫 Sập bộ lọc vi sinh bể cá',d:'Vi khuẩn trong bể lọc chết, amoniac tăng, cá bị stress.',c:[{l:'Ngừng cho ăn, sục khí và cấy lại vi sinh',f:{bio:50},r:'Lọc sinh học hồi phục.'},{l:'Cho cá ăn nhiều hơn',f:{bio:-20,water:-8},r:'Nước bẩn hơn.'},{l:'Đổ nước bể sang vườn',f:{nut:-10,water:-10},r:'Cây bị sốc, mất nước.'}]},
-{t:'☣️ Rò rỉ khí ethylene',d:'Khí ethylene tích tụ trong nhà kính, lá vàng và quả chín quá nhanh.',c:[{l:'Chạy bộ lọc xúc tác, bỏ quả chín quá',f:{o2:6,nut:4},r:'Không khí sạch trở lại.'},{l:'Tăng cường độ đèn LED',f:{energy:-6,nut:-8},r:'Không giúp được gì.'},{l:'Đóng cửa thông gió và chờ',f:{o2:-10,nut:-10},r:'Khí độc ở lại lâu hơn.'}]},
-{t:'☢️ Đợt bức xạ từ Sao Mộc',m:[2],d:'Vành đai bức xạ của Sao Mộc tăng đột ngột ngoài hành lang.',c:[{l:'Cả đội xuống hầm dưới băng, dừng việc ngoài',f:{health:3},r:'Lớp băng che chắn an toàn.'},{l:'Tiếp tục làm việc như bình thường',f:{health:-20},r:'Sức khỏe giảm mạnh.'},{l:'Tắt lò phản ứng cho an toàn',f:{energy:-20,health:-10},r:'Mất điện mà vẫn bị bức xạ.'}]},
-{t:'🧂 Muối khoáng tích tụ',d:'Muối tăng trong dung dịch dinh dưỡng, rễ cây bắt đầu héo.',c:[{l:'Xả lọc muối và bù khoáng',f:{salt:-40,nut:6},r:'Rễ khỏe lại.'},{l:'Thêm phân bón cho cây',f:{salt:15,nut:-8},r:'Muối còn tăng thêm.'},{l:'Chờ xem sao',f:{salt:10},r:'Muối tiếp tục tăng.'}]},
-{t:'🔴 Perchlorate lẫn vào dung dịch',m:[1],d:'Bụi đất Sao Hỏa chứa perchlorate lọt vào hệ thủy canh.',c:[{l:'Rửa lọc bằng nước, giữ thủy canh kín',f:{salt:-20,water:-5},r:'Độc tố được loại bỏ.'},{l:'Trồng thẳng cây vào đất Sao Hỏa',f:{health:-10,nut:-10},r:'Cây hấp thụ chất độc.'},{l:'Không làm gì',f:{health:-6,nut:-6},r:'Cây yếu dần.'}]}];
-function init(map,mode,won){return{map,mode,won:won||[0,0,0],day:1,ap:AP(mode),g:{o2:75,co2:35,water:75,nut:70,energy:75,health:90},c:{leaf:0,pot:0,bean:0,spir:0},fish:0,ins:0,st:{leaf:0,pot:0,bean:0,spir:0,fish:0,ins:0,waste:2},salt:10,bio:90,res:mode=='relax'?45:30,meal:0,storm:0,shield:0,ev:-1,eo:[0,1,2],over:'',log:['Chào mừng! Chăm sóc vườn, ao, chuồng rồi bấm “Kết thúc ngày”.']}}
-let S;try{S=JSON.parse(localStorage.getItem(K))}catch(e){}
-if(!S||!S.g||!S.st)S=init(0,'relax');
-const save=()=>{try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}};
-const log=t=>{S.log.unshift(t);S.log.length=Math.min(S.log.length,5)};
-const recv=()=>Math.round((98-Math.max(0,S.salt-30)*.08-(S.bio<30?4:0))*10)/10;
-function fx(o,half){for(const k in o){let v=o[k];if(half&&v<0)v*=.5;if(k=='salt')S.salt=Math.max(0,Math.min(100,S.salt+v));else if(k=='bio')S.bio=Math.max(0,Math.min(100,S.bio+v));else S.g[k]=cl(S.g[k]+v)}}
-function go(e,w,n){if(S.ap<1){log('Hết lượt hôm nay. Hãy bấm Kết thúc ngày.');return 0}const f=S.mode=='relax'?.6:1,g=S.g;e=Math.ceil(e*f);w=Math.ceil(w*f);n=Math.ceil(n*f);if(g.energy<e||g.water<w||g.nut<n){log('Không đủ điện, nước hoặc khoáng cho việc này.');return 0}g.energy-=e;g.water-=w;g.nut-=n;S.ap--;return 1}
-function act(a,v){if(S.over||S.ev>=0)return;const g=S.g,st=S.st,m=S.map;
- if(a=='care'){if(S.c[v]>=100)log(CR[v][1]+' đã chín, hãy thu hoạch.');else if(go(2,3,2)){S.c[v]=Math.min(100,S.c[v]+CR[v][2]*(g.co2<10?.5:1));fx({o2:3,co2:-3});log(CR[v][0]+' Đã tưới và chiếu sáng '+CR[v][1]+'.')}}
- else if(a=='harv'){let n=0;for(const k in S.c)if(S.c[k]>=100){st[k]+=k=='spir'?2:3;st.waste+=2;S.c[k]=0;n++}if(S.fish>=100){st.fish+=2;S.fish=0;n++}if(S.ins>=100){st.ins+=3;fx({nut:4});S.ins=0;n++}log(n?'🧺 Thu hoạch '+n+' loại. Phụ phẩm thực vật đã vào kho.':'Chưa có gì chín để thu hoạch.')}
- else if(a=='fish'){if(st.spir<1&&st.waste<1)log('Cần tảo hoặc phụ phẩm làm thức ăn cho cá.');else if(S.fish>=100)log('Cá đã đủ lớn, hãy thu hoạch.');else if(go(1,0,0)){st.spir>0?st.spir--:st.waste--;S.fish=Math.min(100,S.fish+40);S.bio=Math.max(0,S.bio-5);fx({nut:3});log('🐟 Cho cá ăn. Nước giàu dinh dưỡng chảy sang vườn.')}}
- else if(a=='ins'){if(st.waste<2)log('Cần ít nhất 2 phần phụ phẩm thực vật.');else if(S.ins>=100)log('Côn trùng đã đủ lớn, hãy thu hoạch.');else if(go(1,0,0)){st.waste-=2;S.ins=Math.min(100,S.ins+50);log('🦗 Côn trùng ăn phụ phẩm của vườn.')}}
- else if(a=='water'){if(go(2,0,0)){fx({water:12});log('💧 Đã thu hồi nước từ nước tiểu, nước xám và hơi ẩm.')}}
- else if(a=='air'){if(go(3,0,0)){fx({o2:10,co2:-6});log('🫁 Điện phân và lọc khí: thêm O₂, bớt CO₂.')}}
- else if(a=='salt'){if(go(2,4,0)){S.salt=Math.max(0,S.salt-40);fx({nut:6});log('🧂 Đã xả lọc muối và bù khoáng.')}}
- else if(a=='bio'){if(go(1,0,0)){S.bio=Math.min(100,S.bio+40);log('🧫 Đã làm sạch lọc sinh học.')}}
- else if(a=='meal'){const ks=['leaf','pot','bean','spir','fish','ins'].filter(k=>st[k]>0);if(S.meal)log('Hôm nay đã có bữa ăn rồi.');else if(ks.length<2)log('Cần ít nhất 2 loại thực phẩm khác nhau trong kho.');else if(go(1,0,0)){const pl=ks.find(k=>CR[k]),pr=ks.find(k=>!CR[k]),a1=pl&&pr?[pl,pr]:ks.slice(0,2);a1.forEach(k=>st[k]--);S.meal=1;fx({health:pl&&pr?12:8});log('🍲 Bữa ăn phi hành đoàn xong, giữ được kho lương khô.')}}
- else if(a=='isru'){if(m==1){if(go(2,0,0)){fx({co2:10,nut:3});log('🌬️ Hút CO₂ khí quyển Sao Hỏa cho cây.')}}else if(go(m?5:2,0,0)){fx({water:14});log('🧊 Khai thác băng tại chỗ: +nước.')}}
- else if(a=='shield'){if(go(2,0,0)){S.shield=3;log('🛡️ Gia cố che chắn bức xạ 3 ngày.')}}
- save()}
-function endDay(){if(S.over||S.ev>=0)return;const g=S.g,m=S.map,k=S.mode=='relax'?.6:1,L=[];
- if(!S.meal){if(S.res>0)S.res--;else{g.health-=8*k;L.push('Hết lương khô, phi hành đoàn bị đói!')}}S.meal=0;
- const gr=Object.values(S.c).filter(x=>x>0&&x<100).length;
- g.o2+=-3*k+gr*1.2-(S.fish>0?.5:0);g.co2+=3*k-gr*1.2;g.water-=40*(1-recv()/100)*k+k;g.nut-=2*k;
- for(const x in S.c)if(S.c[x]>0&&S.c[x]<100)S.c[x]=Math.min(100,S.c[x]+8);
- if(S.fish>0&&S.fish<100)S.fish=Math.min(100,S.fish+6);if(S.ins>0&&S.ins<100)S.ins=Math.min(100,S.ins+6);
- S.salt=Math.min(100,S.salt+[4,6,4][m]*k);S.bio=Math.max(0,S.bio-3*k);
- if(S.salt>70){g.nut-=4;L.push('🧂 Muối cao làm rễ cây yếu!')}
- if(S.bio<30&&S.fish>0){S.fish=0;g.water-=3;L.push('🧫 Lọc sinh học yếu: mất lứa cá!')}
- const night=m==0&&(S.day-1)%28>=14;g.energy+=[night?4:10,S.storm>0?2:8,7][m]-2*k;if(S.storm>0)S.storm--;
- if(m==0&&S.day%28==14)L.push('🌑 Đêm dài 14 ngày bắt đầu: điện mặt trời yếu đi.');
- if(m==2){if(S.shield>0)S.shield--;else{g.health-=3*k;L.push('☢️ Bức xạ làm giảm sức khỏe. Hãy gia cố che chắn.')}}
- if(m==0&&S.day%7==0){S.res+=5;fx({water:10,energy:10});L.push('📦 Tàu tiếp tế đến: +5 ngày lương khô, +nước, +điện.')}
- const bad=(g.o2<25)+(g.co2>75)+(g.water<20)+(g.nut<20)+(g.energy<10);g.health+=bad?-4*bad*k:2;
- for(const x in g)g[x]=cl(g[x]);S.day++;S.ap=AP(S.mode);L.forEach(log);
- if(g.health<=0||g.o2<=0)S.over='lose';else if(S.day>MP[m].goal){S.over='win';S.won[m]=1}
- else if(Math.random()<(S.mode=='relax'?.25:.4)){const p=E.map((x,i)=>i).filter(i=>!E[i].m||E[i].m.includes(m));S.ev=p[ri(0,p.length-1)];S.eo=sh([0,1,2])}
- save()}
-function bar(l,v,t,c){v=Math.round(cl(v));return `<div style="margin:5px 0;font-size:.85rem">${l}<b style="float:right">${t||v+'%'}</b><div class="bar"><i style="width:${v}%;background:${c||'#1fa862'}"></i></div></div>`}
-function gauges(){const G={o2:['🫁 O₂',1],co2:['☁️ CO₂',0],water:['💧 Nước sạch',1],nut:['🌿 Dinh dưỡng',1],energy:['⚡ Điện năng',1],health:['❤️ Sức khỏe',1]};return Object.entries(G).map(([k,[n,hi]])=>{const v=Math.round(S.g[k]),c=hi?(v<25?'#d6453d':v<45?'#e8a317':'#1fa862'):(v>75?'#d6453d':v>60?'#e8a317':'#1fa862');return `<div class="gc">${n}<b style="float:right">${v}</b><div class="bar"><i style="width:${v}%;background:${c}"></i></div></div>`}).join('')}
-const POS={v:[80,80],a:[300,80],c:[300,210],r:[80,210],p:[190,145]},ND={v:['🌱','Vườn'],a:['🐟','Ao'],c:['🦗','Chuồng'],r:['♻️','Tái chế'],p:['👩‍🚀','Phi hành đoàn']};
-const FL=[['v','p','#2f7fd8'],['p','v','#e07b39'],['v','c','#8d6e63'],['c','r','#8d6e63'],['r','v','#14a3a3'],['a','v','#14a3a3'],['v','a','#3ba55c'],['a','p','#3ba55c'],['c','p','#3ba55c'],['p','r','#8d6e63']];
-function ed(n,ux,uy){return n=='p'?32:Math.min(60/Math.max(Math.abs(ux),1e-6),23/Math.max(Math.abs(uy),1e-6))}
-function diag(){const cols=[...new Set(FL.map(f=>f[2]))],rd={v:Object.values(S.c).some(x=>x>=100),a:S.fish>=100,c:S.ins>=100};
- let s=`<svg viewBox="0 0 380 250" style="width:100%;height:auto" role="img" aria-label="Mặt cắt trạm: dòng chảy giữa Vườn, Ao, Chuồng, Tái chế và phi hành đoàn"><defs>${cols.map(c=>`<marker id="m${c.slice(1)}" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="9" markerHeight="9" orient="auto"><path d="M0 0L10 5 0 10z" fill="${c}"/></marker>`).join('')}</defs><rect x="0" y="0" width="380" height="26" rx="6" fill="${MP[S.map].sky}"/><text x="190" y="17" text-anchor="middle" font-size="11" font-weight="700" style="fill:#fff">${MP[S.map].n} · bề mặt (trạm nằm bên dưới lớp che chắn)</text>`;
- FL.forEach(([f,t,c])=>{const[x1,y1]=POS[f],[x2,y2]=POS[t],dx=x2-x1,dy=y2-y1,n=Math.hypot(dx,dy),ux=dx/n,uy=dy/n,a=ed(f,ux,uy)+4,b=ed(t,ux,uy)+6,px=-uy*6,py=ux*6;s+=`<line class="fl" x1="${x1+ux*a+px}" y1="${y1+uy*a+py}" x2="${x2-ux*b+px}" y2="${y2-uy*b+py}" stroke="${c}" stroke-width="2.5" marker-end="url(#m${c.slice(1)})"/>`});
- for(const k in ND){const[x,y]=POS[k];s+=(k=='p'?`<circle cx="${x}" cy="${y}" r="32" fill="rgba(47,127,216,.18)" stroke="#2f7fd8" stroke-width="3"/>`:`<rect x="${x-60}" y="${y-23}" width="120" height="46" rx="12" fill="rgba(31,168,98,.16)" stroke="${rd[k]?'#e8a317':'#1fa862'}" stroke-width="3"/>`)+`<text x="${x}" y="${y-2}" text-anchor="middle" font-size="16">${ND[k][0]}</text><text x="${x}" y="${y+14}" text-anchor="middle" font-size="11" font-weight="700">${ND[k][1]}${rd[k]?' ✅':''}</text>`}
- return s+'</svg>'}
-const bt=(a,v,t,x)=>`<button data-a="${a}" data-v="${v||''}" ${x?'disabled':''}>${t}</button>`;
-function render(){const m=S.map,M=MP[m],lock=i=>!(i==0||S.won[i-1]||S.mode=='relax'),ev=S.ev>=0,off=S.over||ev;
- $('#hd').innerHTML=`<h1>🚀 Nông trại vũ trụ <small style="font-size:.8rem;font-weight:600;color:var(--mut)">Astro-VAC Survival</small></h1><div class="row">${MP.map((x,i)=>`<button class="${m==i?'on':''}" data-a="map" data-v="${i}" ${lock(i)?'disabled title="Hoàn thành bản đồ trước để mở"':''}>${lock(i)?'🔒 ':''}${x.n}</button>`).join('')}</div><div class="row" style="margin:6px 0"><button class="${S.mode=='relax'?'on':''}" data-a="mode" data-v="relax">😌 Thư giãn</button><button class="${S.mode=='surv'?'on':''}" data-a="mode" data-v="surv">💀 Sinh tồn</button><span class="mut">📅 Ngày ${Math.min(S.day,M.goal)}/${M.goal} · 🎯 Lượt còn: <b>${S.ap}</b></span></div><p class="mut" style="margin:4px 0">${M.note}</p><div class="gs">${gauges()}</div>`;
- const st=S.st,ready=Object.values(S.c).some(x=>x>=100)||S.fish>=100||S.ins>=100,item=k=>st[k]>0?`${CR[k]?CR[k][0]:k=='fish'?'🐟':'🦗'}${st[k]} `:'';
- let h='';
- if(S.over)h=`<div class="card ev"><h2>${S.over=='win'?'🎉 Chúc mừng! Phi hành đoàn đã sống sót '+M.goal+' ngày':'💀 Nhiệm vụ thất bại'}</h2><p>${S.over=='win'?(m<2?'Bản đồ tiếp theo đã được mở.':'Bạn đã làm chủ cả ba môi trường!'):'Hãy cân bằng O₂, nước, điện và đừng bỏ qua biến cố.'}</p><div class="row">${S.over=='win'&&m<2?bt('map',m+1,'➡️ Bản đồ tiếp theo'):''}${bt('map',m,'↺ Chơi lại bản đồ này')}</div></div>`;
- if(ev){const e=E[S.ev];h+=`<div class="card ev"><b>⚠️ ${e.t}</b><p>${e.d}</p>${S.eo.map(i=>`<button class="opt" data-a="ev" data-v="${i}">${S.mode=='relax'&&i==0?'✨ ':''}${e.c[i].l}</button>`).join('')}${S.mode=='relax'?'<p class="mut">✨ là gợi ý của chuyên gia. Chế độ Thư giãn giảm một nửa thiệt hại.</p>':''}</div>`}
- h+=`<div class="card">${diag()}<div class="row mut"><span style="color:#2f7fd8">■ O₂</span><span style="color:#e07b39">■ CO₂</span><span style="color:#14a3a3">■ Nước</span><span style="color:#3ba55c">■ Dinh dưỡng</span><span style="color:#8d6e63">■ Chất thải</span></div></div>
-<div class="mods"><div class="card"><b>🌱 Vườn</b> <span class="mut">(tưới và chiếu sáng LED)</span>${Object.keys(CR).map(k=>bar(CR[k][0]+' '+CR[k][1],S.c[k],S.c[k]>=100?'Chín!':null,S.c[k]>=100?'#e8a317':'')).join('')}<div class="row">${Object.keys(CR).map(k=>bt('care',k,CR[k][0],off)).join('')}</div></div>
-<div class="card"><b>🐟 Ao</b> <span class="mut">(cá rô phi, tôm)</span>${bar('Cá lớn lên',S.fish,S.fish>=100?'Chín!':null)}${bar('🧫 Lọc sinh học',S.bio,null,S.bio<30?'#d6453d':'')}<div class="row">${bt('fish','','🍽️ Cho cá ăn',off)}${bt('bio','','🧫 Làm sạch lọc',off)}</div></div>
-<div class="card"><b>🦗 Chuồng</b> <span class="mut">(dế, sâu bột, ruồi lính đen)</span>${bar('Côn trùng lớn lên',S.ins,S.ins>=100?'Chín!':null)}<p class="mut">Ăn phụ phẩm của vườn, cho đạm và phân hữu cơ.</p><div class="row">${bt('ins','','🍽️ Cho ăn phụ phẩm',off)}</div></div>
-<div class="card"><b>♻️ Tái chế &amp; Dự trữ</b>${bar('💧 Thu hồi nước',recv(),recv()+'%')}${bar('🧂 Muối khoáng',S.salt,null,S.salt>60?'#d6453d':'#e8a317')}${bar('🥫 Kho lương khô',S.res/60*100,S.res+' ngày')}<p class="mut">Kho tươi: ${['leaf','pot','bean','spir','fish','ins'].map(item).join('')||'trống'} · 🌾 phụ phẩm ${st.waste}${S.shield>0?' · 🛡️ che chắn '+S.shield+' ngày':''}${S.storm>0?' · 🌪️ bão bụi '+S.storm+' ngày':''}</p><div class="row">${bt('water','','💧 Thu hồi nước',off)}${bt('air','','🫁 Điện phân &amp; lọc khí',off)}${bt('salt','','🧂 Xả muối, bù khoáng',off)}${bt('isru','',M.isru,off)}${m==2?bt('shield','','🛡️ Che chắn bức xạ',off):''}</div></div></div>
-<div class="card"><div class="row">${bt('harv','','🧺 Thu hoạch tất cả (miễn phí)',off||!ready)}${bt('meal','','🍲 Chế biến bữa ăn',off||S.meal)}<button class="p" data-a="end" ${off?'disabled':''}>🌙 Kết thúc ngày ▶</button></div><p class="mut">${S.log.join('<br>')}</p></div>
-<details class="card"><summary>📖 Hướng dẫn nhanh</summary><ul><li>Mỗi ngày bạn có vài <b>lượt</b>: chăm cây, cho cá và côn trùng ăn, tái chế, nấu ăn. Xong thì bấm <b>Kết thúc ngày</b>.</li><li>Vòng tuần hoàn: Vườn cho rau và phụ phẩm → phụ phẩm nuôi cá và côn trùng → cá, côn trùng cho đạm → chất thải về Trạm tái chế → trả lại nước, khí và khoáng cho Vườn.</li><li>Giữ O₂, nước, điện và dinh dưỡng đủ; CO₂ đừng quá cao. Muối và lọc sinh học cũng cần chăm.</li><li>Bữa ăn tươi giúp tiết kiệm kho lương khô và hồi sức khỏe.</li><li>Biến cố xuất hiện ngẫu nhiên: chọn cách ứng phó đúng. Sống sót đủ số ngày để mở bản đồ mới.</li><li>😌 Thư giãn: nhiều lượt, ít hao hụt, có gợi ý. 💀 Sinh tồn: khó hơn. Tiến độ tự lưu trên trình duyệt.</li></ul>${bt('map',m,'↺ Bắt đầu lại bản đồ này')}</details>`;
- $('#view').innerHTML=h}
-document.body.onclick=e=>{const b=e.target.closest('[data-a]');if(!b||b.disabled)return;const a=b.dataset.a,v=b.dataset.v;
- if(a=='map'){S=init(+v,S.mode,S.won)}else if(a=='mode'){S.mode=v;S.ap=Math.min(S.ap,AP(v))}else if(a=='end')endDay();
- else if(a=='ev'){const ev=E[S.ev],c=ev.c[v];fx(c.f,S.mode=='relax');if(ev.storm)S.storm=4;log(ev.t+': '+c.r);S.ev=-1}
- else act(a,v);save();render()};
-render();
-<\/script></body></html>
+const Z={
+ living:{n:'Living Pod',vi:'Khoang sinh hoạt',c:'#38bdf8',e:'🏠',t:'Chào hỏi, đồ vật, cảm xúc'},
+ garden:{n:'Eco-Garden',vi:'Vườn sinh thái',c:'#4ade80',e:'🌿',t:'Cây cối, thời tiết, nhờ giúp đỡ'},
+ energy:{n:'Energy Lab',vi:'Trạm năng lượng',c:'#facc15',e:'⚡',t:'Số đếm, màu sắc, chế tạo'},
+ port:{n:'Space Port',vi:'Trạm liên lạc',c:'#c084fc',e:'📡',t:'Trao đổi, giới thiệu bản thân'}
+};
+const ROLE={C:{n:'Chỉ huy (Bố/Mẹ)',e:'👨‍🚀'},E:{n:'Kỹ sư (Con)',e:'🧑‍🔧'}};
+// [vai, English, nghĩa/gợi ý phát âm, từ cần điền]
+const M=[
+{z:'living',t:'Chào buổi sáng',s:'Đèn trong khoang sinh hoạt chưa bật. Hãy chào nhau và bật đèn.',r:['💡','Đèn sao'],l:[
+ ['C','Good morning, engineer. How are you today?','Chào buổi sáng, kỹ sư. Hôm nay con thế nào? (gút mó-ning)','morning'],
+ ['E','I am happy. I feel great!','Con vui. Con thấy tuyệt lắm! (ai am hép-pi)','happy'],
+ ['C','Let us turn on the light.','Mình bật đèn lên nào. (lét ớt tơn on đờ lai)','light']]},
+{z:'living',t:'Đồ vật trong nhà',s:'Khoang còn trống. Cùng gọi tên đồ vật để đặt vào.',r:['🪑','Bàn ghế vũ trụ'],l:[
+ ['C','Look at this chair. Is it new?','Nhìn chiếc ghế này. Nó mới không? (chê-ơ)','chair'],
+ ['E','Yes, it is a space chair.','Vâng, đây là ghế vũ trụ. (xpây-xờ)','space'],
+ ['C','Good job. Let us put the table here.','Giỏi lắm. Đặt cái bàn ở đây nhé. (tây-bồ)','table']]},
+{z:'living',t:'Cảm xúc của con',s:'Kỹ sư nhỏ đã làm việc cả ngày và thấy mệt.',r:['🛏️','Giường sao'],l:[
+ ['E','I am tired. I want to sleep.','Con mệt. Con muốn ngủ. (tai-ơd)','tired'],
+ ['C','Do not worry. Here is your bed.','Đừng lo. Giường của con đây. (bét)','bed'],
+ ['E','Thank you. Good night!','Cảm ơn ạ. Chúc ngủ ngon! (nai-t)','night']]},
+{z:'garden',t:'Trạm thiếu Oxy',s:'Oxy đang xuống thấp. Cần trồng cây để có không khí sạch!',r:['🌳','Cây phát sáng'],l:[
+ ['C','The air is low. We need plants.','Không khí đang thấp. Ta cần cây. (plánt-xờ)','plants'],
+ ['E','I can plant a tree. Where is the seed?','Con trồng cây được. Hạt giống đâu ạ? (xíd)','seed'],
+ ['C','The seed is in the box.','Hạt giống ở trong hộp. (bóc-xờ)','box']]},
+{z:'garden',t:'Thời tiết hôm nay',s:'Mái vòm đang nóng. Hãy nói về thời tiết và tưới cây.',r:['🌻','Hoa mặt trời'],l:[
+ ['E','It is sunny today.','Hôm nay trời nắng. (xan-ni)','sunny'],
+ ['C','Is it hot or cold?','Trời nóng hay lạnh? (cô-ld)','cold'],
+ ['E','It is hot. The plants need water.','Trời nóng. Cây cần nước. (oa-tơ)','water']]},
+{z:'garden',t:'Nhờ giúp đỡ',s:'Bình tưới quá nặng. Hãy lịch sự nhờ bố mẹ giúp.',r:['🪴','Chậu cây robot'],l:[
+ ['E','Can you help me, please?','Bố/mẹ giúp con được không ạ? (help mi)','help'],
+ ['C','Sure. What do you need?','Chắc chắn rồi. Con cần gì? (nid)','need'],
+ ['E','Please hold the watering can.','Làm ơn giữ bình tưới giúp con. (hôld)','hold']]},
+{z:'energy',t:'Đếm tấm pin',s:'Phải đếm đủ tấm pin để mở trạm năng lượng.',r:['☀️','Tấm pin mặt trời'],l:[
+ ['C','How many panels do we have?','Chúng ta có bao nhiêu tấm pin? (hao me-ni)','many'],
+ ['E','We have five panels.','Chúng ta có năm tấm. (phai-v)','five'],
+ ['C','Great. Let us count: one, two, three.','Tuyệt. Cùng đếm: một, hai, ba. (cao-nt)','count']]},
+{z:'energy',t:'Dây cáp màu sắc',s:'Nối đúng màu dây cáp để cấp điện cho trạm.',r:['🔋','Pin dự trữ'],l:[
+ ['C','Which cable is red?','Dây cáp nào màu đỏ? (kê-bồ)','cable'],
+ ['E','The red cable is here.','Dây màu đỏ ở đây. (red)','red'],
+ ['C','Connect it to the blue box.','Nối nó vào hộp màu xanh dương. (blu)','blue']]},
+{z:'energy',t:'Chế tạo robot',s:'Hai bố con cùng chế tạo robot mini để giúp việc nhà.',r:['🤖','Robot mini'],l:[
+ ['E','I want to build a robot.','Con muốn chế tạo một con robot. (bi-ld)','build'],
+ ['C','Great idea. First, we need two wheels.','Ý hay. Đầu tiên ta cần hai bánh xe. (uýl-xờ)','wheels'],
+ ['E','Done! The robot can move.','Xong rồi! Robot di chuyển được. (rô-bót)','robot']]},
+{z:'port',t:'Xin chào Trái Đất',s:'Trạm liên lạc bắt được tín hiệu. Hãy chào và nói tên mình.',r:['📡','Ăng-ten khổng lồ'],l:[
+ ['E','Hello, Earth! My name is Mai.','Xin chào Trái Đất! Tên con là Mai. (nêm)','name'],
+ ['C','Nice to meet you. I am the commander.','Rất vui được gặp. Tôi là chỉ huy. (cờ-măn-đơ)','commander'],
+ ['E','We are a family from Vietnam.','Chúng tôi là một gia đình từ Việt Nam. (phem-mơ-li)','family']]},
+{z:'port',t:'Giới thiệu bản thân',s:'Một phi hành gia lạ hỏi về gia đình bạn.',r:['🛰️','Vệ tinh gia đình'],l:[
+ ['C','I am forty years old. I like cooking.','Tôi bốn mươi tuổi. Tôi thích nấu ăn. (cúc-king)','cooking'],
+ ['E','I am eight. I like drawing.','Con tám tuổi. Con thích vẽ. (đrô-ing)','drawing'],
+ ['C','We live together in Space Home.','Chúng tôi sống cùng nhau ở Space Home. (liv)','live']]},
+{z:'port',t:'Nói lại nhé',s:'Tín hiệu bị nhiễu. Hãy nhờ đối phương nói lại.',r:['🚀','Tàu vũ trụ'],l:[
+ ['E','Can you repeat, please?','Bạn nói lại được không ạ? (ri-pít)','repeat'],
+ ['C','Of course. Welcome to Space Port.','Tất nhiên. Chào mừng đến Space Port. (oel-cờm)','welcome'],
+ ['E','Thank you very much!','Cảm ơn rất nhiều! (mất-ch)','much']]}
+];
+const WORDS=M.flatMap(m=>m.l.map(l=>l[3]));
+const MEM=[{n:'Bố/Mẹ',lv:'A2',e:'👨‍🚀'},{n:'Con',lv:'A1',e:'🧑‍🔧'}];
+
+let S={m:0,done:{},o:20,e:20,s:0,log:[]};
+try{const r=localStorage.getItem('spacehome_v1');if(r)S={...S,...JSON.parse(r)}}catch(e){}
+const save=()=>{try{localStorage.setItem('spacehome_v1',JSON.stringify(S))}catch(e){}};
+const $=s=>document.querySelector(s);
+const count=()=>Object.keys(S.done).length;
+
+/* ===== Âm thanh (Web Audio) ===== */
+let AC;
+function tone(f,d=.12,t='sine',at=0,v=.15){try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();const o=AC.createOscillator(),g=AC.createGain(),n=AC.currentTime+at;o.type=t;o.frequency.value=f;g.gain.setValueAtTime(v,n);g.gain.exponentialRampToValueAtTime(.001,n+d);o.connect(g);g.connect(AC.destination);o.start(n);o.stop(n+d)}catch(e){}}
+const sfx={click:()=>tone(660,.08,'square',0,.08),ok:()=>{tone(523,.1);tone(784,.16,'sine',.1)},bad:()=>tone(160,.25,'sawtooth',0,.1),win:()=>[523,659,784,1047,1319,1568].forEach((f,i)=>tone(f,.28,'triangle',i*.11))};
+
+/* ===== Giọng nói ===== */
+function say(t,slow){
+  if(!('speechSynthesis' in window))return toast('Trình duyệt chưa hỗ trợ đọc mẫu 🔇');
+  try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='en-US';u.rate=slow?.5:(S.m?.7:.85);
+  const vs=speechSynthesis.getVoices();const v=vs.find(v=>/^en[-_]US/i.test(v.lang))||vs.find(v=>/^en/i.test(v.lang));if(v)u.voice=v;speechSynthesis.speak(u)}catch(e){}
+}
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+const norm=t=>t.toLowerCase().replace(/[^a-z ]/g,' ').split(/\s+/).filter(Boolean);
+function listen(){
+  if(!SR)return toast('Trình duyệt không có nhận diện giọng nói. Hãy chọn từ còn thiếu hoặc bấm xác nhận nhé!');
+  const L=M[cur.i].l[cur.k];
+  try{const r=new SR();r.lang='en-US';r.interimResults=false;
+  r.onresult=e=>{const h=norm(e.results[0][0].transcript),w=norm(L[1]);const hit=w.filter(x=>h.includes(x)).length/w.length;
+    if(hit>=.6){toast('Phát âm tốt lắm! 🎉');pass()}else{sfx.bad();toast('Mình nghe được: "'+h.join(' ')+'". Thử lại nhé!')}};
+  r.onerror=()=>toast('Không dùng được mic. Hãy chọn từ còn thiếu nhé!');
+  r.onend=()=>{const b=$('#mic');if(b)b.textContent='🎤 Nói'};
+  r.start();$('#mic').textContent='👂 Đang nghe...';sfx.click()}catch(e){toast('Không bật được mic')}
+}
+
+/* ===== UI chung ===== */
+let tt;function toast(t){const e=$('#toast');e.textContent=t;e.classList.remove('hidden');clearTimeout(tt);tt=setTimeout(()=>e.classList.add('hidden'),2600)}
+function openM(h){$('#box').innerHTML=h;$('#modal').classList.remove('hidden');$('#box').classList.remove('pop');void $('#box').offsetWidth;$('#box').classList.add('pop')}
+function closeM(){$('#modal').classList.add('hidden');try{speechSynthesis.cancel()}catch(e){}cur=null}
+const X='<button class="float-right text-2xl leading-none text-white/70" onclick="closeM()">✕</button>';
+
+function top(){
+  $('#lv').textContent=1+Math.floor(count()/3);$('#o').textContent=S.o;$('#e').textContent=S.e;$('#s').textContent=S.s;
+  $('#mem').innerHTML=MEM.map((m,i)=>`<button onclick="setMem(${i})" class="btn !py-1 !px-3 text-sm ${S.m===i?'bg-white text-slate-900':'bg-white/10'}">${m.e} ${m.n} · ${m.lv}</button>`).join('');
+}
+function setMem(i){S.m=i;save();sfx.click();top();toast('Người chơi: '+MEM[i].n+' (Level '+MEM[i].lv+')')}
+
+function city(){
+  $('#city').innerHTML=Object.keys(Z).map(k=>{
+    const z=Z[k],ms=M.map((m,i)=>[m,i]).filter(x=>x[0].z===k),d=ms.filter(x=>S.done[x[1]]).length;
+    const slots=ms.map(([m,i])=>S.done[i]?`<span class="bob text-3xl sm:text-5xl" title="${m.r[1]}">${m.r[0]}</span>`:`<span class="text-2xl sm:text-4xl opacity-25">❔</span>`).join('');
+    return `<button onclick="zone('${k}')" class="text-center active:scale-95 transition" style="--c:${z.c}66">
+      <div class="dome mx-auto w-full h-28 sm:h-44 flex items-end justify-center gap-1 pb-2" style="background:linear-gradient(180deg,${z.c}55,${z.c}22)">${slots}</div>
+      <div class="h-3 rounded-b-xl" style="background:${z.c}"></div>
+      <div class="font-extrabold mt-1">${z.e} ${z.n}</div>
+      <div class="text-xs text-[color:var(--mute)]">${z.vi} · ${d}/3 ${d===3?'✅':''}</div></button>`}).join('');
+}
+
+/* ===== Nhiệm vụ ===== */
+let cur=null;
+function zone(k){
+  sfx.click();
+  const i=M.findIndex((m,i)=>m.z===k&&!S.done[i]);
+  if(i<0){toast('Trạm '+Z[k].n+' đã hoàn thiện! Bạn có thể chơi lại trong mục Nhiệm vụ 🎉');return openMissions(k)}
+  start(i);
+}
+function openMissions(only){
+  sfx.click();
+  openM(X+'<h2 class="text-xl font-extrabold mb-2">🎯 Nhiệm vụ hội thoại</h2>'+Object.keys(Z).filter(k=>!only||k===only).map(k=>`<div class="mb-3"><div class="font-bold" style="color:${Z[k].c}">${Z[k].e} ${Z[k].n} <span class="text-xs text-[color:var(--mute)]">— ${Z[k].t}</span></div>`+
+   M.map((m,i)=>m.z===k?`<button onclick="start(${i})" class="w-full text-left bg-white/10 rounded-2xl p-3 mt-1 flex items-center gap-2"><span class="text-2xl">${S.done[i]?'✅':m.r[0]}</span><span class="flex-1"><b>${m.t}</b><br><span class="text-xs text-[color:var(--mute)]">${m.s}</span></span><span class="text-xs">${S.done[i]?'Chơi lại':'Bắt đầu'}</span></button>`:'').join('')+'</div>').join(''));
+}
+function start(i){cur={i,k:0,ok:false,opts:null};sfx.click();renderM()}
+function renderM(){
+  const m=M[cur.i],L=m.l[cur.k],z=Z[m.z];
+  if(!cur.opts){const others=[...new Set(WORDS)].filter(w=>w!==L[3]).sort(()=>Math.random()-.5).slice(0,2);cur.opts=[L[3],...others].sort(()=>Math.random()-.5)}
+  const mine=(L[0]==='C')===(S.m===0);
+  const blank=L[1].replace(new RegExp('\\b'+L[3]+'\\b','i'),'<span class="px-3 border-b-4 border-amber-300 text-transparent">'+L[3]+'</span>');
+  const prev=m.l.slice(0,cur.k).map(l=>`<div class="text-sm bg-emerald-400/15 rounded-xl px-3 py-1 mb-1">${ROLE[l[0]].e} ${l[1]}</div>`).join('');
+  openM(`${X}<div class="text-xs font-bold" style="color:${z.c}">${z.e} ${z.n} · Bước ${cur.k+1}/3</div>
+  <h2 class="text-xl font-extrabold">${m.t}</h2>
+  <p class="text-sm text-[color:var(--mute)] mb-3">🛰️ ${m.s}</p>${prev}
+  <div class="rounded-2xl bg-white/10 p-4 mt-2">
+    <div class="flex items-center gap-2 text-sm font-bold mb-1">${ROLE[L[0]].e} ${ROLE[L[0]].n}
+      <span class="ml-auto text-xs rounded-full px-2 py-0.5 ${mine?'bg-amber-300 text-slate-900':'bg-white/15'}">${mine?'Lượt của bạn':'Lượt của '+MEM[1-S.m].n}</span></div>
+    <div class="text-2xl font-extrabold leading-snug my-2">${cur.ok?L[1]:blank}</div>
+    <div class="text-sm text-[color:var(--mute)]">${L[2]}</div>
+    <div class="flex flex-wrap gap-2 mt-3">
+      <button class="btn bg-sky-400 text-slate-900" onclick="say(M[cur.i].l[cur.k][1])">🔊 Nghe</button>
+      <button class="btn bg-sky-200 text-slate-900" onclick="say(M[cur.i].l[cur.k][1],1)">🐢 Chậm</button>
+      <button id="mic" class="btn bg-pink-400 text-slate-900" onclick="listen()">🎤 Nói</button>
+    </div>
+  </div>
+  ${cur.ok?`<button class="btn w-full mt-3 bg-emerald-400 text-slate-900 text-lg" onclick="next()">${cur.k<2?'Tiếp theo ➡️':'🏗️ Xây công trình!'}</button>`:`
+  <div class="mt-3 text-sm font-bold">Chọn từ còn thiếu:</div>
+  <div class="flex flex-wrap gap-2 mt-1" id="opts">${cur.opts.map(w=>`<button class="btn bg-amber-300 text-slate-900 text-lg" onclick="pick('${w}',this)">${w}</button>`).join('')}</div>
+  <button class="btn w-full mt-3 bg-white/10 text-sm" onclick="pass()">✅ Cả nhà đã đọc xong câu này (không cần mic)</button>`}`);
+}
+function pick(w,b){if(w===M[cur.i].l[cur.k][3]){pass()}else{sfx.bad();b.classList.add('shake','opacity-40');setTimeout(()=>b.classList.remove('shake'),300);toast('Chưa đúng, hãy nghe lại câu mẫu nhé 🙂')}}
+function pass(){if(!cur)return;cur.ok=true;sfx.ok();renderM();say(M[cur.i].l[cur.k][1])}
+function next(){
+  sfx.click();
+  if(cur.k<2){cur.k++;cur.ok=false;cur.opts=null;return renderM()}
+  finish();
+}
+function finish(){
+  const i=cur.i,m=M[i],first=!S.done[i];
+  if(first){S.done[i]=1;S.o+=10;S.e+=10;S.s+=3;save()}
+  sfx.win();top();city();
+  const lvUp=first&&count()%3===0;
+  openM(`<div class="text-center">
+   <div class="text-7xl bob">${m.r[0]}</div>
+   <h2 class="text-2xl font-extrabold mt-2">🎉 Hoàn thành nhiệm vụ!</h2>
+   <p class="mt-1">${first?'Bạn nhận được công trình mới:':'Bạn đã chơi lại nhiệm vụ:'} <b>${m.r[1]}</b></p>
+   ${first?'<p class="text-sm mt-1">+10 💨 Oxy · +10 ⚡ Năng lượng · +3 ⭐ Sao kiến thức</p>':''}
+   ${lvUp?`<p class="font-extrabold text-amber-300 mt-1">🏙️ Thành phố lên cấp ${1+Math.floor(count()/3)}!</p>`:''}
+   <div class="text-left mt-4 text-sm font-bold">📖 Viết một câu tiếng Anh kỷ niệm của gia đình:</div>
+   <input id="memo" class="w-full rounded-xl p-3 mt-1 text-slate-900" value="We built ${m.r[1]} together!">
+   <div class="flex gap-2 mt-3"><button class="btn flex-1 bg-pink-400 text-slate-900" onclick="addLog('${m.r[0]}')">💾 Lưu vào nhật ký</button>
+   <button class="btn flex-1 bg-white/10" onclick="closeM()">Để sau</button></div></div>`);
+  cur=null;
+}
+
+/* ===== Kho công trình ===== */
+function openBuild(){
+  sfx.click();
+  openM(X+`<h2 class="text-xl font-extrabold mb-1">🧰 Kho công trình</h2><p class="text-sm text-[color:var(--mute)] mb-2">Đã xây ${count()}/12 công trình. Chạm để nghe tên bằng tiếng Anh.</p>`+
+  Object.keys(Z).map(k=>`<div class="mb-3"><div class="font-bold" style="color:${Z[k].c}">${Z[k].e} ${Z[k].n}</div><div class="grid grid-cols-3 gap-2 mt-1">`+
+   M.map((m,i)=>m.z===k?(S.done[i]?`<button onclick="say('${m.r[1].replace(/'/g,'')}')" class="bg-white/10 rounded-2xl p-2 text-center"><div class="text-4xl">${m.r[0]}</div><div class="text-xs">${m.r[1]}</div></button>`:`<div class="bg-white/5 rounded-2xl p-2 text-center opacity-50"><div class="text-4xl">🔒</div><div class="text-xs">${m.t}</div></div>`):'').join('')+'</div></div>').join(''));
+}
+
+/* ===== Nhật ký gia đình ===== */
+function addLog(r){
+  const v=$('#memo').value.trim();if(!v)return toast('Hãy viết một câu nhé!');
+  S.log.unshift({d:new Date().toLocaleDateString('vi-VN'),t:v,r:r||'⭐'});save();sfx.ok();toast('Đã lưu vào nhật ký 📖');openLog();
+}
+function delLog(i){S.log.splice(i,1);save();openLog()}
+function openLog(){
+  sfx.click();
+  openM(X+`<h2 class="text-xl font-extrabold mb-2">📖 Nhật ký gia đình</h2>
+  <div class="flex gap-2"><input id="memo" placeholder="Viết một câu tiếng Anh..." class="flex-1 rounded-xl p-3 text-slate-900"><button class="btn bg-pink-400 text-slate-900" onclick="addLog()">Lưu</button></div>
+  <div class="mt-3 space-y-2">${S.log.length?S.log.map((l,i)=>`<div class="bg-white/10 rounded-2xl p-3 flex items-center gap-2"><span class="text-2xl">${l.r}</span><div class="flex-1"><div class="font-bold">${l.t.replace(/</g,'&lt;')}</div><div class="text-xs text-[color:var(--mute)]">${l.d}</div></div>
+   <button onclick="say(S.log[${i}].t)" class="text-xl">🔊</button><button onclick="delLog(${i})" class="text-xl">🗑️</button></div>`).join(''):'<p class="text-center text-[color:var(--mute)] py-6">Chưa có kỷ niệm nào. Hoàn thành nhiệm vụ để viết câu đầu tiên!</p>'}</div>`);
+}
+
+if('speechSynthesis' in window)speechSynthesis.getVoices();
+top();city();
+<\/script>
+</body>
+</html>
 </script>
 <script type="text/plain" id="vacSrc"><!DOCTYPE html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Vòng tuần hoàn V.A.C</title>
 <style>
@@ -477,7 +616,7 @@ addEventListener('pagehide',save);render();
 <div id="farmBox" class="hide">
  <div class="top"><button class="ghost" id="fb">⬅ Quay lại</button><b>🚜 Nông trại nhỏ</b></div>
  <button class="sec" id="vacBtn" style="width:100%;margin:6px 0">🌿 Vòng tuần hoàn V.A.C (Vườn – Ao – Chuồng)</button>
- <button class="sec" id="spaceBtn" style="width:100%;margin:6px 0;background:#5b4bc4">🚀 Nông trại vũ trụ</button>
+ <button class="sec" id="spaceBtn" style="width:100%;margin:6px 0;background:#5b4bc4">🚀 Space Home: Gia Đình Vũ Trụ</button>
  <div class="card">
   <div class="top"><b id="flv"></b><span id="fse"></span></div>
   <div style="text-align:right"><label>Mùa: <select id="fsel"><option value="-1">Tự đổi</option><option value="0">🌸 Xuân</option><option value="1">☀️ Hạ</option><option value="2">🍂 Thu</option><option value="3">❄️ Đông</option></select></label></div>
