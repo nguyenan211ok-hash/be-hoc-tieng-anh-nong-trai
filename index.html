@@ -873,7 +873,7 @@ $("authBtn").onclick=async()=>{
 };
 $("out").onclick=async()=>{if(CLOUD.on&&CS){clearTimeout(cTm);await cloudPush()}CS=null;store.set("ela_ct","");cur=null;store.set("ela_cur","");show("auth")};
 function menu(){$("who").textContent=cur;$("stars").textContent=users()[cur].stars;
- $("cats").innerHTML=[...Object.keys(DATA),"Tô màu","Pha màu","Nuôi thú","Nông trại","Khám phá từ","Music","Cộng đồng","Trợ lý AI","Bảo mật tài khoản"].map(k=>`<button class="cat" data-k="${k}"><span>${ICON[k]||"✨"}</span>${k}</button>`).join("");
+ $("cats").innerHTML=["Nông trại","Cộng đồng","Music","Trợ lý AI",...Object.keys(DATA),"Tô màu","Pha màu","Nuôi thú","Khám phá từ","Bảo mật tài khoản"].map(k=>`<button class="cat" data-k="${k}"><span>${ICON[k]||"✨"}</span>${k}</button>`).join("");
  $("cats").querySelectorAll("button").forEach(b=>b.onclick=()=>go(b.dataset.k));show("menu")}
 let SND=store.get("ela_snd")!=="0";function speak(t){if(!SND)return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang="en-US";u.rate=.8;u.pitch=1.2;speechSynthesis.speak(u)}catch(e){}}
 let cat,qs,qi,score,ans;
